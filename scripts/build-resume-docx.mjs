@@ -44,6 +44,8 @@ export async function buildResumeDocx(page, lang = 'ko') {
     body.push(h2(l.title));
     for(const x of l.items)body.push(P([run(x.text,{size:21})],{spacing:{after:60},...(x.li?{bullet:{level:0}}:{})}));
   }
+  body.push(P([run(R.tagline.join(' '),{bold:true,size:22,color:NAVY})],{keepNext:true,spacing:{before:120,after:60}}));
+  body.push(P([run(R.about[0],{size:21})],{spacing:{after:100}}));
   body.push(h2(R.highlightsTitle));
   for(const x of R.highlights){
     body.push(P([run(x.title,{bold:true,size:22,color:NAVY})],{keepNext:true}));

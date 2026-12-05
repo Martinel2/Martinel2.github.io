@@ -827,11 +827,11 @@
     "name": "Jaehyeong Kim",
     "role": "AI Engineer",
     "tagline": [
-      "I build services that use AI",
-      "to make people’s lives better."
+      "I break problems into smaller questions and compare alternatives",
+      "to build AI systems."
     ],
     "about": [
-      "I enjoy taking a deep dive into problems.",
+      "I have improved AI answer quality, controlled changes to user documents, and designed execution flows around cost and processing-time constraints.",
       "AI lead on Fruition, a team-built, LLM Wiki-based knowledge workspace\n- Designed evaluation, approval and rollback so AI does not answer from incorrect evidence or change users’ documents without permission\n- On evaluation sets I wrote and reviewed with my team: RAG answer accuracy 71.7% → 93.0%; AI document-editing success 85.6% → 88.9%"
     ],
     "links": {
@@ -842,19 +842,19 @@
     },
     "pdfLabel": "Download resume PDF ↓",
     "docxLabel": "Download resume Word ↓",
-    "highlightsTitle": "Highlights",
+    "highlightsTitle": "What I can do, backed by experience",
     "highlights": [
       {
-        "title": "Improving RAG evidence selection: answer accuracy 71.7% → 93.0%, evidence sufficiency 70.0% → 95.4% (100 questions × 3 runs)",
-        "desc": "- I thought wrong evidence makes the whole answer untrustworthy, so I replaced evidence selection with Jev.\n- At adoption, GPT cost about 2.5× more and tuning search weights kept scores flat.\n- I later re-evaluated on a set I wrote and reviewed with my team, fixed a request-batching bug and cut candidates from 300 to 200."
+        "title": "I can identify and improve bottlenecks in AI quality.",
+        "desc": "- Decision: narrowed the RAG problem to evidence selection and compared search-weight tuning with Jev, a decision model.\n- Result: on 100 questions I wrote and reviewed with my team × 3 runs, answer accuracy rose from 71.7% to 93.0% and evidence sufficiency from 70.0% to 95.4%."
       },
       {
-        "title": "Designing the agent execution environment: user-defined skills behind approval",
-        "desc": "- Users repeat different tasks, so I let them define their own Skills.\n- I judged that users can't trust AI that changes documents freely, so code checks permissions and scope, and changes apply only after approval.\n- Code checks missed omitted requests, so drafts get a semantic evaluation and one rewrite at most."
+        "title": "I can design approval and recovery for AI-driven data changes.",
+        "desc": "- Decision: stopping a run leaves committed changes behind, so I required approval before edits and designed recovery from execution records.\n- Verification: restored 2 folders and 6 documents without model calls; tested restoration to the original state at each of 9 cancellation points."
       },
       {
-        "title": "Building data pipelines: 96.1% body text and 99.3% table cells restored across 15 PDFs; drug conversion cost about 94% below the $200 estimate ($11.18 spent)",
-        "desc": "- Broken tables and equations lose the figures answers rely on, so I used AnyDoc for body text and read table and equation regions separately.\n- I split drug information into sentence blocks and consolidated duplicates, reducing the 2025 dataset from about 1GB to 326MB.\n- Since conversion did not need real-time responses, Batch API, priced 50% below the standard API at the time, kept about 44,000 records within budget."
+        "title": "I can reframe cost problems as data-processing problems.",
+        "desc": "- Decision: removed duplicate drug-data blocks first and chose Batch API because the task did not need real-time responses.\n- Result: reduced the 2025 dataset from about 1GB to 326MB and completed a job estimated at about $200 for an actual spend of $11.18."
       }
     ],
     "projectsTitle": "Projects",
@@ -1182,14 +1182,14 @@
   },
   "overview": {
     "eyebrow": "Retrieval, execution and data processing for LLM services",
-    "title": "I build services that use AI\nto make people’s lives better.",
-    "description": "For each part I owned in each project: what the problem was, which alternatives I considered, why I chose the approach I did, and how I built and verified it.",
-    "experience1Title": "Improving RAG with Jev: answer accuracy 71.7% → 93.0%, evidence sufficiency 70.0% → 95.4% (100 questions × 3 runs)",
-    "experience1Description": "",
-    "experience2Title": "User-defined Skills and human-in-the-loop document editing",
-    "experience2Description": "",
-    "experience3Title": "Data pipelines: PDF body text 96.1%, table cells 99.3%; drug conversion $200 estimated → $11.18 spent (about 94% lower)",
-    "experience3Description": "AnyDoc extracts body text; tables and equations are read separately. Sentence-block deduplication reduced the 2025 drug dataset from 1GB to 326MB, and Batch API kept about 44,000 records within budget.",
+    "title": "I break problems into smaller questions and compare alternatives\nto build AI systems.",
+    "description": "I have improved AI answer quality, controlled changes to user documents, and designed execution flows around cost and processing-time constraints.",
+    "experience1Title": "I can identify and improve bottlenecks in AI quality.",
+    "experience1Description": "- Decision: narrowed the RAG problem to evidence selection and compared search-weight tuning with Jev, a decision model.\n- Result: on 100 questions I wrote and reviewed with my team × 3 runs, answer accuracy rose from 71.7% to 93.0% and evidence sufficiency from 70.0% to 95.4%.",
+    "experience2Title": "I can design approval and recovery for AI-driven data changes.",
+    "experience2Description": "- Decision: stopping a run leaves committed changes behind, so I required approval before edits and designed recovery from execution records.\n- Verification: restored 2 folders and 6 documents without model calls; tested restoration to the original state at each of 9 cancellation points.",
+    "experience3Title": "I can reframe cost problems as data-processing problems.",
+    "experience3Description": "- Decision: removed duplicate drug-data blocks first and chose Batch API because the task did not need real-time responses.\n- Result: reduced the 2025 dataset from about 1GB to 326MB and completed a job estimated at about $200 for an actual spend of $11.18.",
     "profileRole": "AI Engineer | Backend Engineer",
     "profileLine1": "- I lead the AI work on Fruition, a team-built, LLM Wiki-based knowledge workspace.\n- I have designed evaluation, approval and rollback so AI does not answer from wrong evidence or change users' documents on its own.\n- On evaluation sets I wrote and reviewed with my team, I raised RAG answer accuracy from 71.7% to 93.0% and AI document-editing success from 85.6% to 88.9%.",
     "profileLine2": "I check accuracy, cost and response time through evaluation, then choose the approach that fits the service and the team.",

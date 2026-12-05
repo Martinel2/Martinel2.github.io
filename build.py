@@ -291,8 +291,8 @@ def portfolio():
 <div class="overview-main"><p class="eyebrow">{escape(DATA['overview']['eyebrow'])}</p><h1 id="portfolio-title">{escape(DATA['overview']['title']).replace(chr(10), '<br>')}</h1>
 <p class="overview-description">{escape(DATA['overview']['description'])}</p>
 <h2 class="overview-label">주요 경험</h2><ul class="experience-index">
-<li><a href="@@CASE:fruition-document@@"><strong>{escape(DATA['overview']['experience1Title'])}</strong><span>{escape(DATA['overview']['experience1Description'])}</span></a></li>
-<li><a href="@@CASE:fruition-jev-evidence@@"><strong>{escape(DATA['overview']['experience2Title'])}</strong><span>{escape(DATA['overview']['experience2Description'])}</span></a></li>
+<li><a href="@@CASE:fruition-jev-evidence@@"><strong>{escape(DATA['overview']['experience1Title'])}</strong><span>{escape(DATA['overview']['experience1Description'])}</span></a></li>
+<li><a href="@@CASE:fruition-rollback@@"><strong>{escape(DATA['overview']['experience2Title'])}</strong><span>{escape(DATA['overview']['experience2Description'])}</span></a></li>
 <li><a href="@@CASE:pilltip-data@@"><strong>{escape(DATA['overview']['experience3Title'])}</strong><span>{escape(DATA['overview']['experience3Description'])}</span></a></li>
 </ul></div>
 <aside class="engineering-profile" aria-label="개발자 프로필"><p class="eyebrow">ENGINEERING PROFILE</p><h2>김재형</h2><p class="profile-role">{escape(DATA['overview']['profileRole'])}</p><a class="profile-email" href="mailto:kkuldangi2@gmail.com">kkuldangi2@gmail.com</a>
@@ -347,6 +347,7 @@ def resume_parts():
     header = (f'<div class="resume-hero cv-header"><div><h1>{e(R["name"])}</h1><p class="cv-title">{e(R["role"])}</p><p class="cv-contacts">{contacts}</p></div>'
               f'<div class="cv-actions"><a class="button resume-download" href="resume.pdf" download="김재형_이력서.pdf">{e(R["pdfLabel"])}</a>'
               f'<a class="button resume-download" href="resume.docx" download="김재형_이력서.docx">{e(R["docxLabel"])}</a></div></div>')
+    header += f'<div class="cv-extra"><p><strong>{e(" ".join(R["tagline"]))}</strong></p><p>{e(R["about"][0])}</p></div>'
     case = lambda k: f'<div class="cv-case"><h4>{e(k["title"])}</h4><dl class="cv-rows">' + ''.join(f'<dt>{e(lab)}</dt><dd>{e(txt)}</dd>' for lab, txt in k['rows']) + '</dl></div>'
     groups = ''.join(f'<article class="resume-project cv-group" id="{g["id"]}"><div class="cv-job"><h3>{e(g["org"])}</h3><span>{e(g["dates"])}</span></div>'
                      f'<p class="cv-role">{e(g["role"])} <a class="cv-detail" href="portfolio/{g["id"]}.html">{e(R["detailLabel"])}</a></p>' + ''.join(case(k) for k in g['cases']) + '</article>' for g in R['groups'])

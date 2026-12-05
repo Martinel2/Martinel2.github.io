@@ -5,7 +5,7 @@
 body{margin:0;font-family:Deck,sans-serif;color:var(--ink);font-size:15px;line-height:1.6;word-break:keep-all;overflow-wrap:break-word;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 a{color:var(--blue);text-decoration:none}
 p,h1,h2,h3,h4,ul,ol,dl,dd,figure{margin:0}
-p,.me-card li>span{white-space:pre-line}
+p,.me-card li>span,.cover .highlights span{white-space:pre-line}
 .slide{width:1280px;height:720px;position:relative;overflow:hidden;break-after:page;background:white;display:flex;flex-direction:column;padding:48px 64px 58px}
 .slide:last-child{break-after:auto}
 .slide>footer{position:absolute;left:64px;right:64px;bottom:22px;display:flex;justify-content:space-between;font-size:11px;color:#8a97ab;letter-spacing:.2px}
