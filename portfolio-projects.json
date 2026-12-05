@@ -3,53 +3,53 @@
     "source": "https://github.com/FruitionKR/Fruition-flatform/blob/main/docs/aws-deployment-architecture.md",
     "sections": [
       [
-        "웹 프론트엔드",
+        "웹 프론트엔드 (팀원)",
         "Next.js 15 / React 19 / TypeScript\nMilkdown / D3"
       ],
       [
-        "인증 / 문서 서버",
+        "인증 / 문서 서버 (팀원)",
         "Java 21 / Spring Boot\nAccess / Document 서비스"
       ],
       [
-        "AI / 문서 처리",
-        "Python / FastAPI / LangGraph / Rust\nBGE-M3 / Jev / 외부 LLM API\nPDF 변환 / MCP"
+        "AI / 문서 처리 (본인)",
+        "Python / FastAPI / LangGraph / Rust\nBGE-M3 / Jev / 외부 LLM API\nPDF / Wiki / RAG / Agent / Skill / MCP"
       ],
       [
-        "저장소 / 비동기 처리",
-        "PostgreSQL / Redis / Kafka\nS3 / MinIO(로컬)"
+        "저장소 / 비동기 (분담)",
+        "PostgreSQL / Redis / Kafka\nS3 / MinIO(로컬)\n본인: AI 데이터와 Kafka 작업 연동"
       ],
       [
-        "배포 / 확장",
+        "배포 / 확장 (팀원)",
         "Docker / Terraform / AWS EKS\nFargate / ECR / ALB / KEDA\nRDS / ElastiCache / GitHub Actions"
       ],
       [
-        "운영 / 접근 관리",
+        "운영 / 접근 관리 (팀원)",
         "CloudWatch / SNS / Lambda / SQS\nSecrets Manager / KMS / WAF\nVPC / NAT / S3 Endpoint"
       ]
     ],
     "sectionsEn": [
       [
-        "Web frontend",
+        "Web frontend (teammates)",
         "Next.js 15 / React 19 / TypeScript\nMilkdown / D3"
       ],
       [
-        "Authentication / documents",
+        "Auth / documents (teammates)",
         "Java 21 / Spring Boot\nAccess / Document services"
       ],
       [
-        "AI / document processing",
-        "Python / FastAPI / LangGraph / Rust\nBGE-M3 / Jev / LLM APIs / PDF / MCP"
+        "AI / documents (my scope)",
+        "Python / FastAPI / LangGraph / Rust\nBGE-M3 / Jev / LLM APIs\nPDF / Wiki / RAG / Agent / Skill / MCP"
       ],
       [
-        "Storage / asynchronous tasks",
-        "PostgreSQL / Redis / Kafka\nS3 / MinIO (local)"
+        "Storage / async (shared)",
+        "PostgreSQL / Redis / Kafka\nS3 / MinIO (local)\nMy scope: AI data and Kafka tasks"
       ],
       [
-        "Deployment / scaling",
+        "Deployment (teammates)",
         "Docker / Terraform / AWS EKS\nFargate / ECR / ALB / KEDA\nRDS / ElastiCache / GitHub Actions"
       ],
       [
-        "Operations / access controls",
+        "Operations (teammates)",
         "CloudWatch / SNS / Lambda / SQS\nSecrets Manager / KMS / WAF\nVPC / NAT / S3 Endpoint"
       ]
     ],
@@ -122,9 +122,9 @@
         625,
         410,
         240,
-        80,
+        100,
         "AI Worker / Converter",
-        "PDF / Wiki / 질의 / Agent"
+        "PDF / Wiki / RAG\nAgent / Skill / 취소 복구"
       ],
       [
         920,
@@ -178,7 +178,7 @@
       ],
       [
         "AI Worker / Converter",
-        "PDF / Wiki / RAG / Agent"
+        "PDF / Wiki / RAG\nAgent / Skill / rollback"
       ],
       [
         "AI data / models",
