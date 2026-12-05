@@ -2173,7 +2173,7 @@
         "dates": "2026.04 - 2026.12.10",
         "cases": [
           {
-            "title": "RAG 근거 선택과 정답률 개선",
+            "title": "AI 품질 개선 | RAG 근거 선택",
             "href": "portfolio/fruition-jev-evidence.html",
             "rows": [
               [
@@ -2191,7 +2191,7 @@
             ]
           },
           {
-            "title": "사용자 정의 Agent Skill과 문서 변경 승인",
+            "title": "AI 품질 개선과 승인 설계 | 사용자 정의 Agent Skill",
             "href": "portfolio/fruition-agent.html",
             "rows": [
               [
@@ -2205,7 +2205,7 @@
             ]
           },
           {
-            "title": "AI 작업 취소와 이미 저장한 변경의 복구",
+            "title": "승인과 복구 | AI 작업 취소와 저장된 변경 복구",
             "href": "portfolio/fruition-rollback.html",
             "rows": [
               [
@@ -2219,7 +2219,7 @@
             ]
           },
           {
-            "title": "PDF 변환 파이프라인",
+            "title": "AI 품질 개선 | PDF 변환 파이프라인",
             "href": "portfolio/fruition-document.html",
             "rows": [
               [
@@ -2229,7 +2229,7 @@
             ]
           },
           {
-            "title": "MCP를 통한 외부 Agent 연동",
+            "title": "승인과 복구 | MCP로 연결한 외부 Agent의 변경 승인",
             "href": "portfolio/fruition-mcp.html",
             "rows": [
               [
@@ -2261,7 +2261,7 @@
             ]
           },
           {
-            "title": "의약품 데이터 정제로 예상 비용 대비 지출 절감",
+            "title": "처리 구조로 비용 절감 | 의약품 중복 제거와 Batch API",
             "href": "portfolio/pilltip-data.html",
             "rows": [
               [

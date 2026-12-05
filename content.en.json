@@ -2189,7 +2189,7 @@
         "dates": "2026.04 - 2026.12.10",
         "cases": [
           {
-            "title": "RAG evidence selection and answer accuracy",
+            "title": "AI quality | RAG evidence selection",
             "href": "portfolio/fruition-jev-evidence.html",
             "rows": [
               [
@@ -2207,7 +2207,7 @@
             ]
           },
           {
-            "title": "User-defined Agent Skills and document-change approval",
+            "title": "AI quality and approval | User-defined Agent Skills",
             "href": "portfolio/fruition-agent.html",
             "rows": [
               [
@@ -2221,7 +2221,7 @@
             ]
           },
           {
-            "title": "AI task cancellation and recovery of committed changes",
+            "title": "Approval and recovery | Undoing saved changes on cancellation",
             "href": "portfolio/fruition-rollback.html",
             "rows": [
               [
@@ -2235,7 +2235,7 @@
             ]
           },
           {
-            "title": "PDF conversion pipeline",
+            "title": "AI quality | PDF conversion pipeline",
             "href": "portfolio/fruition-document.html",
             "rows": [
               [
@@ -2245,7 +2245,7 @@
             ]
           },
           {
-            "title": "External Agent integration through MCP",
+            "title": "Approval and recovery | Change approval for agents connected through MCP",
             "href": "portfolio/fruition-mcp.html",
             "rows": [
               [
@@ -2277,7 +2277,7 @@
             ]
           },
           {
-            "title": "Reducing drug-processing spending through data cleaning",
+            "title": "Cost reduction through processing design | Deduplication and Batch API",
             "href": "portfolio/pilltip-data.html",
             "rows": [
               [
