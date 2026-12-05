@@ -128,7 +128,9 @@ export async function buildPortfolioPdf(browser, lang='ko') {
       <div class="steps">${it.steps.map((s,i)=>`<article class="step"><h4><b>${i+1}</b><span>${esc(s.title)}</span></h4>${s.fields.map(([l,t])=>`<p><strong>${esc(l)}</strong>${esc(t)}</p>`).join('')}</article>`).join('')}</div>`));
     else if(it.processTable)slides.push(slide('process result',section,`${head()}<h2 class="slide-title">${esc(it.processTitle)}</h2>${it.processTable}`));
     const metricCards=it.metrics.map(([l,v,n])=>`<div><small>${esc(l)}</small><strong>${esc(v)}</strong><em>${esc(n)}</em></div>`).join('');
-    if(it.svg&&!it.image){
+    const longResult=it.result.join('\n').split('\n').length>7;
+    // Keep long result lists on their own slide instead of squeezing them beside the diagram.
+    if(it.svg&&!it.image&&!longResult){
       slides.push(slide('analysis fit',section,`${head(`${it.diagramTitle} | ${it.resultHeading}`)}
         <div class="row"><div class="chart">${it.svg}</div><div class="summary"><h3>${esc(it.resultTitle)}</h3>
         ${metricCards?`<div class="metrics">${metricCards}</div>`:''}${it.result.map(p=>`<p>${esc(p)}</p>`).join('')}${it.comparison}
@@ -139,8 +141,10 @@ export async function buildPortfolioPdf(browser, lang='ko') {
       <div class="row"><div class="chart">${it.svg}</div><div class="side">${it.image?`<img src="${esc(it.image)}">`:''}<p${it.image?' class="caption"':''}>${esc(it.diagramCaption)}</p></div></div>`));
     slides.push(slide('result',section,`${head(it.resultHeading)}
       <div class="row" style="margin-top:10px"><div class="left"><h3>${esc(it.resultTitle)}</h3>${it.result.map(p=>`<p>${esc(p)}</p>`).join('')}${it.comparison}
-      <div class="limits"><strong>${esc(it.limitsTitle)}</strong><p>${esc(it.limits)}</p></div>${it.links.length?`<div class="links">${links(it.links)}</div>`:''}</div>
+      ${longResult?'':`<div class="limits"><strong>${esc(it.limitsTitle)}</strong><p>${esc(it.limits)}</p></div>${it.links.length?`<div class="links">${links(it.links)}</div>`:''}`}</div>
       ${it.metrics.length?`<div class="metrics">${it.metrics.map(([l,v,n])=>`<div><small>${esc(l)}</small><strong>${esc(v)}</strong><em>${esc(n)}</em></div>`).join('')}</div>`:''}</div>`));
+    if(longResult)slides.push(slide('result',section,`${head(it.resultHeading)}
+      <div class="row"><div class="left"><h3>${esc(it.limitsTitle)}</h3><p>${esc(it.limits)}</p>${it.links.length?`<div class="links">${links(it.links)}</div>`:''}</div></div>`));
   }
   const c=data.closing;
   slides.push(slide('beyond',c.title,`<p class="eyebrow">${esc(c.eyebrow)}</p><h2 class="slide-title">${esc(c.title)}</h2>

@@ -49,7 +49,9 @@
  X --&gt; S[Save through existing services with receipt]
  S --&gt; Q[Reread changed source through MCP]</pre></details></figure></section>
 <section class="case-part" id="fruition-mcp-result"><h3><span>04</span> Results and lessons</h3><h4>Verified ingestion, retrieval, approval, editing and rereading in Codex and Claude Code</h4><p>- Verified the core flow in two real clients using synthetic test accounts and documents.
-- Codex changed body revision 1 → 2 and Claude Code 3 → 4; each reread the final source and hash through MCP.
+- Codex body revision: 1 → 2
+- Claude Code body revision: 3 → 4
+- Verification: reread final source and hash through MCP
 - Also verified that disconnecting one connection blocks its access while another remains active.
 - Additional feature checks passed 33 PostgreSQL integration tests and 6 unit/contract tests.</p><div class="result-metrics"><div><span>Real clients</span><strong>2</strong><small>Core flow verified in Codex and Claude Code</small></div><div><span>Discovered tools</span><strong>21</strong><small>Tool listing confirmed in Claude Code</small></div><div><span>Additional feature tests</span><strong>39 passed</strong><small>33 PostgreSQL integration + 6 unit/contract</small></div></div><div class="limits"><strong>Scope and tradeoffs</strong><p>- Deployed to production (main) on 2026-11-10.
 - The MCP server on main now has 31 tools, including PDF conversion, Skills, meeting notes and document upload, and I confirmed they all work on the production server with Codex and Claude Code.

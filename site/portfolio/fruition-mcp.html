@@ -49,7 +49,9 @@
  X --&gt; S[기존 서비스에 저장하고 영수증 기록]
  S --&gt; Q[MCP로 변경 원문 재조회]</pre></details></figure></section>
 <section class="case-part" id="fruition-mcp-result"><h3><span>04</span> 결과와 배운 점</h3><h4>Codex와 Claude Code에서 편입, 검색, 승인, 편집, 재조회 확인</h4><p>- 검증 환경: 합성 테스트 계정, 문서와 실제 클라이언트 2종
-- 편집 반영: Codex 문서 버전 1 → 2, Claude Code 3 → 4. 최종 원문, 해시를 MCP로 다시 조회
+- Codex 문서 버전: 1 → 2
+- Claude Code 문서 버전: 3 → 4
+- 검증: 최종 원문, 해시를 MCP로 다시 조회
 - 연결 격리: 연결 해제 시 해당 접근만 차단되고 다른 연결은 유지
 - 추가 기능: 실제 PostgreSQL 통합 테스트 33개, 단위, 계약 테스트 6개 통과</p><div class="result-metrics"><div><span>실제 클라이언트</span><strong>2종</strong><small>Codex, Claude Code 핵심 흐름 검증</small></div><div><span>확장 도구 목록</span><strong>21개</strong><small>Claude Code에서 발견 확인</small></div><div><span>추가 기능 테스트</span><strong>39개 통과</strong><small>PostgreSQL 통합 33개 + 단위, 계약 6개</small></div></div><div class="limits"><strong>결과의 범위와 트레이드오프</strong><p>- 운영 배포: 2026-11-10 main에 반영. PDF 변환, Skill, 회의록, 문서 업로드를 포함한 도구 31개
 - 운영 확인: Codex, Claude Code에서 모든 도구의 동작 확인

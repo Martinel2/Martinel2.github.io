@@ -26,28 +26,46 @@
 - Rationale: benchmarks and official Discord examples suggested better routing accuracy, cost and latency
 - Conditions: the original GPT-5-nano wrote JSON conditions; Jev and the GPT comparison selected from identical combinations
 - Correct task and conditions on 98 requests: original 77, GPT-5-nano with choices 63, Jev 81
-- Versus the original: median 8.967 s → 0.658 s; API cost/100 questions ~$0.0891 → $0.0408. GPT with identical choices cost ~$0.1027</p><p class="step-judgment"><strong>Decision</strong> - Hypothesis: routing gains in accuracy, latency and cost might transfer to evidence selection; built an evaluation set first
+- Median routing time: 8.967 s → 0.658 s
+- API cost/100 questions: ~$0.0891 → $0.0408
+- GPT with identical choices: ~$0.1027</p><p class="step-judgment"><strong>Decision</strong> - Hypothesis: routing gains in accuracy, latency and cost might transfer to evidence selection; built an evaluation set first
 - Alternative 1, GPT selection: ~2.5× the cost with identical choices and longer decisions, too costly for hundreds of candidates per question
 - Alternative 2, ranking: varying hybrid weights and RRF left scores largely unchanged
 - Decision: one weight could not resolve Korean expression differences across domains; let Jev judge which collected candidates were needed</p></li><li id="fruition-jev-evidence-step-2"><h4>Full-corpus inspection: evidence coverage on all 90 answerable questions</h4><p><strong>Problem</strong> - Searching with the original question and weighting semantic scores more raised the number of questions, out of 110, whose right evidence ranked first from 50 to 57.
 - But the experiment was biased, and reliably picking the needed evidence for new questions was still unsolved.
-- Answering general questions reliably is the core of the project, so this part&#x27;s quality had to improve.</p><p><strong>Experiment and result</strong> To see whether Jev could find evidence that search missed, I had Jev check all 2,020 evidence items in the test Wiki without filtering. Evidence sufficiency rose from 26.7% to 100%, but median processing time grew from 1.511 s to 5.338 s, and every question required checking every item.</p><p class="step-judgment"><strong>Decision</strong> - The existing search was discarding the right answer before any selection happened, so the gap could not be read only as a difference in selection ability on the same candidates.
+- Answering general questions reliably is the core of the project, so this part&#x27;s quality had to improve.</p><p><strong>Experiment and result</strong> - Goal: test whether Jev finds evidence missed by search
+- Conditions: check all 2,020 Wiki evidence items without filtering
+- Evidence sufficiency: 26.7% → 100%
+- Median processing time: 1.511 s → 5.338 s
+- Limit: every question requires checking every item</p><p class="step-judgment"><strong>Decision</strong> - The existing search was discarding the right answer before any selection happened, so the gap could not be read only as a difference in selection ability on the same candidates.
 - Checking every item per question also made call costs grow with the number of documents, which did not fit a service where users prepay for costs.
 - So I decided to narrow candidates with search first and have Jev choose the evidence.</p></li><li id="fruition-jev-evidence-step-3"><h4>Controlled comparison on 500 candidates: 87.50% coverage</h4><p><strong>Problem</strong> - Checking all evidence was too expensive to use in the service as is, the evaluation questions were concentrated on certain documents, and the questions even contained document titles.
 - The existing search explored only some pages while Jev judged with all the evidence, so it was hard to tell whether the accuracy gap came from judgment or from how much each could see.
-- I had to reduce candidates and also match the comparison conditions.</p><p><strong>Experiment and result</strong> I wrote 100 new questions from 9 papers (80 with answers, 20 without) and froze them before running. Both methods got the same 500 candidates and returned 8 results each for scoring.
-
-Evidence sufficiency came out at a sound 66.25% → 87.50%, but because candidates were processed sequentially, median processing time grew from 0.431 s to 9.090 s.</p><p class="step-judgment"><strong>Decision</strong> Even under the same conditions Jev picked evidence better, so I kept the structure where search gathers candidates and Jev makes the final evidence decision. Since these results came from public papers and questions I wrote, I did not treat them as general accuracy, and set reducing the wait added by sequential processing as the next task.</p></li><li id="fruition-jev-evidence-step-4"><h4>300 candidates and a parallelism comparison to reduce latency</h4><p><strong>Problem</strong> Answers start only after evidence selection finishes, so processing time is the user&#x27;s waiting time. A 9.090s median for 500 candidates processed sequentially was far too long against the previous 0.431s to be usable. Still, the higher accuracy was worth keeping, so I set out to cut the time.</p><p><strong>Experiment and result</strong> Candidate count affects cost and speed, so I cut candidates from the top 500 to 300 and processed up to 4 batches in parallel. Time dropped to 2.251 s, and questions where all needed evidence was picked rose from 70 to 73.
-
-The parallelism had been chosen without evidence, so I re-measured on the same 100 questions with only parallelism changed to 4, 6, 8 and 10. Median selection times were 2.066, 1.165, 0.945 and 0.886 s, and on the 42 questions whose selections changed, evidence sufficiency was 37, 38, 36 and 37, with no large difference.</p><p class="step-judgment"><strong>Decision</strong> Beyond 8-way parallelism the gain was only 0.06 s, and in production concurrent requests multiply as workers × parallelism, so I chose 8. At 1.137 s including candidate narrowing it is still slower than the old 0.431 s, but I held off on cutting candidates further because in that evaluation set some needed evidence ranked below 250.
+- I had to reduce candidates and also match the comparison conditions.</p><p><strong>Experiment and result</strong> - Evaluation: 100 questions from 9 papers, frozen before execution (80 answerable, 20 unanswerable)
+- Comparison: 500 candidates and 8 returned results for both methods
+- Evidence sufficiency: 66.25% → 87.50%
+- Median processing time: 0.431 s → 9.090 s
+- Bottleneck: sequential candidate processing increased latency</p><p class="step-judgment"><strong>Decision</strong> Even under the same conditions Jev picked evidence better, so I kept the structure where search gathers candidates and Jev makes the final evidence decision. Since these results came from public papers and questions I wrote, I did not treat them as general accuracy, and set reducing the wait added by sequential processing as the next task.</p></li><li id="fruition-jev-evidence-step-4"><h4>300 candidates and a parallelism comparison to reduce latency</h4><p><strong>Problem</strong> Answers start only after evidence selection finishes, so processing time is the user&#x27;s waiting time. A 9.090s median for 500 candidates processed sequentially was far too long against the previous 0.431s to be usable. Still, the higher accuracy was worth keeping, so I set out to cut the time.</p><p><strong>Experiment and result</strong> - Change: reduce cost and latency with 500 → 300 candidates and up to 4 parallel batches
+- Processing time: 2.251 s
+- Questions retaining all required evidence: 70 → 73
+- Retest: vary only parallelism on the same 100 questions to validate the initially arbitrary setting
+- 4 batches: median selection 2.066 s; evidence sufficient on 37/42
+- 6 batches: 1.165 s; 38/42
+- 8 batches: 0.945 s; 36/42
+- 10 batches: 0.886 s; 37/42
+- Grading scope: 42 questions whose selections changed; evidence sufficiency varied little</p><p class="step-judgment"><strong>Decision</strong> Beyond 8-way parallelism the gain was only 0.06 s, and in production concurrent requests multiply as workers × parallelism, so I chose 8. At 1.137 s including candidate narrowing it is still slower than the old 0.431 s, but I held off on cutting candidates further because in that evaluation set some needed evidence ranked below 250.
 
 I accepted the longer processing time and adopted Jev, judging that delivering accurate evidence is the core of this service.</p></li><li id="fruition-jev-evidence-step-5"><h4>Comparing candidate generators to find the limits of the production setting</h4><p><strong>Problem</strong> However well Jev selects, it cannot use evidence that is not among the candidates. I needed to check how much of the right evidence the current candidate generation keeps.</p><p><strong>Experiment and result</strong> - Compared saved scores across 97 citation groups / 80 answerable questions: BGE-M3, production blend (embedding 0.75 + normalized BM25 0.25), RRF and alternating union
 - At 100 candidates, all citations retained: BGE-M3 74/80, blend 63/80, RRF 63/80, alternating union 65/80
 - BGE-M3 vs blend: MRR@500 0.1811 vs 0.1245; median citation rank 19 vs 40
 - At 300 or more candidates: the gap narrowed to 79/80 versus 78/80</p><p class="step-judgment"><strong>Decision</strong> The production hybrid weighting ranks answer-bearing evidence lower than plain BGE-M3. At the 300 candidates used then the gap is small, so I left production unchanged and recorded it as the first condition to fix before cutting candidates further.</p></li><li id="fruition-jev-evidence-step-6"><h4>Re-evaluating on a real-world set and improving evidence selection</h4><p><strong>Problem</strong> I needed to check whether results from 9 papers held for what users actually upload, such as statutes, statistics and technical documents. Evaluation models also differed by feature, so results could not be stated on one basis.</p><p><strong>Experiment and result</strong> - Evaluation: 100 questions from 11 public documents, written by me and team-reviewed; three runs with gpt-6-luna and grading
-- Jev off → on: answer accuracy 71.7% → 93.0%; evidence sufficiency 70.0% → 95.4%
+- Jev off → on, answer accuracy: 71.7% → 93.0%
+- Evidence sufficiency: 70.0% → 95.4%
 - Fix: request size was counted twice, splitting candidate batches too finely
-- After the fix (20 questions × 3): calls 460 → 227; input tokens 7.13M → 5.25M; evidence coverage 94.1% → 100%
+- Fix evaluation: 20 questions × 3 runs
+- Calls: 460 → 227
+- Input tokens: 7.13M → 5.25M
+- Evidence coverage: 94.1% → 100%
 - Candidates 300/200/150/100: sufficiency 95.0/95.4/95.0/95.0%; citation recall 0.873/0.868/0.849/0.808</p><p class="step-judgment"><strong>Decision</strong> - I chose 200, where recall held, cutting Jev cost (nearly proportional to candidates) by about a third.
 - This reversed my earlier decision not to cut candidates further, based on the new set.
 - In request routing, with few options, Jev and the LLM were close at 91.8% and 92.2%, so I now describe Jev&#x27;s benefit there as response time (3.42s → 0.51s) rather than accuracy.</p></li></ol></section>
@@ -67,7 +85,8 @@ I accepted the longer processing time and adopted Jev, judging that delivering a
  E --&gt;|No| N[No evidence]
 </pre></details></figure></section>
 <section class="case-part" id="fruition-jev-evidence-result"><h3><span>04</span> Results and lessons</h3><h4>Fixed evaluation set: 215/300 → 279/300 correct, 5.5 s average end-to-end response</h4><p>- Evaluation: 100 questions I wrote and reviewed with my team × 3 runs, Jev off/on
-- Answer accuracy 71.7% → 93.0%; evidence sufficiency 70.0% → 95.4%
+- Answer accuracy: 71.7% → 93.0%
+- Evidence sufficiency: 70.0% → 95.4%
 - Unsupported claims: 4.9% → 1.9% versus plain RAG on the same questions
 - Earlier adoption: 9 papers, coverage 66.25% → 91.25%; different questions and grading prevent direct comparison</p><div class="result-metrics"><div><span>RAG answer accuracy (Jev off → on)</span><strong>71.7% → 93.0%</strong><small>215/300 → 279/300, 100 questions × 3 runs</small></div><div><span>Evidence sufficiency (Jev off → on)</span><strong>70.0% → 95.4%</strong><small>168/240 → 229/240</small></div><div><span>Wrong answers (plain RAG → Wiki RAG)</span><strong>7.3% → 1.0%</strong><small>22/300 → 3/300, same questions and answer model</small></div></div><div class="limits"><strong>Scope and tradeoffs</strong><p>- Fixed pipeline: semantic/keyword search and Wiki traversal; show answers, evidence, related pages and search paths separately
 - Query Agent deferred for cost and hallucination risk until queries need replanning; the fixed flow needs fewer calls and is easier to debug
