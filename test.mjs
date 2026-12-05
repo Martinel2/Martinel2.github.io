@@ -197,7 +197,8 @@ try {
         })));
         // Each case keeps the Daangn resume shape: a title, then labelled rows.
         const resumeCases=content.resume.groups.flatMap(g=>g.cases);
-        assert.deepEqual(await page.$$eval('.cv-case',cs=>cs.map(c=>({title:c.querySelector('h4').textContent,rows:c.querySelectorAll('dt').length,href:c.querySelector('.cv-links a')?.getAttribute('href')}))),resumeCases.map(c=>({title:c.title,rows:c.rows.length,href:c.href})));
+        assert.deepEqual(await page.$$eval('.cv-evidence',groups=>groups.map(g=>({category:g.querySelector('h4').textContent,titles:[...g.querySelectorAll('.cv-case h5')].map(h=>h.textContent)}))),content.resume.groups.flatMap(g=>[...new Set(g.cases.map(c=>c.category))].map(category=>({category,titles:g.cases.filter(c=>c.category===category).map(c=>c.title)}))));
+        assert.deepEqual(await page.$$eval('.cv-case',cs=>cs.map(c=>({title:c.querySelector('h5').textContent,rows:c.querySelectorAll('dt').length,href:c.querySelector('.cv-links a')?.getAttribute('href')}))),resumeCases.map(c=>({title:c.title,rows:c.rows.length,href:c.href})));
         assert.ok(skills.length >= 3 && skills.every(row => row.label && row.list), 'Every skill row needs a label and a list');
         assert.match(skills[0].label, /^AI/, 'The AI skill row must come first');
         await page.evaluate(() => { window.print = () => { window.printInvoked = true; }; });

@@ -55,11 +55,16 @@ export async function buildResumeDocx(page, lang = 'ko') {
   for(const g of R.groups){
     body.push(right([run(g.org,{bold:true,size:26,color:'1D2230'})],g.dates,{spacing:{before:160},keepNext:true}));
     body.push(P([run(g.role+' ',{bold:true,size:22,color:'39404D'}),link(R.detailLabel,base+'portfolio/'+g.id+'.html',{underline:undefined,size:20})],{keepNext:true}));
+    let category;
     for(const k of g.cases){
-      body.push(P([run(k.title,{bold:true,size:24,color:NAVY})],{spacing:{before:200,after:60},keepNext:true}));
+      if(k.category!==category){
+        category=k.category;
+        body.push(P([run(category,{bold:true,size:25,color:NAVY})],{spacing:{before:180,after:60},keepNext:true}));
+      }
+      body.push(P([run(k.title,{bold:true,size:22,color:INK})],{indent:{left:180},spacing:{before:100,after:60},keepNext:true}));
       for(const [lab,txt] of k.rows)body.push(P([run(lab,{bold:true,size:19,color:LABEL}),new TextRun({children:[new Tab()]}),...txt.split('\n').map((line,i)=>run(line,{size:21,...(i?{break:1}:{})}))],
-        {indent:{left:680,hanging:680},tabStops:[{type:TabStopType.LEFT,position:680}],spacing:{after:40}}));
-      if(k.href)body.push(P([link(R.caseDetailLabel+' ↗',base+k.href,{size:19})],{spacing:{after:60}}));
+        {indent:{left:860,hanging:680},tabStops:[{type:TabStopType.LEFT,position:860}],spacing:{after:40}}));
+      if(k.href)body.push(P([link(R.caseDetailLabel+' ↗',base+k.href,{size:19})],{indent:{left:180},spacing:{after:60}}));
     }
   }
   body.push(h2(R.extrasTitle));

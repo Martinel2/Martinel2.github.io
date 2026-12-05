@@ -10,19 +10,19 @@ a{color:inherit;text-decoration:none}
 .cv-contacts{font-size:10px;color:#4d5563;margin-top:6px}
 .cv-contacts a{color:#2b3f6b;font-weight:700;text-decoration:underline;text-underline-offset:2px}
 .cv-sep{color:#b6bdc8;margin:0 4px}
-.resume-section>h2{font-size:13.5px;color:#2b3f6b;border-bottom:1px solid #d5dbe4;padding-bottom:4px;margin:18px 0 10px;break-after:avoid}
+.resume-section>h2{font-size:13.5px;color:#2b3f6b;border-bottom:1px solid #d5dbe4;padding-bottom:4px;margin:12px 0 8px;break-after:avoid}
 .cv-group{margin-bottom:16px}
 .cv-job{display:flex;justify-content:space-between;align-items:baseline;break-after:avoid}
 .cv-job h3{font-size:13px;color:#1d2230}
 .cv-job>span{font-size:10px;color:#6b7482;white-space:nowrap;margin-left:12px}
 .cv-role{font-size:11px;font-weight:700;color:#39404d;break-after:avoid}
 .cv-detail{color:#2b3f6b;margin-left:4px;font-size:10px}
-.cv-case{border-left:2px solid #d9dfe8;padding:2px 0 2px 12px;margin-top:13px;break-inside:avoid}
-.cv-case h4{font-size:12px;color:#2b3f6b;margin-bottom:4px;line-height:1.45}
+.cv-case{border-left:2px solid #d9dfe8;padding:2px 0 2px 12px;margin-top:5px;break-inside:avoid}
+.cv-case h5{font-size:12px;color:#2b3f6b;margin-bottom:4px;line-height:1.45}
 .cv-rows{display:grid;grid-template-columns:max-content 1fr;column-gap:10px;row-gap:3px}
 .cv-rows dd,.cv-extra p{white-space:pre-line}
 .cv-rows dt{font-size:9.5px;font-weight:700;color:#8a93a2;padding-top:1px}
-.cv-extra{margin-bottom:6px;break-inside:avoid}
+.cv-extra{margin-bottom:4px;break-inside:avoid}
 .cv-extra strong{color:#2b3f6b;font-size:11px}
 .cv-extra p:first-child,.cv-edu p:first-child,.cv-line{display:flex;gap:6px;align-items:baseline}
 .cv-extra p>span,.cv-edu p>span,.cv-line>span:last-child{font-size:10px;color:#6b7482;margin-left:auto;white-space:nowrap}
@@ -31,7 +31,9 @@ a{color:inherit;text-decoration:none}
 .cv-muted{color:#5c6574}
 #skill-list,.cv-two>section{break-inside:avoid}
 .cv-two{display:flex;gap:28px}.cv-two>section{flex:1}.cv-two>section:first-child{flex:0 0 36%}
-html[lang="en"] body{font-size:10px;line-height:1.55}html[lang="en"] .cv-case{margin-top:11px}
+html[lang="en"] body{font-size:10px;line-height:1.55}html[lang="en"] .cv-case{margin-top:5px}
 .cv-links{display:flex;gap:10px;font-size:9.5px}.cv-links a{color:#2b3f6b}
 /* Keep the second project's context with its evidence in the concise resume. */
 .cv-group + .cv-group{break-before:page}
+
+.cv-evidence{margin-top:8px}.cv-evidence>h4{font-size:12.5px;color:#2b3f6b;break-after:avoid}.cv-evidence .cv-case{margin-left:8px}.cv-case h5{color:#22262e}

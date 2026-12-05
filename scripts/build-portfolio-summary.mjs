@@ -18,7 +18,11 @@ export async function buildPortfolioSummary(browser, lang) {
   const projectStack=key=>{
     const spec=projects[key];
     const ownership=key==='fruition'?t('AI 기능 전체의 설계와 평가를 리드했고 구현에는 AI 코딩 도구를 사용했습니다. MSA 경계는 팀원, 멘토와 함께 설계했습니다. 프론트엔드와 공통 인프라 구축 및 AWS 배포는 팀원 담당입니다.','I led AI design and evaluation, using AI coding tools for implementation. Service boundaries were designed with teammates and mentors. Teammates owned frontend, shared infrastructure, and AWS deployment.'):t('Java와 Spring Boot 기반 검색, 복약 관리, 데이터 정제와 챗봇을 구현했습니다. Android 화면과 계정, 로그인, 문진표 및 암호화는 팀원이 담당했습니다.','I implemented Spring Boot search, medication workflows, data processing, and the chatbot. Teammates owned Android UI, accounts, login, questionnaires, and encryption.');
-    return `<div class="stack-grid">${(en?spec.sectionsEn:spec.sections).map(([h,s])=>card(h,s)).join('')}</div>${note(t('위는 프로젝트 전체 기술입니다.','The technologies above cover the whole project.'))}${p(ownership)}`;
+    return `<div class="stack-grid">${(en?spec.sectionsEn:spec.sections).map(([h,s],i)=>{
+      const scope=spec.ownership[i],label=scope==='own'?t('본인 담당','My scope'):scope==='shared'?t('분담','Shared'):t('팀원 담당','Teammates');
+      const detail=(en?spec.ownershipNotesEn:spec.ownershipNotes)[i];
+      return `<article class="scope-${scope}"><span class="scope-label">${label}</span><h3>${esc(h)}</h3>${p(s)}${detail?`<p class="scope-detail">${esc(detail)}</p>`:''}</article>`;
+    }).join('')}</div>${p(ownership)}`;
   };
   const architecture=key=>{
     const spec=projects[key];
@@ -107,6 +111,7 @@ export async function buildPortfolioSummary(browser, lang) {
   await writeFile(`/tmp/portfolio-summary-${lang}.html`,html);
   await page.goto(pathToFileURL(`/tmp/portfolio-summary-${lang}.html`).href,{waitUntil:'load'});
   await page.evaluate(()=>document.fonts.ready);
+  if(!await page.evaluate(()=>[...document.fonts].filter(f=>f.family==='Round').every(f=>f.status==='loaded')))throw Error('Website font failed to load');
   await page.$$eval('img',imgs=>Promise.all(imgs.map(img=>img.decode())));
   const errors=await page.evaluate(()=>[...document.querySelectorAll('.slide')].flatMap((s,i)=>{
     const main=s.querySelector('main');const box=main.getBoundingClientRect();

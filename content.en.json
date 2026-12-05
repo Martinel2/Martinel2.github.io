@@ -2189,7 +2189,7 @@
         "dates": "2026.04 - 2026.12.10",
         "cases": [
           {
-            "title": "AI quality | RAG evidence selection",
+            "title": "RAG evidence selection and answer accuracy",
             "href": "portfolio/fruition-jev-evidence.html",
             "rows": [
               [
@@ -2204,10 +2204,22 @@
                 "Evaluation",
                 "100 questions I authored from 11 public documents and had teammates review; 3 runs with gpt-6-luna for both execution and grading."
               ]
-            ]
+            ],
+            "category": "AI quality improvement"
           },
           {
-            "title": "AI quality and approval | User-defined Agent Skills",
+            "title": "PDF conversion pipeline",
+            "href": "portfolio/fruition-document.html",
+            "rows": [
+              [
+                "Scope",
+                "I used AnyDoc for body text and separate source-region processing for tables and formulas. Across 15 PDFs (111 pages) × 3 runs, body restoration reached 96.1% and table cells 99.3%. Claude created references and graded outputs without human review."
+              ]
+            ],
+            "category": "AI quality improvement"
+          },
+          {
+            "title": "User-defined Agent Skills and document-change approval",
             "href": "portfolio/fruition-agent.html",
             "rows": [
               [
@@ -2218,10 +2230,11 @@
                 "Improvement",
                 "I added quality evaluation and rewriting for omissions missed by format checks. On 30 self-authored, teammate-reviewed edit requests × 3 runs, success improved from 85.6% to 88.9%."
               ]
-            ]
+            ],
+            "category": "Approval and recovery for AI data changes"
           },
           {
-            "title": "Approval and recovery | Undoing saved changes on cancellation",
+            "title": "AI task cancellation and recovery of committed changes",
             "href": "portfolio/fruition-rollback.html",
             "rows": [
               [
@@ -2232,27 +2245,19 @@
                 "Verification",
                 "- Recovery in real workers without model or gateway calls\n- Original state restored at each of 9 cancellation points in a task involving 2 folders and 6 documents\n- Recovery resumed by a replacement worker with the same idempotency key after a lost response"
               ]
-            ]
+            ],
+            "category": "Approval and recovery for AI data changes"
           },
           {
-            "title": "AI quality | PDF conversion pipeline",
-            "href": "portfolio/fruition-document.html",
-            "rows": [
-              [
-                "Scope",
-                "I used AnyDoc for body text and separate source-region processing for tables and formulas. Across 15 PDFs (111 pages) × 3 runs, body restoration reached 96.1% and table cells 99.3%. Claude created references and graded outputs without human review."
-              ]
-            ]
-          },
-          {
-            "title": "Approval and recovery | Change approval for agents connected through MCP",
+            "title": "External Agent integration through MCP",
             "href": "portfolio/fruition-mcp.html",
             "rows": [
               [
                 "Scope",
                 "I connected Codex and Claude Code for document search and edit proposals so users could use existing AI subscriptions. Persistence remained behind existing authorization and web approval; I verified that disconnecting an integration blocked access."
               ]
-            ]
+            ],
+            "category": "Approval and recovery for AI data changes"
           }
         ]
       },
@@ -2274,10 +2279,11 @@
                 "Personalization",
                 "I chose semantic search to bridge symptom expressions and drug-efficacy terms. Pregnancy status, current medication, and underlying conditions were processed by internal code and excluded from external LLM input."
               ]
-            ]
+            ],
+            "category": "Service implementation"
           },
           {
-            "title": "Cost reduction through processing design | Deduplication and Batch API",
+            "title": "Reducing drug-processing spending through data cleaning",
             "href": "portfolio/pilltip-data.html",
             "rows": [
               [
@@ -2292,7 +2298,8 @@
                 "Conditions",
                 "2025 service data conversion. This was not a controlled cost comparison using identical inputs."
               ]
-            ]
+            ],
+            "category": "Cost reduction through processing design"
           }
         ]
       }

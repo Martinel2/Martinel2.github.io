@@ -3,53 +3,53 @@
     "source": "https://github.com/FruitionKR/Fruition-flatform/blob/main/docs/aws-deployment-architecture.md",
     "sections": [
       [
-        "웹 프론트엔드 (팀원)",
+        "웹 프론트엔드",
         "Next.js 15 / React 19 / TypeScript\nMilkdown / D3"
       ],
       [
-        "인증 / 문서 서버 (팀원)",
+        "인증 / 문서 서버",
         "Java 21 / Spring Boot\nAccess / Document 서비스"
       ],
       [
-        "AI / 문서 처리 (본인)",
+        "AI / 문서 처리",
         "Python / FastAPI / LangGraph / Rust\nBGE-M3 / Jev / 외부 LLM API\nPDF / Wiki / RAG / Agent / Skill / MCP"
       ],
       [
-        "저장소 / 비동기 (분담)",
-        "PostgreSQL / Redis / Kafka\nS3 / MinIO(로컬)\n본인: AI 데이터와 Kafka 작업 연동"
+        "저장소 / 비동기",
+        "PostgreSQL / Redis / Kafka\nS3 / MinIO(로컬)"
       ],
       [
-        "배포 / 확장 (팀원)",
+        "배포 / 확장",
         "Docker / Terraform / AWS EKS\nFargate / ECR / ALB / KEDA\nRDS / ElastiCache / GitHub Actions"
       ],
       [
-        "운영 / 접근 관리 (팀원)",
+        "운영 / 접근 관리",
         "CloudWatch / SNS / Lambda / SQS\nSecrets Manager / KMS / WAF\nVPC / NAT / S3 Endpoint"
       ]
     ],
     "sectionsEn": [
       [
-        "Web frontend (teammates)",
+        "Web frontend",
         "Next.js 15 / React 19 / TypeScript\nMilkdown / D3"
       ],
       [
-        "Auth / documents (teammates)",
+        "Auth / documents",
         "Java 21 / Spring Boot\nAccess / Document services"
       ],
       [
-        "AI / documents (my scope)",
+        "AI / documents",
         "Python / FastAPI / LangGraph / Rust\nBGE-M3 / Jev / LLM APIs\nPDF / Wiki / RAG / Agent / Skill / MCP"
       ],
       [
-        "Storage / async (shared)",
-        "PostgreSQL / Redis / Kafka\nS3 / MinIO (local)\nMy scope: AI data and Kafka tasks"
+        "Storage / async",
+        "PostgreSQL / Redis / Kafka\nS3 / MinIO (local)"
       ],
       [
-        "Deployment (teammates)",
+        "Deployment",
         "Docker / Terraform / AWS EKS\nFargate / ECR / ALB / KEDA\nRDS / ElastiCache / GitHub Actions"
       ],
       [
-        "Operations (teammates)",
+        "Operations",
         "CloudWatch / SNS / Lambda / SQS\nSecrets Manager / KMS / WAF\nVPC / NAT / S3 Endpoint"
       ]
     ],
@@ -324,7 +324,21 @@
       "AI 작업 연동",
       "AI Worker / Converter",
       "AI 데이터 / 모델"
-    ]
+    ],
+    "ownership": [
+      "team",
+      "team",
+      "own",
+      "shared",
+      "team",
+      "team"
+    ],
+    "ownershipNotes": {
+      "3": "본인 담당: AI 데이터와 Kafka 작업 연동"
+    },
+    "ownershipNotesEn": {
+      "3": "My scope: AI data and Kafka task integration"
+    }
   },
   "pilltip": {
     "source": "https://github.com/user-attachments/assets/e9f4c07d-fc5d-4967-90fb-31a637053375",
@@ -673,6 +687,24 @@
       "Redis",
       "Elasticsearch",
       "Weaviate"
-    ]
+    ],
+    "ownership": [
+      "team",
+      "shared",
+      "shared",
+      "own",
+      "shared",
+      "team"
+    ],
+    "ownershipNotes": {
+      "1": "본인 담당: Spring Boot 백엔드 기능",
+      "2": "본인 담당: 약품 데이터, 검색, DUR, 챗봇 검색",
+      "4": "본인 담당: 공공데이터 연동과 복약 알림"
+    },
+    "ownershipNotesEn": {
+      "1": "My scope: Spring Boot backend",
+      "2": "My scope: drug data, search, DUR, retrieval",
+      "4": "My scope: public data and reminders"
+    }
   }
 }
