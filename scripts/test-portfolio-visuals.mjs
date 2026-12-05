@@ -9,6 +9,15 @@ try{
  const page=await browser.newPage();
  for(const lang of ['ko','en']){
   const data=JSON.parse(await readFile(lang==='ko'?'content.json':'content.en.json','utf8'));
+  // Backgrounds and reasoning need connected prose; evidence lists may remain lists.
+  const narrative=[];
+  for(const c of data.cases){
+   for(const key of ['problem','expected','result','tradeoff'])narrative.push([`${c.id}.${key}`,c[key]??'']);
+   for(const [i,step] of (c.designSteps??[]).entries())for(const key of ['problem','judgment'])narrative.push([`${c.id}.step${i+1}.${key}`,step[key]]);
+   for(const [i,step] of (c.experiments??[]).entries())for(const index of [1,3])narrative.push([`${c.id}.experiment${i+1}.${index}`,step[index]]);
+  }
+  for(const project of data.projects)for(const [title,text] of project.contributions??[])narrative.push([`${project.name}.${title}`,text]);
+  for(const [name,text] of narrative)assert.ok(!/(?:^|\n)\s*- /.test(text.replaceAll('\\n','\n')),`${lang} ${name}: use prose for background and reasoning`);
   for(const width of [1440,390,320]){
    await page.setViewport({width,height:1000});
    for(const c of data.cases){

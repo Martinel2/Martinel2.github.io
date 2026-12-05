@@ -148,7 +148,7 @@ export async function buildPortfolioPdf(browser, lang='ko') {
   // Split process slides that overflow: at most two step cards side by side per slide,
   // then tighten the type only when a single card still does not fit.
   const overflow=await page.evaluate(label=>{
-    const fits=s=>{const b=s.querySelector(':scope>.body');return b.scrollHeight<=b.clientHeight+1;};
+    const fits=s=>{const b=s.querySelector(':scope>.body');return b.scrollHeight<=b.clientHeight+1&&[...s.querySelectorAll('.me-card li>span')].every(el=>el.getClientRects().length>0);};
     for(const s of [...document.querySelectorAll('.slide.process')]){
       const grid=s.querySelector('.steps');if(!grid)continue;
       const cards=[...grid.children];grid.replaceChildren();

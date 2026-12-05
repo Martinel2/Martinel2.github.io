@@ -16,7 +16,7 @@
         "RAG",
         "Quality evaluation"
       ],
-      "problem": "- Hybrid search missed needed evidence or attached it to unanswerable questions\n- Analyzed each pipeline stage because accurate information is the product’s core\n- Correct evidence was present but missed the top 8 for 76 of 90 questions\n- Needed explicit evidence selection and refusal when evidence is absent",
+      "problem": "Hybrid search missed needed evidence or attached evidence to unanswerable questions. Because accurate information was central to the service, I inspected each stage and found that correct evidence was present among candidates but missed the top 8 for 76 of 90 questions. The pipeline needed to select relevant evidence and recognize when none existed.",
       "expected": "If the evidence is wrong, the whole answer cannot be trusted, and users who lose trust do not come back. Giving the needed information with accurate evidence is the core of this product, so accuracy has to be high for users to trust it, keep using it and pay again.",
       "diagram": "flowchart TD\n Q[User question] --> S[Collect semantic and keyword search candidates]\n S --> C[Top 200 candidates]\n C --> J[Jev selects evidence in up to 8 parallel batches]\n J --> E{Sufficient evidence?}\n E -->|Yes| A[Pass selected evidence to answer generation]\n E -->|No| N[No evidence]\n",
       "diagramCaption": "The evidence selection structure in production. Reference answers are not fed into retrieval or the model; they are used only to evaluate selections.",
@@ -449,7 +449,7 @@
         "LangSmith",
         "LLM observability"
       ],
-      "problem": "- Every user repeats different tasks, so building them all in advance was impossible.\n- AI edit drafts also reached users with parts of the request missing or sentences changed awkwardly, and code checks on format and scope could not catch this.\n- That makes the service unstable and leaves tasks that should give the same result each time to luck, which frustrates users.\n- Because users prepaid API costs, this experience could keep them from paying again.",
+      "problem": "Users repeated different tasks, so I could not build every feature in advance, and format or scope checks alone could not catch missing requirements or awkward wording in AI edits. Inconsistent results made the service inconvenient and harder to trust. Because users prepaid API costs, I judged that an unreliable experience could keep them from paying again.",
       "expected": "Users who feel their prepaid costs are wasted on rework from unstable AI edits hesitate to pay again. Results must be stable and documents must not change before approval for users to trust repeated tasks to the service and keep using it.",
       "diagram": "flowchart TD\n U[User describes a recurring task] --> S[Draft Skill, mask personal data and check prompt injection]\n S --> P[User review and recheck on publication]\n P --> K[Store reusable instructions]\n Q[User requests document work] --> R[Router selects task and conditions]\n K -. Reuse when needed .-> R\n R --> E[Edit while preserving goal and scope]\n R --> F[Plan folder organization and compare with request]\n E --> V[Check format, edit scope, personal data and injection]\n V --> D[Show validated changes and diff]\n F --> D\n D --> A{User approval}\n A -->|Approve| W[Apply edits or organize folders]\n A -->|Cancel| N[Keep originals]",
       "diagramCaption": "User-defined instructions and the document workflow that uses them. Executors do not reclassify the task; they validate proposed changes and apply them after user approval.",
@@ -1404,7 +1404,7 @@
         "PostgreSQL",
         "Concurrency and memory"
       ],
-      "problem": "- Bottleneck: sequential documents wait on external AI; more workers also increase API calls and memory\n- Kafka: asynchronous distribution, replay, per-key ordering and ID-based deduplication\n- Workers 1 → 4: analysis 282.11 s → 73.89 s\n- Requests/worker 2 → 4: slower at 95.92 s. Embedding jobs/GPU 1 → 2: ~9.5 s → 19–21 s each\n- Decision: separate scaling criteria because concurrency affects each stage differently",
+      "problem": "Sequential processing left later documents waiting for external AI responses, but adding workers also increased API calls and memory. I distributed work asynchronously through Kafka for replay and per-key ordering, with ID-based deduplication. Since each stage had a different bottleneck and concurrency could make it slower, I needed separate scaling rules based on timing and resource use.",
       "expected": "There was concern that if Wiki generation is slow, users cannot use uploaded documents right away and may leave before seeing value on first use. I thought that cutting the wait would let documents be used for search and questions right after upload.",
       "diagram": "flowchart TD\n A[Document processing request] --> K[Kafka distributes document jobs]\n K --> W[Multiple workers with per-worker request limits]\n W --> L[Lock writes within the same workspace]\n V[Embedding generation] --> G[Check contention on a shared GPU]\n L --> D[Check time, memory and content preservation]\n G --> D\n D --> R[Choose scaling policy per stage]",
       "diagramCaption": "Evaluated scaling separately for Wiki generation and embedding generation.",
@@ -1466,8 +1466,12 @@
           ],
           "rows": [
             [
-              "Rejected",
-              "More requests per worker and parallel embedding on one GPU were slower"
+              "Requests per worker",
+              "2 → 4 requests slowed processing to 95.92 s"
+            ],
+            [
+              "Embedding on one GPU",
+              "1 → 2 jobs increased time per job from ~9.5 s to 19–21 s"
             ],
             [
               "Decision",
@@ -1501,7 +1505,7 @@
         "Decision records",
         "MSA"
       ],
-      "problem": "- Discovery: while checking model retirement, found features running hardcoded models instead of the user’s selection\n- Scope: searching for similar issues expanded the changes to 5 repositories\n- Agent risks: reporting nonexistent problems or implementing only part of the plan\n- Review mismatch: decisions changed in conversation were not recorded in the original issue",
+      "problem": "While checking model retirement, I found features running hardcoded models instead of the user’s selection; searching for similar issues expanded the changes to 5 repositories. Agents could report nonexistent problems or implement only part of the plan, so their output needed review. Decisions changed in conversation were also missing from the original issues, leaving implementation and review with different criteria.",
       "expected": "Keep cross-service changes aligned with agreed behavior, while preventing incomplete work and false review findings from turning into further rework.",
       "diagram": "flowchart TD\n H[Human defines scope and chooses trade-offs] --> D[Record decisions in plans and issues]\n D --> I[Agents implement per repository]\n I --> R[Fresh session reviews against decisions]\n R --> E{Finding supported by code evidence}\n E -->|Yes| F[Fix within agreed scope and recheck]\n E -->|No| Q[Recheck or withdraw finding]\n F --> M[Review and repository-owner merge decision]\n Q --> R",
       "diagramCaption": "October workflow: a fresh review session checks decisions, and findings need file and line evidence before changes are made.",
@@ -1974,15 +1978,15 @@
       "contributions": [
         [
           "Lead for all AI features",
-          "Led design and evaluation across the AI features: building the PDF conversion pipeline, designing the Wiki structure and implementing its generation and upkeep, and the Agent that answers with evidence and edits documents. Implementation was done with AI coding tools."
+          "Led AI design and evaluation across PDF conversion, Wiki structure, generation and upkeep, evidence-backed answers, and document editing. Implementation used AI coding tools."
         ],
         [
           "MSA design contribution",
-          "- We first split services by feature.\n- But that left the database load unchanged and only added calls between services, so the split did not distribute anything.\n- I proposed splitting by data ownership instead, and we settled the final service boundaries and communication with the team and our mentor."
+          "A feature-based split left database load unchanged and added service calls. I proposed data ownership as the boundary and finalized boundaries and communication with teammates and our mentor."
         ],
         [
           "MCP integration",
-          "- In the alpha test, per-token pricing was too expensive for users, and 8 of 16 survey respondents were already paying ₩30,000 or more a month for AI services.\n- So I built MCP so users can work with Fruition's documents and Wiki from the Codex, Claude Code and models they already subscribe to, with Fruition charging a fee.\n- The external AI handles search and drafting changes, while Fruition keeps its existing permission, web approval, storage and billing paths."
+          "Per-token pricing burdened alpha users; 8 of 16 already spent ₩30,000+ monthly on AI. MCP lets them use existing Codex, Claude Code and model subscriptions with Fruition documents and Wiki for a fee. External AI searches and drafts changes; Fruition retains permissions, web approval, storage and billing."
         ]
       ],
       "links": [
@@ -2057,24 +2061,24 @@
       "href": "#pilltip-data",
       "contributions": [
         [
-          "Drug and dietary supplement data modeling",
-          "Using public data, I linked records by drug name and ingredient and designed the drug and dietary supplement database."
+          "Drug and supplement data modeling",
+          "Designed the drug and dietary supplement database by linking public records through drug names and ingredients."
         ],
         [
           "Java Spring Boot backend",
-          "I built the backend, including search autocomplete with Elasticsearch and Redis, medication risk information, medication reminders and logs, and friend invites with family profile switching."
+          "Built Elasticsearch/Redis autocomplete, medication risk information, reminders and logs, friend invites, and family profile switching."
         ],
         [
-          "Data cleaning pipeline: about $200 estimated, $11.18 actual",
-          "I built a data cleaning pipeline that turned every drug record the service covers into friendly, conversational explanations within the budget."
+          "Data pipeline: ~$200 estimated → $11.18 spent",
+          "Built a cleaning pipeline to convert every covered drug record into friendly, conversational explanations within budget."
         ],
         [
           "RAG-based AI chatbot",
-          "I built an AI-orchestrated chatbot that finds relevant information with RAG and, depending on the question, uses the features it needs, such as search and medication risk checks."
+          "Built an AI-orchestrated chatbot that retrieves relevant information with RAG and selects search or medication risk checks for each question."
         ],
         [
-          "Expanding to dietary supplements after exhibition feedback",
-          "The service first covered only drugs, but most feedback at our first exhibition asked to check dietary supplements too. Within the supplement data we had from public sources, I extended search and autocomplete, precautions and combination information, medication reminders and logs, and chatbot answers, turning the exhibition requests into working features."
+          "Supplement support after exhibition feedback",
+          "Initially drug-only; most first-exhibition feedback requested supplements. Using available public supplement data, extended search, autocomplete, precautions, combination information, reminders, logs and chatbot answers to address those requests."
         ]
       ],
       "gallery": [
