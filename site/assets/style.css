@@ -19,7 +19,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 a,button,summary{-webkit-tap-highlight-color:transparent}
 a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--primary);outline-offset:4px;border-radius:2px}
 h1,h2,h3,h4,p{margin:0}
-main p,.cv-rows dd,.contribution-list dd,.experience-index li>a>span,.result-metrics small,.project-figure figcaption{white-space:pre-line}
+main p,.cv-rows dd,.me-work span,.contribution-list dd,.experience-index li>a>span,.result-metrics small,.project-figure figcaption{white-space:pre-line}
 h1,h2,h3,h4{line-height:1.3;font-weight:800;color:var(--heading)}
 ul{padding-left:22px}
 li{padding-left:3px;margin:10px 0}

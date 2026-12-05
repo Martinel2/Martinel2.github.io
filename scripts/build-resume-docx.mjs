@@ -47,7 +47,7 @@ export async function buildResumeDocx(page, lang = 'ko') {
   body.push(h2(R.highlightsTitle));
   for(const x of R.highlights){
     body.push(P([run(x.title,{bold:true,size:22,color:NAVY})],{keepNext:true}));
-    body.push(P([run(x.desc,{size:21})],{spacing:{after:100}}));
+    body.push(P(x.desc.split('\n').map((line,i)=>run(line,{size:21,...(i?{break:1}:{})})),{spacing:{after:100}}));
   }
   body.push(h2(R.projectsTitle));
   for(const g of R.groups){
