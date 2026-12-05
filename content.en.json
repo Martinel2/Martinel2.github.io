@@ -626,7 +626,7 @@
       "name": "Fruition",
       "affiliation": "AI SW Maestro, 17th cohort",
       "label": "01 / AI KNOWLEDGE WORKSPACE",
-      "description": "An AI workspace where an LLM organizes uploaded documents into a Wiki, answers with source evidence found through RAG, and edits documents from natural-language requests. It is deployed on AWS EKS and in alpha testing, and we keep improving it from feedback. The software is registered as a program work, and we filed a patent with a provisional specification.",
+      "description": "An AI knowledge workspace that uses an LLM to organize uploaded documents into a Wiki, answer with source evidence through RAG, and edit and create documents from natural-language requests. We ran an alpha test with about 30 users.\n(Software copyright registered; patent application filed with a provisional specification.)",
       "origin": "Started when a teammate raised a pain point with managing documents, which we refined through design thinking.",
       "goal": "The goal was to fix the frustration of saving many documents but failing to find them when needed.",
       "myRole": "AI lead",
@@ -832,7 +832,7 @@
     ],
     "about": [
       "I enjoy taking a deep dive into problems.",
-      "I lead the AI work on Fruition, a team-built, LLM Wiki-based knowledge workspace. I have designed evaluation, approval and rollback so AI does not answer from wrong evidence or change users' documents on its own. On evaluation sets I wrote and reviewed with my team, I raised RAG answer accuracy from 71.7% to 93.0% and AI document-editing success from 85.6% to 88.9%."
+      "AI lead on Fruition, a team-built, LLM Wiki-based knowledge workspace\n- Designed evaluation, approval and rollback so AI does not answer from incorrect evidence or change users’ documents without permission\n- On evaluation sets I wrote and reviewed with my team: RAG answer accuracy 71.7% → 93.0%; AI document-editing success 85.6% → 88.9%"
     ],
     "links": {
       "portfolio": "Portfolio",
@@ -900,7 +900,7 @@
               ],
               [
                 "Result",
-                "On 100 questions I reviewed myself, answer accuracy rose from 71.7% to 93.0%. Responses slowed from 0.23 s to 1.14 s, but I judged accuracy to be the core of the product and adopted Jev despite the slower response."
+                "Evaluation on 100 questions I reviewed myself:\n- Answer accuracy: 71.7% → 93.0%\n- Response time: 0.23 s → 1.14 s\n\nI adopted Jev despite the slower response because accuracy is central to the product."
               ]
             ]
           },
@@ -917,7 +917,7 @@
               ],
               [
                 "Result",
-                "The old method got 77 of 98 right and Jev got 81. Median decision time fell from 8.967 s to 0.658 s, and the API cost for 100 questions from about $0.0891 to $0.0408."
+                "- Correct decisions: 77/98 with the previous method; 81/98 with Jev\n- Median decision time: 8.967 s → 0.658 s\n- API cost per 100 questions: about $0.0891 → $0.0408"
               ],
               [
                 "Decision",
@@ -934,7 +934,7 @@
               ],
               [
                 "Judgment",
-                "Users define Skills in natural language without code, and code handles masking of sensitive data. For prompt injection, I referred to the published Claude system prompt so risky requests are refused, and code or instructions inside documents are read as plain text, never executed. Edits apply only after the user approves."
+                "- Users define Skills in natural language without code; code handles sensitive-data masking.\n- Drawing on the published Claude system prompt, risky requests are refused, and code or instructions inside documents are read as plain text without execution.\n- Edits can only be applied after the user approves."
               ],
               [
                 "Result",
@@ -1226,7 +1226,7 @@
     "about": {
       "eyebrow": "ABOUT ME",
       "title": "About me",
-      "description": "I lead the AI work on Fruition, a team-built, LLM Wiki-based knowledge workspace now in alpha testing. On evaluation sets I wrote and reviewed with my team, RAG answer accuracy rose from 71.7% to 93.0% and AI document-editing success from 85.6% to 88.9%. I also built the backend and AI for Pilltip, a medication service that explains drug information in plain language. Outside of code, I have kept up weight training for three years."
+      "description": "- RAG answer accuracy: 71.7% → 93.0%\n- AI document-editing success: 85.6% → 88.9%\n- LLM data-cleaning cost: estimated $200 → actual $11.18, about 94% below the estimate\n\n(Outside of code, I have kept up weight training for about three years.)"
     },
     "sections": {
       "skillsEyebrow": "SKILLS",

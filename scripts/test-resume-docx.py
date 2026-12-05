@@ -16,6 +16,9 @@ for lang in ('ko', 'en'):
         expected = ''.join(json.loads(Path(f'artifacts/resume-docx-source{suffix}.json').read_text()))
         assert compact(actual) == compact(expected), 'DOCX text differs from PDF source'
         assert len(root.findall(".//w:sectPr", ns)) == 1
+        content = json.loads(Path('content.en.json' if lang == 'en' else 'content.json').read_text())
+        breaks = sum(text.count('\n') for group in content['resume']['groups'] for case in group['cases'] for _, text in case['rows'])
+        assert len(root.findall('.//w:br', ns)) == breaks, 'DOCX must preserve editor line breaks'
         assert not root.findall('.//w:drawing', ns), 'The case-style resume has no images'
         rels = ET.fromstring(archive.read('word/_rels/document.xml.rels'))
         links = [r.attrib['Target'] for r in rels if r.attrib.get('TargetMode') == 'External']
