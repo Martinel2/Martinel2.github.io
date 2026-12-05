@@ -140,12 +140,12 @@ export async function buildPortfolioPdf(browser, lang='ko') {
     }
     if(it.svg)slides.push(slide('diagram',section,`${head()}<h2 class="slide-title">${esc(it.diagramTitle)}</h2>
       <div class="row"><div class="chart">${it.svg}</div><div class="side">${it.image?`<img src="${esc(it.image)}">`:''}<p${it.image?' class="caption"':''}>${esc(it.diagramCaption)}</p></div></div>`));
+    const limits=`<div class="limits"><strong>${esc(it.limitsTitle)}</strong><p>${esc(it.limits)}</p></div>`;
     slides.push(slide('result',section,`${head(it.resultHeading)}
       <div class="row" style="margin-top:10px"><div class="left"><h3>${esc(it.resultTitle)}</h3>${it.result.map(p=>`<p>${esc(p)}</p>`).join('')}${it.comparison}
-      ${longResult?'':`<div class="limits"><strong>${esc(it.limitsTitle)}</strong><p>${esc(it.limits)}</p></div>${it.links.length?`<div class="links">${links(it.links)}</div>`:''}`}</div>
-      ${it.metrics.length?`<div class="metrics">${it.metrics.map(([l,v,n])=>`<div><small>${esc(l)}</small><strong>${esc(v)}</strong><em>${esc(n)}</em></div>`).join('')}</div>`:''}</div>`));
-    if(longResult)slides.push(slide('result',section,`${head(it.resultHeading)}
-      <div class="row"><div class="left"><h3>${esc(it.limitsTitle)}</h3><p>${esc(it.limits)}</p>${it.links.length?`<div class="links">${links(it.links)}</div>`:''}</div></div>`));
+      ${longResult?'':limits}${!longResult&&it.links.length?`<div class="links">${links(it.links)}</div>`:''}</div>
+      ${it.metrics.length?`<div class="metrics">${metricCards}</div>`:''}</div>
+      ${longResult?limits:''}${longResult&&it.links.length?`<div class="links">${links(it.links)}</div>`:''}`));
   }
   const c=data.closing;
   slides.push(slide('beyond',c.title,`<p class="eyebrow">${esc(c.eyebrow)}</p><h2 class="slide-title">${esc(c.title)}</h2>
