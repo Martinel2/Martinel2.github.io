@@ -981,15 +981,15 @@
             "rows": [
               [
                 "Problem",
-                "Running the AI pipeline that turns documents into a Wiki sequentially made later documents wait for external AI responses, and adding workers also increased API calls and memory."
+                "- Sequential processing: later documents wait for earlier documents’ external AI responses\n- More workers: API calls and memory usage also increase"
               ],
               [
                 "Judgment",
-                "I split the work with Kafka, which can re-read messages and keeps order within a key, so AI jobs run asynchronously while duplicates are blocked by ID."
+                "- Process AI jobs asynchronously with Kafka for message replay and ordering within the same key\n- Prevent duplicate processing by task ID"
               ],
               [
                 "Result",
-                "Going from 1 to 4 workers cut analysis time from 282.11 s to 73.89 s. Concurrent AI requests inside a worker and embedding on the same GPU got slower the more I added, so I set separate scaling criteria per step."
+                "- Workers 1 → 4: analysis time 282.11 s → 73.89 s\n- Increasing concurrent AI requests within a worker or concurrent embedding on the same GPU made processing slower\n- Set separate scaling criteria for worker count and concurrency at each stage"
               ]
             ]
           },
@@ -998,15 +998,15 @@
             "rows": [
               [
                 "Problem",
-                "When quality dropped, I could not see whether generation, evaluation or retry went wrong, and tracing could send user documents and personal data out."
+                "- Quality failures were hard to locate across generation, evaluation and retries\n- Tracing could send user documents and personal data to external tools"
               ],
               [
                 "Judgment",
-                "I made the quality loop visible step by step and kept the agent that touches user documents out of tracing."
+                "- Trace the quality loop stage by stage\n- Exclude the agent that handles user documents from tracing"
               ],
               [
                 "Result",
-                "I rebuilt the evaluation loop as a LangGraph graph traced per node, disabled tracing for the agent graph and kept raw text out of saved state. Numeric personal data in prompt logs is masked."
+                "- Rebuilt the evaluation loop as a LangGraph graph with per-node tracing\n- Disabled tracing for the agent graph and excluded raw text from saved state\n- Masked numeric personal data in prompt logs"
               ]
             ]
           },
@@ -1015,15 +1015,15 @@
             "rows": [
               [
                 "Problem",
-                "An AI task saves documents, folders, Wiki pages and Skills several times between model calls, so stopping execution left part of a cancelled task behind. Yet a run spanning the core DB, AI DB and object storage could not be wrapped in one long transaction."
+                "- Documents, folders, Wiki pages and Skills are saved between model calls; stopping execution alone leaves some changes in place\n- A run spanning the core DB, AI DB and object storage cannot be wrapped in one long transaction"
               ],
               [
                 "Judgment",
-                "I decided to revert even committed changes. Asking the model for the reverse operation could not guarantee original values, approval scope or idempotency, and locking the whole service in one transaction could not survive long runs and failures across the model, HTTP and object storage, so I rejected both."
+                "- Chose to restore even committed changes when a task is cancelled\n- Asking the model to reverse its actions: rejected because original values, approval scope and idempotency could not be guaranteed\n- Locking the entire service in one transaction: rejected because it could not withstand long-running operations and failures across the model, HTTP and object storage"
               ],
               [
                 "Result",
-                "In tests on real workers, with model calls set to fail during recovery, cancellation finished without calling the model or gateway once. Cancelling a task that organizes 2 folders and 6 documents at each of 9 points restored the original state, and a new worker continued recovery with the same idempotency key after a lost response."
+                "- Real-worker tests configured to fail on any model call during recovery → cancellation completed without model or gateway calls\n- Cancelled a task organizing 2 folders and 6 documents at each of 9 points → restored the original state\n- Confirmed that a new worker continued recovery with the same idempotency key after a lost response"
               ]
             ]
           }
