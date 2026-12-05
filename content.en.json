@@ -8,7 +8,7 @@
       "title": "RAG evidence selection: answer accuracy 71.7% → 93.0%, evidence sufficiency 95.4% on a fixed set",
       "short": "RAG evidence selection",
       "period": "2026.09 ~ 2026.11",
-      "summary": "- Goal: trustworthy answers grounded in uploaded documents\n- Applied Jev to evidence selection after gains in request routing\n- Re-evaluated on questions I wrote and team-reviewed: accuracy 71.7% → 93.0% under identical conditions; fixed issues exposed by evaluation",
+      "summary": "I applied Jev, previously tested in request routing, to answer-evidence selection. I compared alternatives and search-weight tuning, measured quality on questions I wrote and reviewed with my team, and corrected the failures found.",
       "tags": [
         "Jev 1.13.0",
         "BGE-M3",
@@ -56,7 +56,7 @@
         [
           "Full-corpus inspection: evidence coverage on all 90 answerable questions",
           "- Searching with the original question and weighting semantic scores more raised the number of questions, out of 110, whose right evidence ranked first from 50 to 57.\n- But the experiment was biased, and reliably picking the needed evidence for new questions was still unsolved.\n- Answering general questions reliably is the core of the project, so this part's quality had to improve.",
-          "- Goal: test whether Jev finds evidence missed by search\n- Conditions: check all 2,020 Wiki evidence items without filtering\n- Evidence sufficiency: 26.7% → 100%\n- Median processing time: 1.511 s → 5.338 s\n- Limit: every question requires checking every item",
+          "To test whether Jev could find evidence missed by search, I checked all 2,020 evidence items in the test Wiki without filtering.\n\n- Evidence sufficiency: 26.7% → 100%\n- Median processing time: 1.511 s → 5.338 s\n\nCoverage improved, but every question required checking every item.",
           "- The existing search was discarding the right answer before any selection happened, so the gap could not be read only as a difference in selection ability on the same candidates.\n- Checking every item per question also made call costs grow with the number of documents, which did not fit a service where users prepay for costs.\n- So I decided to narrow candidates with search first and have Jev choose the evidence."
         ],
         [
@@ -68,7 +68,7 @@
         [
           "300 candidates and a parallelism comparison to reduce latency",
           "Answers start only after evidence selection finishes, so processing time is the user's waiting time. A 9.090s median for 500 candidates processed sequentially was far too long against the previous 0.431s to be usable. Still, the higher accuracy was worth keeping, so I set out to cut the time.",
-          "- Change: reduce cost and latency with 500 → 300 candidates and up to 4 parallel batches\n- Processing time: 2.251 s\n- Questions retaining all required evidence: 70 → 73\n- Retest: vary only parallelism on the same 100 questions to validate the initially arbitrary setting\n- 4 batches: median selection 2.066 s; evidence sufficient on 37/42\n- 6 batches: 1.165 s; 38/42\n- 8 batches: 0.945 s; 36/42\n- 10 batches: 0.886 s; 37/42\n- Grading scope: 42 questions whose selections changed; evidence sufficiency varied little",
+          "To reduce cost and latency, I cut candidates from 500 to 300 and processed up to 4 batches in parallel. Processing time fell to 2.251 s, and questions retaining all required evidence increased from 70 to 73.\n\nTo validate the parallelism setting, I reran the same 100 questions while changing only the number of parallel batches.",
           "Beyond 8-way parallelism the gain was only 0.06 s, and in production concurrent requests multiply as workers × parallelism, so I chose 8. At 1.137 s including candidate narrowing it is still slower than the old 0.431 s, but I held off on cutting candidates further because in that evaluation set some needed evidence ranked below 250.\n\nI accepted the longer processing time and adopted Jev, judging that delivering accurate evidence is the core of this service."
         ],
         [
@@ -83,7 +83,39 @@
           "- Evaluation: 100 questions from 11 public documents, written by me and team-reviewed; three runs with gpt-6-luna and grading\n- Jev off → on, answer accuracy: 71.7% → 93.0%\n- Evidence sufficiency: 70.0% → 95.4%\n- Fix: request size was counted twice, splitting candidate batches too finely\n- Fix evaluation: 20 questions × 3 runs\n- Calls: 460 → 227\n- Input tokens: 7.13M → 5.25M\n- Evidence coverage: 94.1% → 100%\n- Candidates 300/200/150/100: sufficiency 95.0/95.4/95.0/95.0%; citation recall 0.873/0.868/0.849/0.808",
           "- I chose 200, where recall held, cutting Jev cost (nearly proportional to candidates) by about a third.\n- This reversed my earlier decision not to cut candidates further, based on the new set.\n- In request routing, with few options, Jev and the LLM were close at 91.8% and 92.2%, so I now describe Jev's benefit there as response time (3.42s → 0.51s) rather than accuracy."
         ]
-      ]
+      ],
+      "experimentComparisons": {
+        "4": {
+          "columns": [
+            "Parallel batches",
+            "Median selection time",
+            "Evidence sufficient"
+          ],
+          "rows": [
+            [
+              "4",
+              "2.066 s",
+              "37 / 42"
+            ],
+            [
+              "6",
+              "1.165 s",
+              "38 / 42"
+            ],
+            [
+              "8",
+              "0.945 s",
+              "36 / 42"
+            ],
+            [
+              "10",
+              "0.886 s",
+              "37 / 42"
+            ]
+          ],
+          "note": "Evidence sufficiency was graded on the 42 questions whose selections changed; the differences were small."
+        }
+      }
     },
     {
       "id": "fruition-agent",
@@ -92,7 +124,7 @@
       "title": "User-defined Agent Skills: designing controlled execution",
       "short": "Agent Skills and approval",
       "period": "2026.08 - 2026.09 ~ 2026.11",
-      "summary": "I built Agent Skills so users can define and reuse repeated tasks such as generating meeting-notes templates. I believed users must be able to trust documents the AI changes, so I designed checking, publishing and change approval as one flow, and implemented it with AI coding tools.",
+      "summary": "I designed validation, publication and edit approval for user-defined, reusable Agent Skills. I used AI coding tools for implementation and reviewed the results.",
       "tags": [
         "LangGraph",
         "Agent Skill",
@@ -181,7 +213,7 @@
       "title": "Using Fruition from external Agents through MCP",
       "short": "Using Fruition from external Agents through MCP",
       "period": "2026.11",
-      "summary": "- Purpose: MCP lets Codex and Claude Code search Fruition documents and Wiki and propose edits\n- Pricing problem: API costs made per-token pricing hard to sell in the alpha test\n- Decision: 8 of 16 survey respondents spent at least ₩30,000/month on AI → let them use Agents they already subscribe to\n- Permissions: bind each connection to its user, workspace, client and scope; apply changes only after web approval",
+      "summary": "I designed MCP access so Codex and Claude Code can search Fruition documents and Wikis and propose edits. I bound permissions to each connection and required web approval before applying changes.",
       "tags": [
         "MCP",
         "OAuth",
@@ -259,7 +291,7 @@
       "title": "Cancelling an AI task and undoing what it already saved",
       "short": "Task cancellation and rollback",
       "period": "2026.08 ~ 2026.09",
-      "summary": "- In a service where AI changes documents, I believed users cannot hand work to AI unless cancellation is certain.\n- Stopping execution alone leaves saved document, folder, Wiki and Skill changes in place, so I built a path that reverts even committed changes in reverse order.\n- It restores only the rolled-back parts, without erasing contributions other tasks left normally.",
+      "summary": "I designed reverse-order recovery of committed document, folder, Wiki and Skill changes after cancellation. Recovery removes the cancelled task’s contribution while preserving valid changes from other work.",
       "tags": [
         "Compensating recovery",
         "Idempotency keys",
@@ -323,7 +355,7 @@
       "title": "PDF → Markdown: 96.1% body text and 99.3% table cells restored across 15 PDFs",
       "short": "PDF conversion",
       "period": "2026.07 - 2026.09 ~ 2026.11",
-      "summary": "To use papers, which mostly arrive as PDFs, as knowledge, table figures and equations had to survive conversion to Markdown first. So I traced where AI repair dropped content and split processing paths by original layout and content type.",
+      "summary": "I traced missing tables and equations during PDF conversion. I separated body extraction from table/equation reading and designed processing paths around source layout and content type.",
       "tags": [
         "Open-source PDF conversion: AnyDoc, Docling",
         "LLM API",
@@ -399,7 +431,7 @@
       "title": "Parallel document analysis: 282.11s → 73.89s",
       "short": "Parallel document analysis",
       "period": "2026.09",
-      "summary": "Wiki generation ran sequentially, and I was concerned slow processing of large documents would hurt the user experience. I measured the effect and resource cost of more Workers and set separate scaling rules for analysis and embedding.",
+      "summary": "I measured processing time and memory as worker counts increased. I set separate scaling criteria for document analysis and embedding jobs on the same GPU because their bottlenecks differ.",
       "tags": [
         "AI pipeline",
         "Kafka",
@@ -439,7 +471,7 @@
       "title": "Running coding agents: 78 PRs, decisions and verification criteria",
       "short": "Running coding agents: 78 PRs, decisions and verification criteria",
       "period": "2026.08 / 2026.10",
-      "summary": "After running an agent loop for an August MSA migration, I extended it to changes across five repositories in October. Agents investigated, implemented and reviewed; I chose trade-offs, set scope and acceptance criteria, and challenged unsupported findings. The two-day effort produced 78 PRs and 43 issues.",
+      "summary": "Agents handled exploration, implementation and review; I decided scope, design alternatives and review criteria. I expanded the workflow used for the August MSA migration to changes across 5 repositories in October.",
       "tags": [
         "Coding agents",
         "Claude Code",
@@ -513,7 +545,7 @@
       "title": "Drug data pipeline: $200 estimated → $11.18 spent",
       "short": "Drug data conversion: $200 estimated → $11.18 spent",
       "period": "2025.07 | reproduced 2026.10",
-      "summary": "- Pilltip helps users understand whether they can take a medicine right now, so I thought turning difficult drug information into easy wording was the core.\n- To keep the feature within budget, I reduced the number and cost of model calls and processed 1GB of drug data for an actual $11.18.\n- In 2026 I reproduced the same cleaning in PySpark to measure each step.",
+      "summary": "I reduced duplicate drug-data text and chose Batch API to convert technical explanations into plain language. After the 2025 conversion, I reproduced preparation in PySpark in 2026 to measure each stage’s effect.",
       "tags": [
         "Data pipeline",
         "GPT Batch API",
@@ -562,7 +594,7 @@
         [
           "GPT Batch API conversion and mapping results back to drugs",
           "Deduplication reduced input, but I still needed to minimize model costs.",
-          "- Decision: accept batch latency because the job does not need real-time responses\n- Conversion: process unique sentences with GPT Batch API\n- Reassembly: attach results to each drug through preserved drug-to-block mappings\n- Estimated processing cost for all original text: about $200\n- Actual API spend: $11.18",
+          "Because the task did not need real-time responses, I accepted batch latency and converted unique sentences with GPT Batch API. Preserved drug-to-block mappings attached the results back to each drug.\n\n- Estimated processing cost for all original text: about $200\n- Actual API spend: $11.18",
           "Combined deduplication and batch conversion to deliver the feature without reducing drug coverage."
         ],
         [
@@ -580,7 +612,7 @@
       "title": "Medication chatbot: keeping health profiles out of external AI inputs",
       "short": "Medication chatbot: health profiles kept internal",
       "period": "2025.07 ~ 2025.11",
-      "summary": "- After a visitor at our first exhibition asked whether the app could also check supplements taken alongside medication, I extended the chatbot, which had covered only drugs, to health supplements.\n- Pilltip has to guide medication by health condition, but I thought that health information is the most sensitive personal data.\n- So I built a chatbot that guides medication through RAG-based AI orchestration while separating symptom-based drug search from profile-based decisions.\n- It uses the model's language understanding, while code controls how far the sensitive profile is used.",
+      "summary": "I separated symptom-based drug discovery from health-profile decisions. External AI handles language, while internal code handles sensitive health information; I extended the flow to supplements.",
       "tags": [
         "Spring AI",
         "Weaviate",
@@ -1185,11 +1217,11 @@
     "title": "I break problems into smaller questions and compare alternatives\nto build AI systems.",
     "description": "I have improved AI answer quality, controlled changes to user documents, and designed execution flows around cost and processing-time constraints.",
     "experience1Title": "I can identify and improve bottlenecks in AI quality.",
-    "experience1Description": "- Decision: isolated evidence selection; compared search-weight tuning with Jev\n- Answer accuracy: 71.7% → 93.0%\n- Evidence sufficiency: 70.0% → 95.4%\n- Evaluation: 100 questions I wrote and reviewed with my team × 3 runs",
+    "experience1Description": "I isolated evidence selection as the bottleneck and compared search-weight tuning with Jev.\n\n- Answer accuracy: 71.7% → 93.0%\n- Evidence sufficiency: 70.0% → 95.4%\n\n100 questions I wrote and reviewed with my team × 3 runs.",
     "experience2Title": "I can design approval and recovery for AI-driven data changes.",
-    "experience2Description": "- Decision: approval before edits; recovery from execution records\n- Restored: 2 folders and 6 documents\n- Cancellation points: original state restored at each of 9 points\n- Model calls during recovery: 0",
+    "experience2Description": "I required approval before edits and designed cancellation recovery from execution records.\n\n- Restored: 2 folders and 6 documents\n- Recovery verified at each of 9 cancellation points\n- Model calls during recovery: 0",
     "experience3Title": "I can reframe cost problems as data-processing problems.",
-    "experience3Description": "- Decision: deduplicate first; use Batch API for non-real-time work\n- Data size: about 1GB → 326MB\n- Estimated original-data processing cost: about $200\n- Actual API spend: $11.18\n- Scope: 2025 drug-data conversion",
+    "experience3Description": "I deduplicated the data first and chose Batch API because real-time responses were unnecessary.\n\n- Data size: about 1GB → 326MB\n- Estimated original-data processing cost: about $200\n- Actual API spend: $11.18\n\nScope: 2025 drug-data conversion.",
     "profileRole": "AI Engineer | Backend Engineer",
     "profileLine1": "- Role: AI lead on the Fruition team project\n- Scope: answer evaluation, edit approval and cancellation recovery\n- RAG answer accuracy: 71.7% → 93.0%\n- Document-editing success: 85.6% → 88.9%\n- Conditions: evaluation sets I wrote and reviewed with my team",
     "profileLine2": "I check accuracy, cost and response time through evaluation, then choose the approach that fits the service and the team.",

@@ -52,7 +52,8 @@ export async function buildPortfolioPdf(browser, lang='ko') {
           summary:text(el,'.case-summary'),meta:text(el,'.case-meta'),tags:[...el.querySelectorAll('.tags span')].map(s=>s.textContent.trim()),
           backgroundTitle:heading(parts[0]),background:text(parts[0],':scope>p'),expectedTitle:text(parts[0],'.case-expected strong'),expected:text(parts[0],'.case-expected p'),
           processTitle:heading(parts[1]),steps:[...parts[1].querySelectorAll('.experiment-timeline>li')].map(li=>({title:text(li,'h4'),
-            fields:[...li.querySelectorAll('p')].map(p=>[p.querySelector('strong')?.textContent.trim()??'',p.textContent.replace(p.querySelector('strong')?.textContent??'','').trim()])})),
+            comparison:li.querySelector('.step-comparison')?.innerHTML??'',
+            fields:[...li.querySelectorAll(':scope>p')].map(p=>[p.querySelector('strong')?.textContent.trim()??'',p.textContent.replace(p.querySelector('strong')?.textContent??'','').trim()])})),
           processTable:parts[1].querySelector('table')?.outerHTML??'',
           diagramTitle:heading(parts[2]),svg:parts[2].querySelector('.mermaid svg')?.outerHTML??'',diagramCaption:text(parts[2],'.diagram-caption'),
           image:parts[2].querySelector('.project-figure img')?.src??'',
@@ -81,8 +82,9 @@ export async function buildPortfolioPdf(browser, lang='ko') {
   const o=data.overview;
   const slides=[];
   slides.push(slide('dark cover','',`<div class="intro"><p class="eyebrow">${esc(o.eyebrow)}</p><h1>${esc(o.title)}</h1><p>${esc(o.description)}</p>
-    <div class="who"><strong>${esc(o.name)}</strong>${esc(o.role)}<br><span class="muted">${esc(o.email)} | martinel2.github.io</span><p class="muted" style="margin-top:10px;white-space:pre-line">${esc(o.summary)}</p></div></div>
-    <div class="highlights">${o.highlights.map(h=>`<div><strong>${esc(h.title)}</strong><span>${esc(h.text)}</span></div>`).join('')}</div>`));
+    <div class="who"><strong>${esc(o.name)}</strong>${esc(o.role)}<br><span class="muted">${esc(o.email)} | martinel2.github.io</span></div></div>
+    <div class="highlights">${o.highlights.map(h=>`<div><strong>${esc(h.title)}</strong></div>`).join('')}</div>`));
+  slides.push(slide('work claims','',`<p class="eyebrow">${esc(o.name)}</p><h2 class="slide-title">${en?'What I did and what changed':'내가 한 일과 달라진 결과'}</h2><div class="cards">${o.highlights.map(h=>`<div><b>${esc(h.title)}</b><p>${esc(h.text)}</p></div>`).join('')}</div>`));
   const subList=subs=>subs?.length?`<ul class="toc-subs">${subs.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:'';
   const entry=(n,title,id,subs)=>`<li><a href="#${id}"><b>${String(n).padStart(2,'0')}</b><span>${esc(title)}</span><i data-page="${id}"></i></a>${subList(subs)}</li>`;
   const more=[[data.closing.title,'beyond'],[data.closing.writingsTitle,'writings']];
@@ -98,8 +100,9 @@ export async function buildPortfolioPdf(browser, lang='ko') {
         ${it.links.length?`<div class="links">${links(it.links)}</div>`:''}</div>
         <div class="team"><span class="label">${esc(it.teamTitle)}</span>
         <div class="me-card"><p class="me-role"><b>MY ROLE</b>${esc(me[0])}<span>${esc(me[1])}</span></p>
-        <ul>${it.contributions.map(([t,d])=>`<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('')}</ul></div>
+        <ul>${it.contributions.map(([t])=>`<li><b>${esc(t)}</b></li>`).join('')}</ul></div>
         <dl>${others.map(([t,d])=>`<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl></div>`));
+      for(let i=0;i<it.contributions.length;i+=2)slides.push(slide('work context',it.name,`<p class="eyebrow">${esc(it.name)}</p><h2 class="slide-title">${en?'My contributions':'내가 맡은 일'}</h2><div class="cards">${it.contributions.slice(i,i+2).map(([t,d])=>`<div><b>${esc(t)}</b><p>${esc(d)}</p></div>`).join('')}</div>`));
       const figure=g=>{const [head,...rest]=g.caption.split(' — ');return `<figure><img src="${esc(g.src)}"><figcaption>${rest.length?`<b>${esc(head)}</b>${esc(rest.join(' — '))}`:esc(g.caption)}</figcaption></figure>`;};
       const wide=it.gallery.filter(g=>g.ratio>=1.5), tall=it.gallery.filter(g=>g.ratio<1.5);
       for(let i=0;i<wide.length;i+=4){
@@ -121,14 +124,16 @@ export async function buildPortfolioPdf(browser, lang='ko') {
     // Every slide of a case repeats its title top left, so readers keep their place.
     const head=extra=>`<p class="case-head"><b>${tag}</b><span>${esc(data.contents[caseNo-1]?.title??it.title)}</span>${extra?`<em>${esc(extra)}</em>`:''}</p>`;
     slides.push(slide('dark case-open',section,`<div class="left"><div class="kicker"><b>${tag}</b><span>${esc(it.kicker[1]??'')}</span></div><h2>${esc(it.title)}</h2>
-      <p class="summary">${esc(it.summary)}</p><p class="meta">${esc(it.meta)}</p><div class="tags">${it.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div></div>
-      <div class="right"><div class="background"><span>${esc(it.backgroundTitle)}</span><p>${esc(it.background)}</p></div>${it.expected?`<div class="background expected"><span>${esc(it.expectedTitle)}</span><p>${esc(it.expected)}</p></div>`:''}
-      ${stats.length?`<div class="stat">${stats.map(([l,v])=>`<div><small>${esc(l)}</small><strong>${esc(v)}</strong></div>`).join('')}</div>`:''}</div>`,`case-${caseNo}`));
+      <p class="eyebrow">${en?'My work':'내가 한 일'}</p><p class="summary">${esc(it.summary)}</p><p class="meta">${esc(it.meta)}</p><div class="tags">${it.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div></div>
+      <div class="right">${stats.length?`<div class="stat">${stats.map(([l,v,n])=>`<div><small>${esc(l)}</small><strong>${esc(v)}</strong><em>${esc(n)}</em></div>`).join('')}</div>`:`<h3>${esc(it.resultTitle)}</h3>`}</div>`,`case-${caseNo}`));
+    const context=[[it.backgroundTitle,it.background],...(it.expected?[[it.expectedTitle,it.expected]]:[])];
+    const contextSize=it.background.length+it.expected.length>700?1:2;
+    for(let i=0;i<context.length;i+=contextSize)slides.push(slide('work context',section,`${head()}<h2 class="slide-title">${esc(it.backgroundTitle)}</h2><div class="cards" style="--cols:${contextSize}">${context.slice(i,i+contextSize).map(([t,d])=>`<div><b>${esc(t)}</b><p>${esc(d)}</p></div>`).join('')}</div>`));
     if(it.steps.length)slides.push(slide('process',section,`${head()}<h2 class="slide-title">${esc(it.processTitle)}</h2>
-      <div class="steps">${it.steps.map((s,i)=>`<article class="step"><h4><b>${i+1}</b><span>${esc(s.title)}</span></h4>${s.fields.map(([l,t])=>`<p><strong>${esc(l)}</strong>${esc(t)}</p>`).join('')}</article>`).join('')}</div>`));
+      <div class="steps">${it.steps.map((s,i)=>`<article class="step"><h4><b>${i+1}</b><span>${esc(s.title)}</span></h4>${s.fields.map(([l,t],j)=>`${j===s.fields.length-1?s.comparison:''}<p><strong>${esc(l)}</strong>${esc(t)}</p>`).join('')}</article>`).join('')}</div>`));
     else if(it.processTable)slides.push(slide('process result',section,`${head()}<h2 class="slide-title">${esc(it.processTitle)}</h2>${it.processTable}`));
     const metricCards=it.metrics.map(([l,v,n])=>`<div><small>${esc(l)}</small><strong>${esc(v)}</strong><em>${esc(n)}</em></div>`).join('');
-    const longResult=it.result.join('\n').split('\n').length>7;
+    const longResult=it.result.join('\n').split('\n').length>7||it.limits.length>350;
     // Keep long result lists on their own slide instead of squeezing them beside the diagram.
     if(it.svg&&!it.image&&!longResult){
       slides.push(slide('analysis fit',section,`${head(`${it.diagramTitle} | ${it.resultHeading}`)}
@@ -152,7 +157,7 @@ export async function buildPortfolioPdf(browser, lang='ko') {
   slides.push(slide('closing',c.writingsTitle,`<div class="col"><p class="eyebrow">${esc(c.writingsEyebrow)}</p><h2>${esc(c.writingsTitle)}</h2>
     ${c.writings.map(w=>`<div class="item"><a href="${esc(w.url)}"><small class="muted">${esc(w.kicker)}</small><b>${esc(w.title)}</b></a><p>${esc(w.text)}</p></div>`).join('')}
     <a href="${esc(c.more.url)}" style="font-size:13px">${esc(c.more.label)}</a></div>
-    <div class="col"><p class="eyebrow">${L.contact}</p><h2>${esc(o.name)}</h2><div class="contact" style="margin-top:0">${esc(o.role)}<br>${esc(o.email)}<br><a href="https://martinel2.github.io/${en?'en/':''}">martinel2.github.io</a><br><a href="https://github.com/Martinel2">github.com/Martinel2</a><p class="muted" style="margin-top:14px;white-space:pre-line;font-size:14px">${esc(o.summary)}</p></div></div>`,'writings'));
+    <div class="col"><p class="eyebrow">${L.contact}</p><h2>${esc(o.name)}</h2><div class="contact" style="margin-top:0">${esc(o.role)}<br>${esc(o.email)}<br><a href="https://martinel2.github.io/${en?'en/':''}">martinel2.github.io</a><br><a href="https://github.com/Martinel2">github.com/Martinel2</a></div></div>`,'writings'));
 
   const css=await readFile('templates/portfolio-deck.css','utf8');
   const baseHref=pathToFileURL(resolve(dir)+'/').href;
@@ -176,6 +181,15 @@ export async function buildPortfolioPdf(browser, lang='ko') {
         if(!fits(cur)&&g.children.length>1){card.remove();g.style.setProperty('--cols',g.children.length);next();g.append(card);g.style.setProperty('--cols',1);}
         if(!fits(cur))cur.classList.add('dense');
         if(!fits(cur))cur.classList.add('denser');
+        if(!fits(cur)){
+          const remaining=[];
+          while(!fits(cur)&&card.children.length>2)remaining.unshift(card.removeChild(card.lastElementChild));
+          if(remaining.length){
+            next();const continued=card.cloneNode(false);
+            continued.append(card.firstElementChild.cloneNode(true),...remaining);
+            g.append(continued);g.style.setProperty('--cols',1);
+          }
+        }
       }
     }
     // Page numbers go in first: they take width in the contents entries.

@@ -42,6 +42,13 @@ try {
       }));
       assert.ok(labelLayout,'Resume labels must be inline; portfolio labels must stay above the text');
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `Overflow: ${width} ${route}`);
+      for(const c of content.cases.filter(c=>route===`/portfolio/${c.id}.html`)){
+        for(const [step,comparison] of Object.entries(c.experimentComparisons??{})){
+          const selector=`#${c.id}-step-${step} .step-comparison`;
+          assert.deepEqual(await page.$$eval(`${selector} tbody tr`,rows=>rows.map(row=>[...row.cells].map(cell=>cell.textContent))),comparison.rows);
+          assert.equal(await page.$eval(`${selector} .comparison-note`,el=>el.textContent),comparison.note);
+        }
+      }
       const broken = await page.$$eval('a[href^="#"]', links => links.filter(a => !document.getElementById(decodeURIComponent(a.hash.slice(1)))).map(a => a.hash));
       assert.deepEqual(broken, []);
       assert.equal(await page.$('.activity-gallery'),null);
@@ -147,7 +154,7 @@ try {
         assert.equal(await page.$$eval('.mermaid svg', els => els.length), 1);
         const fits = await page.$$eval('.project-figure img', imgs => imgs.every(img => img.getBoundingClientRect().height <= Math.min(innerHeight * 0.72, 640) + 1));
         assert.ok(fits, 'Pictures must fit on screen');
-        assert.equal(await page.$$eval('.case table', els => els.length), 0);
+        assert.equal(await page.$$eval('.case table', els => els.length), Object.keys(c.experimentComparisons??{}).length + Number(Boolean(c.comparison)));
         const hasSteps = (c.designSteps || c.experiments).length > 0;
         const labels = await page.$$eval('.experiment-timeline li:first-child strong', els => els.map(el => el.textContent));
         if (c.designSteps) assert.deepEqual(labels, ['문제 상황', '판단', '구현', '확인한 결과']);

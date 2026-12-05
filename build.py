@@ -185,6 +185,12 @@ def page(title, description, body, resume=False, path=None, body_class=''):
     return html
 
 
+def comparison_html(table, label):
+    headers = ''.join(f'<th scope="col">{escape(v)}</th>' for v in table['columns'])
+    rows = ''.join('<tr>' + ''.join(f'<td>{escape(v)}</td>' for v in row) + '</tr>' for row in table['rows'])
+    return f'<div class="table-scroll comparison" tabindex="0" role="region" aria-label="{escape(label)}"><table><thead><tr>{headers}</tr></thead><tbody>{rows}</tbody></table></div><p class="comparison-note">{escape(table["note"])}</p>'
+
+
 def case_html(c, i, fold_steps=True):
     iterative = 'experiments' in c or 'designSteps' in c
     section_title = escape(c.get('processTitle', '실험과 개선 과정' if iterative else '해결 방안 비교와 선택'))
@@ -192,7 +198,8 @@ def case_html(c, i, fold_steps=True):
         steps = ''.join(f'<li id="{escape(c["id"])}-step-{n}"><h4>' + escape(step['title']) + '</h4>' + ''.join(f'<p><strong>{label}</strong> {escape(step[key])}</p>' for key, label in [('problem', '문제 상황'), ('judgment', '판단'), ('implementation', '구현'), ('verification', '확인한 결과')]) + '</li>' for n, step in enumerate(c['designSteps'], 1))
         process = f'<ol class="experiment-timeline">{steps}</ol>'
     elif iterative:
-        steps = ''.join(f'<li id="{escape(c["id"])}-step-{n}"><h4>{escape(title)}</h4><p><strong>문제 상황</strong> {escape(problem)}</p><p><strong>시도와 결과</strong> {escape(observed)}</p><p class="step-judgment"><strong>판단</strong> {escape(judgment)}</p></li>' for n, (title, problem, observed, judgment) in enumerate(c['experiments'], 1))
+        comparisons = {int(n): '<div class="step-comparison">' + comparison_html(t, c['short']) + '</div>' for n, t in c.get('experimentComparisons', {}).items()}
+        steps = ''.join(f'<li id="{escape(c["id"])}-step-{n}"><h4>{escape(title)}</h4><p><strong>문제 상황</strong> {escape(problem)}</p><p><strong>시도와 결과</strong> {escape(observed)}</p>{comparisons.get(n, "")}<p class="step-judgment"><strong>판단</strong> {escape(judgment)}</p></li>' for n, (title, problem, observed, judgment) in enumerate(c['experiments'], 1))
         process = f'<ol class="experiment-timeline">{steps}</ol>'
     else:
         rows = ''.join('<tr>' + ''.join(f'<td>{escape(v)}</td>' for v in row) + '</tr>' for row in c['options'])
@@ -208,10 +215,7 @@ def case_html(c, i, fold_steps=True):
     source = f'<p class="source">근거: {escape(c["source"])}</p>' if c.get('source') else ''
     comparison = ''
     if 'comparison' in c:
-        table = c['comparison']
-        headers = ''.join(f'<th scope="col">{escape(label)}</th>' for label in table['columns'])
-        values = ''.join('<tr>' + ''.join(f'<td>{escape(value)}</td>' for value in row) + '</tr>' for row in table['rows'])
-        comparison = f'<div class="table-scroll comparison" tabindex="0" role="region" aria-label="{escape(c["short"])} 결과 비교"><table><thead><tr>{headers}</tr></thead><tbody>{values}</tbody></table></div><p class="comparison-note">{escape(table["note"])}</p>'
+        comparison = comparison_html(c['comparison'], c['short'] + ' 결과 비교')
     return f'''<article class="case" id="{escape(c['id'])}" aria-labelledby="{escape(c['id'])}-title">
 <header class="case-header"><div class="case-kicker"><span>CASE {i:02d}</span><span>{escape(c['project'])} / {escape(c['category'])}</span></div><h2 id="{escape(c['id'])}-title">{escape(c['title'])}</h2><p class="case-summary">{escape(c['summary'])}</p>{f'<div class="case-glance">{glance}</div>' if glance else ''}<p class="case-meta">{escape(c['period'])}</p>{tags(c['tags'])}</header>
 <section class="case-part" id="{escape(c['id'])}-background"><h3><span>01</span> 배경</h3><p>{escape(c['problem'])}</p>{f'<div class="case-expected"><strong>해결하면 얻는 것</strong><p>{escape(c["expected"])}</p></div>' if c.get('expected') else ''}</section>
