@@ -1,0 +1,678 @@
+{
+  "fruition": {
+    "source": "https://github.com/FruitionKR/Fruition-flatform/blob/main/docs/aws-deployment-architecture.md",
+    "sections": [
+      [
+        "웹 프론트엔드",
+        "Next.js 15 / React 19 / TypeScript\nMilkdown / D3"
+      ],
+      [
+        "인증 / 문서 서버",
+        "Java 21 / Spring Boot\nAccess / Document 서비스"
+      ],
+      [
+        "AI / 문서 처리",
+        "Python / FastAPI / LangGraph / Rust\nBGE-M3 / Jev / 외부 LLM API\nPDF 변환 / MCP"
+      ],
+      [
+        "저장소 / 비동기 처리",
+        "PostgreSQL / Redis / Kafka\nS3 / MinIO(로컬)"
+      ],
+      [
+        "배포 / 확장",
+        "Docker / Terraform / AWS EKS\nFargate / ECR / ALB / KEDA\nRDS / ElastiCache / GitHub Actions"
+      ],
+      [
+        "운영 / 접근 관리",
+        "CloudWatch / SNS / Lambda / SQS\nSecrets Manager / KMS / WAF\nVPC / NAT / S3 Endpoint"
+      ]
+    ],
+    "sectionsEn": [
+      [
+        "Web frontend",
+        "Next.js 15 / React 19 / TypeScript\nMilkdown / D3"
+      ],
+      [
+        "Authentication / documents",
+        "Java 21 / Spring Boot\nAccess / Document services"
+      ],
+      [
+        "AI / document processing",
+        "Python / FastAPI / LangGraph / Rust\nBGE-M3 / Jev / LLM APIs / PDF / MCP"
+      ],
+      [
+        "Storage / asynchronous tasks",
+        "PostgreSQL / Redis / Kafka\nS3 / MinIO (local)"
+      ],
+      [
+        "Deployment / scaling",
+        "Docker / Terraform / AWS EKS\nFargate / ECR / ALB / KEDA\nRDS / ElastiCache / GitHub Actions"
+      ],
+      [
+        "Operations / access controls",
+        "CloudWatch / SNS / Lambda / SQS\nSecrets Manager / KMS / WAF\nVPC / NAT / S3 Endpoint"
+      ]
+    ],
+    "nodes": [
+      [
+        48,
+        155,
+        210,
+        80,
+        "사용자 / 웹",
+        "Next.js / React"
+      ],
+      [
+        325,
+        155,
+        225,
+        80,
+        "ALB / HTTPS",
+        "경로별 API 라우팅"
+      ],
+      [
+        625,
+        155,
+        240,
+        80,
+        "Access",
+        "인증 / 권한 / 워크스페이스"
+      ],
+      [
+        625,
+        275,
+        240,
+        80,
+        "Document",
+        "문서 / 채팅 / 작업과 이력"
+      ],
+      [
+        920,
+        155,
+        232,
+        80,
+        "PostgreSQL",
+        "access_db"
+      ],
+      [
+        920,
+        275,
+        232,
+        80,
+        "PostgreSQL / S3",
+        "core_db / 원본 파일"
+      ],
+      [
+        48,
+        385,
+        210,
+        80,
+        "AI API",
+        "FastAPI / LangGraph / MCP"
+      ],
+      [
+        325,
+        385,
+        225,
+        80,
+        "AI 작업 연동",
+        "Kafka 명령 / 진행 상황 / 결과"
+      ],
+      [
+        625,
+        410,
+        240,
+        80,
+        "AI Worker / Converter",
+        "PDF / Wiki / 질의 / Agent"
+      ],
+      [
+        920,
+        410,
+        232,
+        80,
+        "AI 데이터 / 모델",
+        "ai_db / S3 / 임베딩\nBGE-M3 / Jev / 외부 LLM"
+      ],
+      [
+        48,
+        535,
+        1104,
+        65,
+        "공통 인프라",
+        "EKS / Fargate / Docker / Terraform / Redis / CloudWatch / GitHub Actions"
+      ]
+    ],
+    "nodesEn": [
+      [
+        "User / web",
+        "Next.js / React"
+      ],
+      [
+        "ALB / HTTPS",
+        "API routing by path"
+      ],
+      [
+        "Access",
+        "Auth / permissions / workspaces"
+      ],
+      [
+        "Document",
+        "Documents / chat / tasks / history"
+      ],
+      [
+        "PostgreSQL",
+        "access_db"
+      ],
+      [
+        "PostgreSQL / S3",
+        "core_db / source files"
+      ],
+      [
+        "AI API",
+        "FastAPI / LangGraph / MCP"
+      ],
+      [
+        "AI task integration",
+        "Kafka commands / progress / results"
+      ],
+      [
+        "AI Worker / Converter",
+        "PDF / Wiki / RAG / Agent"
+      ],
+      [
+        "AI data / models",
+        "ai_db / S3 / embeddings\nBGE-M3 / Jev / LLM APIs"
+      ],
+      [
+        "Shared infrastructure",
+        "EKS / Fargate / Docker / Terraform / Redis / CloudWatch / GitHub Actions"
+      ]
+    ],
+    "edges": [
+      [
+        [
+          258,
+          195
+        ],
+        [
+          325,
+          195
+        ]
+      ],
+      [
+        [
+          550,
+          195
+        ],
+        [
+          625,
+          195
+        ]
+      ],
+      [
+        [
+          550,
+          195
+        ],
+        [
+          590,
+          195
+        ],
+        [
+          590,
+          315
+        ],
+        [
+          625,
+          315
+        ]
+      ],
+      [
+        [
+          865,
+          195
+        ],
+        [
+          920,
+          195
+        ]
+      ],
+      [
+        [
+          865,
+          315
+        ],
+        [
+          920,
+          315
+        ]
+      ],
+      [
+        [
+          625,
+          335
+        ],
+        [
+          153,
+          335
+        ],
+        [
+          153,
+          385
+        ]
+      ],
+      [
+        [
+          745,
+          355
+        ],
+        [
+          745,
+          370
+        ],
+        [
+          438,
+          370
+        ],
+        [
+          438,
+          385
+        ]
+      ],
+      [
+        [
+          258,
+          425
+        ],
+        [
+          325,
+          425
+        ]
+      ],
+      [
+        [
+          550,
+          425
+        ],
+        [
+          590,
+          425
+        ],
+        [
+          590,
+          450
+        ],
+        [
+          625,
+          450
+        ]
+      ],
+      [
+        [
+          865,
+          450
+        ],
+        [
+          920,
+          450
+        ]
+      ]
+    ],
+    "owned": [
+      "AI API",
+      "AI 작업 연동",
+      "AI Worker / Converter",
+      "AI 데이터 / 모델"
+    ]
+  },
+  "pilltip": {
+    "source": "https://github.com/user-attachments/assets/e9f4c07d-fc5d-4967-90fb-31a637053375",
+    "sections": [
+      [
+        "앱 / 웹",
+        "Kotlin / Android / Jetpack Compose\nCoroutines / Hilt / Room\nNext.js"
+      ],
+      [
+        "서버 / 실행 환경",
+        "Java 17 / Spring Boot 3.4.5\nSpring Data JPA / Spring AI\nDocker / NGINX / HTTPS"
+      ],
+      [
+        "데이터 / 검색",
+        "MySQL / Redis\nElasticsearch / Weaviate"
+      ],
+      [
+        "AI / 데이터 처리",
+        "OpenAI API / GPT-4o mini\nPython 전처리 / Batch API"
+      ],
+      [
+        "외부 서비스 / 공공데이터",
+        "Firebase Authentication / FCM\nKakao OAuth 2.0\n식약처 / 건강보험심사평가원 API"
+      ],
+      [
+        "디자인 도구",
+        "Figma / Illustrator / Photoshop\nPremiere Pro / Adobe XD\nSmart Designer CAD"
+      ]
+    ],
+    "sectionsEn": [
+      [
+        "App / web",
+        "Kotlin / Android / Jetpack Compose\nCoroutines / Hilt / Room / Next.js"
+      ],
+      [
+        "Server / runtime",
+        "Java 17 / Spring Boot 3.4.5\nSpring Data JPA / Spring AI\nDocker / NGINX / HTTPS"
+      ],
+      [
+        "Data / search",
+        "MySQL / Redis\nElasticsearch / Weaviate"
+      ],
+      [
+        "AI / data processing",
+        "OpenAI API / GPT-4o mini\nPython preprocessing / Batch API"
+      ],
+      [
+        "External services / public data",
+        "Firebase Authentication / FCM\nKakao OAuth 2.0\nMFDS / HIRA APIs"
+      ],
+      [
+        "Design tools",
+        "Figma / Illustrator / Photoshop\nPremiere Pro / Adobe XD\nSmart Designer CAD"
+      ]
+    ],
+    "nodes": [
+      [
+        48,
+        160,
+        210,
+        80,
+        "Android 앱",
+        "Kotlin / Compose"
+      ],
+      [
+        48,
+        290,
+        210,
+        80,
+        "문진 웹",
+        "Next.js"
+      ],
+      [
+        325,
+        215,
+        230,
+        105,
+        "NGINX / HTTPS",
+        "REST API 요청과 응답"
+      ],
+      [
+        625,
+        165,
+        290,
+        165,
+        "Spring Boot 담당 기능",
+        "검색 / 자동완성 / 복약 위험 안내\nDUR 안내 / 가족 관리 / 복약 알림\n챗봇 / 건강기능식품 기능"
+      ],
+      [
+        625,
+        355,
+        290,
+        75,
+        "AI와 알림 연동",
+        "OpenAI / FCM"
+      ],
+      [
+        48,
+        480,
+        235,
+        110,
+        "MySQL 담당 데이터",
+        "의약품 / 건강기능식품 DB\n가족 / 복약 데이터"
+      ],
+      [
+        335,
+        480,
+        235,
+        110,
+        "Redis",
+        "DUR 정보 조회"
+      ],
+      [
+        622,
+        480,
+        235,
+        110,
+        "Elasticsearch",
+        "약품 검색 / 자동완성"
+      ],
+      [
+        909,
+        480,
+        243,
+        110,
+        "Weaviate",
+        "챗봇의 의약품 정보 검색"
+      ],
+      [
+        970,
+        165,
+        182,
+        105,
+        "공공데이터",
+        "식약처 / 심평원"
+      ],
+      [
+        325,
+        355,
+        230,
+        75,
+        "인증 / 로그인",
+        "팀원 담당 / Kakao 등"
+      ]
+    ],
+    "nodesEn": [
+      [
+        "Android app",
+        "Kotlin / Compose"
+      ],
+      [
+        "Questionnaire web",
+        "Next.js"
+      ],
+      [
+        "NGINX / HTTPS",
+        "REST API requests / responses"
+      ],
+      [
+        "Spring Boot: my scope",
+        "Search / autocomplete / precautions\nDUR / family / reminders\nChatbot / supplements"
+      ],
+      [
+        "AI / notifications",
+        "OpenAI / FCM"
+      ],
+      [
+        "MySQL: my data scope",
+        "Drugs / supplements\nFamily / medication data"
+      ],
+      [
+        "Redis",
+        "DUR lookup"
+      ],
+      [
+        "Elasticsearch",
+        "Drug search / autocomplete"
+      ],
+      [
+        "Weaviate",
+        "Drug information for the chatbot"
+      ],
+      [
+        "Public data",
+        "MFDS / HIRA"
+      ],
+      [
+        "Auth / login",
+        "Teammate / Kakao, etc."
+      ]
+    ],
+    "edges": [
+      [
+        [
+          258,
+          200
+        ],
+        [
+          290,
+          200
+        ],
+        [
+          290,
+          250
+        ],
+        [
+          325,
+          250
+        ]
+      ],
+      [
+        [
+          258,
+          330
+        ],
+        [
+          290,
+          330
+        ],
+        [
+          290,
+          280
+        ],
+        [
+          325,
+          280
+        ]
+      ],
+      [
+        [
+          555,
+          260
+        ],
+        [
+          595,
+          260
+        ],
+        [
+          595,
+          217
+        ],
+        [
+          625,
+          217
+        ]
+      ],
+      [
+        [
+          970,
+          217
+        ],
+        [
+          915,
+          217
+        ]
+      ],
+      [
+        [
+          770,
+          330
+        ],
+        [
+          770,
+          355
+        ]
+      ],
+      [
+        [
+          650,
+          330
+        ],
+        [
+          595,
+          330
+        ],
+        [
+          595,
+          452
+        ],
+        [
+          165,
+          452
+        ],
+        [
+          165,
+          480
+        ]
+      ],
+      [
+        [
+          595,
+          452
+        ],
+        [
+          452,
+          452
+        ],
+        [
+          452,
+          480
+        ]
+      ],
+      [
+        [
+          595,
+          452
+        ],
+        [
+          739,
+          452
+        ],
+        [
+          739,
+          480
+        ]
+      ],
+      [
+        [
+          739,
+          452
+        ],
+        [
+          1030,
+          452
+        ],
+        [
+          1030,
+          480
+        ]
+      ],
+      [
+        [
+          440,
+          320
+        ],
+        [
+          440,
+          355
+        ]
+      ]
+    ],
+    "owned": [
+      "Spring Boot 담당 기능",
+      "AI와 알림 연동",
+      "MySQL 담당 데이터",
+      "Redis",
+      "Elasticsearch",
+      "Weaviate"
+    ]
+  }
+}

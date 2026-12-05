@@ -2165,7 +2165,20 @@
     "pdfLabel": "Download resume PDF ↓",
     "docxLabel": "Download resume Word ↓",
     "highlightsTitle": "What I can do, backed by experience",
-    "highlights": [],
+    "highlights": [
+      {
+        "title": "I can identify and improve bottlenecks in AI quality.",
+        "desc": "I isolated evidence selection as the retrieval bottleneck and compared weight tuning with a selection model."
+      },
+      {
+        "title": "I can design approval and recovery for AI-driven data changes.",
+        "desc": "I required approval before document changes and designed record-based recovery of already committed changes on cancellation."
+      },
+      {
+        "title": "I can reframe cost problems as data-processing problems.",
+        "desc": "I reduced repeated drug descriptions first and chose Batch API because the task did not need immediate responses."
+      }
+    ],
     "projectsTitle": "Projects",
     "detailLabel": "Portfolio details",
     "groups": [
