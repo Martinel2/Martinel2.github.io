@@ -46,7 +46,7 @@ export async function buildResumeDocx(page, lang = 'ko') {
   }
   body.push(P([run(R.tagline.join(' '),{bold:true,size:22,color:NAVY})],{keepNext:true,spacing:{before:120,after:60}}));
   body.push(P([run(R.about[0],{size:21})],{spacing:{after:100}}));
-  body.push(h2(R.highlightsTitle));
+  if(R.highlights.length)body.push(h2(R.highlightsTitle));
   for(const x of R.highlights){
     body.push(P([run(x.title,{bold:true,size:22,color:NAVY})],{keepNext:true}));
     body.push(P(x.desc.split('\n').map((line,i)=>run(line,{size:21,...(i?{break:1}:{})})),{spacing:{after:100}}));
@@ -59,6 +59,7 @@ export async function buildResumeDocx(page, lang = 'ko') {
       body.push(P([run(k.title,{bold:true,size:24,color:NAVY})],{spacing:{before:200,after:60},keepNext:true}));
       for(const [lab,txt] of k.rows)body.push(P([run(lab,{bold:true,size:19,color:LABEL}),new TextRun({children:[new Tab()]}),...txt.split('\n').map((line,i)=>run(line,{size:21,...(i?{break:1}:{})}))],
         {indent:{left:680,hanging:680},tabStops:[{type:TabStopType.LEFT,position:680}],spacing:{after:40}}));
+      if(k.href)body.push(P([link(R.caseDetailLabel+' ↗',base+k.href,{size:19})],{spacing:{after:60}}));
     }
   }
   body.push(h2(R.extrasTitle));

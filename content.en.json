@@ -2165,187 +2165,79 @@
     "pdfLabel": "Download resume PDF ↓",
     "docxLabel": "Download resume Word ↓",
     "highlightsTitle": "What I can do, backed by experience",
-    "highlights": [
-      {
-        "title": "I can identify and improve bottlenecks in AI quality.",
-        "desc": "- Decision: narrowed the RAG problem to evidence selection and compared search-weight tuning with Jev, a decision model.\n- Result: on 100 questions I wrote and reviewed with my team × 3 runs, answer accuracy rose from 71.7% to 93.0% and evidence sufficiency from 70.0% to 95.4%."
-      },
-      {
-        "title": "I can design approval and recovery for AI-driven data changes.",
-        "desc": "- Decision: stopping a run leaves committed changes behind, so I required approval before edits and designed recovery from execution records.\n- Verification: restored 2 folders and 6 documents without model calls; tested restoration to the original state at each of 9 cancellation points."
-      },
-      {
-        "title": "I can reframe cost problems as data-processing problems.",
-        "desc": "- Decision: removed duplicate drug-data blocks first and chose Batch API because the task did not need real-time responses.\n- Result: reduced the 2025 dataset from about 1GB to 326MB and completed a job estimated at about $200 for an actual spend of $11.18."
-      }
-    ],
+    "highlights": [],
     "projectsTitle": "Projects",
     "detailLabel": "Portfolio details",
     "groups": [
       {
         "id": "fruition",
         "org": "Fruition, an LLM Wiki-based AI knowledge workspace / AI SW Maestro 17th cohort",
-        "role": "Team project of 3 developers + a designer | AI lead",
+        "role": "Team of 3 developers + a designer | AI lead (design and evaluation; implementation with AI coding tools)",
         "dates": "2026.04 - 2026.12.10",
         "cases": [
           {
-            "title": "PDF to Markdown, keeping tables and equations",
+            "title": "RAG evidence selection and answer accuracy",
+            "href": "portfolio/fruition-jev-evidence.html",
             "rows": [
-              [
-                "Problem",
-                "When tables and equations in uploaded papers broke, the figures that answers rely on could not be used."
-              ],
-              [
-                "Judgment",
-                "I extracted body text with the fast AnyDoc and gave table and equation regions a separate path that reads them from the original."
-              ],
-              [
-                "Result",
-                "Restored 96.1% of body text and 99.3% of table cells across 15 PDFs of different types."
-              ]
-            ]
-          },
-          {
-            "title": "RAG that turns stored documents into knowledge: measuring and improving quality",
-            "rows": [
-              [
-                "Problem",
-                "Standard RAG, which picks the top 8 evidence passages, missed the expected evidence for 76 of 90 questions."
-              ],
-              [
-                "Judgment",
-                "I judged the bottleneck to be the embedding model failing to tell synonyms apart during selection."
-              ],
-              [
-                "Choice",
-                "Standard RAG now only filters evidence candidates, and the decision model Jev picks the final evidence."
-              ],
-              [
-                "Result",
-                "Evaluation on 100 questions I reviewed myself:\n- Answer accuracy: 71.7% → 93.0%\n- Response time: 0.23 s → 1.14 s\n\nI adopted Jev despite the slower response because accuracy is central to the product."
-              ]
-            ]
-          },
-          {
-            "title": "Per-request model routing: performance versus cost",
-            "rows": [
-              [
-                "Problem",
-                "Misrouting sent questions into document editing, and routing alone took 9 seconds."
-              ],
-              [
-                "Judgment",
-                "I replaced GPT-5-nano writing the conditions itself with Jev choosing from fixed options, and compared both on the same 98 requests."
-              ],
-              [
-                "Result",
-                "- Correct decisions: 77/98 with the previous method; 81/98 with Jev\n- Median decision time: 8.967 s → 0.658 s\n- API cost per 100 questions: about $0.0891 → $0.0408"
-              ],
               [
                 "Decision",
-                "Jev kept accuracy similar while cutting time and cost sharply, so I made it the routing model."
+                "Relevant evidence existed among candidates but missed the top eight. Tuning retrieval weights produced similar scores, so I configured Jev to judge whether each candidate was needed for the question."
+              ],
+              [
+                "Results",
+                "- Answer accuracy: 71.7% → 93.0%\n- Evidence suitability: 70.0% → 95.4%"
+              ],
+              [
+                "Evaluation",
+                "100 questions I authored from 11 public documents and had teammates review; 3 runs with gpt-6-luna for both execution and grading."
               ]
             ]
           },
           {
-            "title": "Agent Skills defined without code, with human-in-the-loop",
+            "title": "User-defined Agent Skills and document-change approval",
+            "href": "portfolio/fruition-agent.html",
             "rows": [
               [
-                "Problem",
-                "Building every repeated task users wanted as a feature was impossible, and AI editing documents at will could frustrate users."
+                "Design",
+                "Recurring tasks varied by user, making it impractical to implement every workflow in advance. I enabled natural-language Skill definitions and required user approval before applying document changes."
               ],
               [
-                "Judgment",
-                "- Users define Skills in natural language without code; code handles sensitive-data masking.\n- Drawing on the published Claude system prompt, risky requests are refused, and code or instructions inside documents are read as plain text without execution.\n- Edits can only be applied after the user approves."
-              ],
-              [
-                "Result",
-                "I confirmed the answer that masked sensitive data cannot be read by the AI, the responses to prompt injection attempts, and that documents do not change before approval."
+                "Improvement",
+                "I added quality evaluation and rewriting for omissions missed by format checks. On 30 self-authored, teammate-reviewed edit requests × 3 runs, success improved from 85.6% to 88.9%."
               ]
             ]
           },
           {
-            "title": "MCP that connects external Agents to Fruition’s knowledge and delegates permissions",
+            "title": "AI task cancellation and recovery of committed changes",
+            "href": "portfolio/fruition-rollback.html",
             "rows": [
               [
-                "Problem",
-                "During the alpha test I designed a per-token pricing model, but API costs were too high to win payments from users."
+                "Decision",
+                "Tasks committed changes across stores between model calls, so stopping execution was insufficient. Asking a model to reverse changes could not guarantee original values or approval scope; I designed recovery around execution records."
               ],
               [
-                "Judgment",
-                "The survey showed many users already subscribe to AI tools, so I judged that letting them use their subscribed models through MCP while Fruition charges a fee would benefit both sides, and designed and built MCP."
-              ],
-              [
-                "Result",
-                "Codex and Claude Code can search Fruition’s documents and Wiki and even propose edits. Each connection binds the user, workspace and allowed scope, and I confirmed that a revoked connection is blocked with 403."
+                "Verification",
+                "- Recovery in real workers without model or gateway calls\n- Original state restored at each of 9 cancellation points in a task involving 2 folders and 6 documents\n- Recovery resumed by a replacement worker with the same idempotency key after a lost response"
               ]
             ]
           },
           {
-            "title": "Coding agent orchestration and cross-checking",
+            "title": "PDF conversion pipeline",
+            "href": "portfolio/fruition-document.html",
             "rows": [
               [
-                "Problem",
-                "While fixing a hardcoded AI model, I had Claude find everything similar to review, which surfaced dozens of problems across 5 repositories, each with several possible fixes."
-              ],
-              [
-                "Judgment",
-                "Agents laid out trade-offs and implemented; I made the judgments and decisions. A multi-agent setup verified changed code right away, and verification ran in a new session that only judged whether the work matched the plan."
-              ],
-              [
-                "Result",
-                "I opened 78 PRs in 3 days, and all were merged."
+                "Scope",
+                "I used AnyDoc for body text and separate source-region processing for tables and formulas. Across 15 PDFs (111 pages) × 3 runs, body restoration reached 96.1% and table cells 99.3%. Claude created references and graded outputs without human review."
               ]
             ]
           },
           {
-            "title": "Finding the right number of Kubernetes workers",
+            "title": "External Agent integration through MCP",
+            "href": "portfolio/fruition-mcp.html",
             "rows": [
               [
-                "Problem",
-                "- Sequential processing: later documents wait for earlier documents’ external AI responses\n- More workers: API calls and memory usage also increase"
-              ],
-              [
-                "Judgment",
-                "- Process AI jobs asynchronously with Kafka for message replay and ordering within the same key\n- Prevent duplicate processing by task ID"
-              ],
-              [
-                "Result",
-                "- Workers 1 → 4: analysis time 282.11 s → 73.89 s\n- Increasing concurrent AI requests within a worker or concurrent embedding on the same GPU made processing slower\n- Set separate scaling criteria for worker count and concurrency at each stage"
-              ]
-            ]
-          },
-          {
-            "title": "LLM tracing and sensitive-data boundaries",
-            "rows": [
-              [
-                "Problem",
-                "- Quality failures were hard to locate across generation, evaluation and retries\n- Tracing could send user documents and personal data to external tools"
-              ],
-              [
-                "Judgment",
-                "- Trace the quality loop stage by stage\n- Exclude the agent that handles user documents from tracing"
-              ],
-              [
-                "Result",
-                "- Rebuilt the evaluation loop as a LangGraph graph with per-node tracing\n- Disabled tracing for the agent graph and excluded raw text from saved state\n- Masked numeric personal data in prompt logs"
-              ]
-            ]
-          },
-          {
-            "title": "Cancelling and recovering AI tasks",
-            "rows": [
-              [
-                "Problem",
-                "- Documents, folders, Wiki pages and Skills are saved between model calls; stopping execution alone leaves some changes in place\n- A run spanning the core DB, AI DB and object storage cannot be wrapped in one long transaction"
-              ],
-              [
-                "Judgment",
-                "- Chose to restore even committed changes when a task is cancelled\n- Asking the model to reverse its actions: rejected because original values, approval scope and idempotency could not be guaranteed\n- Locking the entire service in one transaction: rejected because it could not withstand long-running operations and failures across the model, HTTP and object storage"
-              ],
-              [
-                "Result",
-                "- Real-worker tests configured to fail on any model call during recovery → cancellation completed without model or gateway calls\n- Cancelled a task organizing 2 folders and 6 documents at each of 9 points → restored the original state\n- Confirmed that a new worker continued recovery with the same idempotency key after a lost response"
+                "Scope",
+                "I connected Codex and Claude Code for document search and edit proposals so users could use existing AI subscriptions. Persistence remained behind existing authorization and web approval; I verified that disconnecting an integration blocked access."
               ]
             ]
           }
@@ -2358,53 +2250,34 @@
         "dates": "2025.03 - 2025.12",
         "cases": [
           {
-            "title": "Reframing a cost problem as data cleaning: 94% below the estimate",
+            "title": "Medication service backend with Java and Spring Boot",
+            "href": "portfolio/pilltip-personalization.html",
             "rows": [
               [
-                "Problem",
-                "Rewriting 44,000 drug records into plain language with an LLM was estimated at about $200, over budget."
+                "Implementation",
+                "I linked public data by drug and ingredient and implemented search and autocomplete with Elasticsearch and Redis. I owned reminders, medication logs, and family-profile switching, then added supplement support following exhibition feedback."
               ],
               [
-                "Judgment",
-                "- Analyzed 100 source records: about 70% duplication → split sentences into blocks and consolidated those with the same meaning\n- Preserved keys while removing duplicates so converted text could be mapped back to each drug\n- No real-time response needed → converted the full dataset with Batch API, priced 50% below the standard API at the time"
-              ],
-              [
-                "Result",
-                "Data shrank from 1 GB to 326 MB, and processing estimated at $200 was completed for an actual $11.18."
+                "Personalization",
+                "I chose semantic search to bridge symptom expressions and drug-efficacy terms. Pregnancy status, current medication, and underlying conditions were processed by internal code and excluded from external LLM input."
               ]
             ]
           },
           {
-            "title": "An AI medication chatbot using personal health profiles",
+            "title": "Reducing drug-processing spending through data cleaning",
+            "href": "portfolio/pilltip-data.html",
             "rows": [
               [
-                "Problem",
-                "Users describe symptoms in different words from drug indications, which made search hard, and the health data needed for personalization could not go to external AI."
+                "Decision",
+                "Converting about 44,000 records into plain language was estimated at $200, exceeding the budget. About 70% of content repeated in 100 reviewed records, so I deduplicated first and chose Batch API because immediate responses were unnecessary."
               ],
               [
-                "Judgment",
-                "- Symptom search: semantic search instead of a synonym dictionary because symptoms are numerous and overlap\n- Profile decisions: internal code because there are too many cases to filter\n- Vector DB: Weaviate for its lower resource use than Milvus\n- Orchestration: Spring AI on the Spring backend to avoid an additional Python container"
+                "Results",
+                "- Preserved drug-to-description mappings and full drug coverage\n- Data: about 1 GB → 326 MB\n- Estimated raw-processing cost: about $200; actual API spend: $11.18"
               ],
               [
-                "Result",
-                "Users find drug information from natural-language symptoms, while pregnancy, current medications and underlying conditions are judged in internal code and left out of external LLM inputs."
-              ]
-            ]
-          },
-          {
-            "title": "A dietary supplement recommendation chatbot built from feedback",
-            "rows": [
-              [
-                "Problem",
-                "While running our exhibition booth, we were asked to add dietary supplements to the app. Unlike drug data, public supplement data was fragmented, and the same ingredient was sometimes named differently."
-              ],
-              [
-                "Judgment",
-                "Using AI, I hardcoded mappings that unify every supplement ingredient name in the data and normalized the fragmented data on that basis. I also used AI to express each benefit in varied wording and embedded it for search."
-              ],
-              [
-                "Result",
-                "When a user types “my eyes feel blurry”, the chatbot recommends only lutein supplements that are safe for that user."
+                "Conditions",
+                "2025 service data conversion. This was not a controlled cost comparison using identical inputs."
               ]
             ]
           }
@@ -2500,7 +2373,8 @@
       "Busan DATA WEEK Top Excellence Award, Busan Techno Park (2025.09)",
       "AI LAUNCH Career School Startup Hackathon Encouragement Award, KRYPTON X x Root Impact x Google.org (2025.09)",
       "SW University Digital Competition Sponsor Award, SW University Council (2025.08)"
-    ]
+    ],
+    "caseDetailLabel": "Full process and evaluation"
   },
   "overview": {
     "eyebrow": "Retrieval, execution and data processing for LLM services",

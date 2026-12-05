@@ -355,12 +355,12 @@ def resume_parts():
               f'<div class="cv-actions"><a class="button resume-download" href="resume.pdf" download="김재형_이력서.pdf">{e(R["pdfLabel"])}</a>'
               f'<a class="button resume-download" href="resume.docx" download="김재형_이력서.docx">{e(R["docxLabel"])}</a></div></div>')
     header += f'<div class="cv-extra"><p><strong>{e(" ".join(R["tagline"]))}</strong></p><p>{e(R["about"][0])}</p></div>'
-    case = lambda k: f'<div class="cv-case"><h4>{e(k["title"])}</h4><dl class="cv-rows">' + ''.join(f'<dt>{e(lab)}</dt><dd>{e(txt)}</dd>' for lab, txt in k['rows']) + '</dl></div>'
+    case = lambda k: f'<div class="cv-case"><h4>{e(k["title"])}</h4><dl class="cv-rows">' + ''.join(f'<dt>{e(lab)}</dt><dd>{e(txt)}</dd>' for lab, txt in k['rows']) + '</dl>' + (f'<p class="cv-links"><a href="{e(k["href"])}">{e(R["caseDetailLabel"])} ↗</a></p>' if k.get('href') else '') + '</div>'
     groups = ''.join(f'<article class="resume-project cv-group" id="{g["id"]}"><div class="cv-job"><h3>{e(g["org"])}</h3><span>{e(g["dates"])}</span></div>'
                      f'<p class="cv-role">{e(g["role"])} <a class="cv-detail" href="portfolio/{g["id"]}.html">{e(R["detailLabel"])}</a></p>' + ''.join(case(k) for k in g['cases']) + '</article>' for g in R['groups'])
     section = lambda title, body, attrs='': f'<section class="resume-section"{attrs}><h2>{e(title)}</h2>{body}</section>'
     links = lambda x: (f'<p class="cv-links">' + ' '.join(f'<a href="{e(l["url"])}">{e(l["label"])} ↗</a>' for l in x['links']) + '</p>') if x.get('links') else ''
-    highlights = section(R['highlightsTitle'], ''.join(f'<div class="cv-extra"><p><strong>{e(x["title"])}</strong></p><p>{e(x["desc"])}</p></div>' for x in R['highlights']), ' id="highlights"')
+    highlights = section(R['highlightsTitle'], ''.join(f'<div class="cv-extra"><p><strong>{e(x["title"])}</strong></p><p>{e(x["desc"])}</p></div>' for x in R['highlights']), ' id="highlights"') if R['highlights'] else ''
     extras = section(R['extrasTitle'], ''.join(f'<div class="cv-extra"><p><strong>{e(x["title"])}</strong><span>{e(x["badge"])}</span></p><p>{e(x["desc"])}</p>{links(x)}</div>' for x in R['extras']), ' id="activities"')
     skills = section(R['skillsTitle'], ''.join(f'<p class="cv-line"><strong>{e(x["category"])}</strong> {e(x["items"])}</p>' for x in R['skills']), ' id="skill-list"')
     education = section(R['educationTitle'], ''.join(f'<div class="cv-edu"><p><strong>{e(x["title"])}</strong> {e(x["org"])}<span>{e(x["year"])}</span></p><p class="cv-muted">{e(x["description"])}</p></div>' for x in R['education']))

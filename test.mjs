@@ -196,7 +196,8 @@ try {
           list: row.textContent.replace(row.querySelector('strong')?.textContent || '', '').trim(),
         })));
         // Each case keeps the Daangn resume shape: a title, then labelled rows.
-        assert.ok(await page.$$eval('.cv-case', cs => cs.length >= 9 && cs.every(c => c.querySelector('h4') && c.querySelectorAll('dt').length >= 3)));
+        const resumeCases=content.resume.groups.flatMap(g=>g.cases);
+        assert.deepEqual(await page.$$eval('.cv-case',cs=>cs.map(c=>({title:c.querySelector('h4').textContent,rows:c.querySelectorAll('dt').length,href:c.querySelector('.cv-links a')?.getAttribute('href')}))),resumeCases.map(c=>({title:c.title,rows:c.rows.length,href:c.href})));
         assert.ok(skills.length >= 3 && skills.every(row => row.label && row.list), 'Every skill row needs a label and a list');
         assert.match(skills[0].label, /^AI/, 'The AI skill row must come first');
         await page.evaluate(() => { window.print = () => { window.printInvoked = true; }; });
