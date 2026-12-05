@@ -43,8 +43,7 @@
 - Codex body revision: 1 → 2
 - Claude Code body revision: 3 → 4
 - Verification: reread final source and hash through MCP
-- Also verified that disconnecting one connection blocks its access while another remains active.
-- Additional feature checks passed 33 PostgreSQL integration tests and 6 unit/contract tests.</p><div class="result-metrics"><div><span>Real clients</span><strong>2</strong><small>Core flow verified in Codex and Claude Code</small></div><div><span>Discovered tools</span><strong>21</strong><small>Tool listing confirmed in Claude Code</small></div><div><span>Additional feature tests</span><strong>39 passed</strong><small>33 PostgreSQL integration + 6 unit/contract</small></div></div><div class="limits"><strong>Scope and tradeoffs</strong><p>- Deployed to production (main) on 2026-11-10.
+- Also verified that disconnecting one connection blocks its access while another remains active.</p><div class="result-metrics"><div><span>Real clients</span><strong>2</strong><small>Core flow verified in Codex and Claude Code</small></div><div><span>Discovered tools</span><strong>21</strong><small>Tool listing confirmed in Claude Code</small></div><div><span>Additional feature tests</span><strong>39 passed</strong><small>33 PostgreSQL integration + 6 unit/contract</small></div></div><div class="limits"><strong>Scope and tradeoffs</strong><p>- Deployed to production (main) on 2026-11-10.
 - The MCP server on main now has 31 tools, including PDF conversion, Skills, meeting notes and document upload, and I confirmed they all work on the production server with Codex and Claude Code.
 - Editing a source does not update the Wiki automatically, though: the document is flagged for re-ingestion, and re-ingesting applies only the changed blocks.
 - Test quotes are not production prices.</p></div><a class="text-link" href="https://martinel2.github.io/assets/projects/fruition-mcp-codex-search.png">Actual Codex Wiki search screenshot ↗</a></section>

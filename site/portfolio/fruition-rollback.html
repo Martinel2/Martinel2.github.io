@@ -48,9 +48,7 @@
  I --&gt;|그렇다| J[cancelled]
  I --&gt;|아니다| H</pre></details></figure></section>
 <section class="case-part" id="fruition-rollback-result"><h3><span>04</span> 결과와 배운 점</h3><h4>취소한 작업이 남긴 변경을 되돌리고, 다른 작업의 기여는 유지</h4><p>- 복구 범위: 사용자에게 보이는 내용, 이름, 부모, 순서는 되돌리고 버전, 감사, 멱등 기록은 보존
-- 실행: 모델 설정이나 호출 없이 실행 기록으로 복구. 현재 값과 후속 참조를 검사해 다른 작업의 변경은 유지
-- 완료 기준: 전체 복구 후에만 취소 확정. 충돌이나 불분명한 결과는 재시도 상태로 유지
-- 설계 기준: AI 문서 변경은 되돌릴 범위와 보존할 기록부터 결정
+- 충돌 검사: 복구 전에 현재 값과 후속 참조를 대조해 다른 작업의 변경 보존
 - 실환경 검증: Gemini, Kafka, PostgreSQL, Redis에서 승인 전 변경 없음. 마지막 문서 이동 중 취소 시 역작업 8개로 폴더 2개와 문서 6개 복원</p><div class="result-metrics"><div><span>복구 대상 저장소</span><strong>3곳</strong><small>core DB, AI DB, 객체 저장소</small></div><div><span>복구 실행</span><strong>모델 호출 없음</strong><small>실행 기록의 역작업만 사용</small></div><div><span>취소 확정 조건</span><strong>전체 복구 확인</strong><small>미확인은 재시도 상태로 보존</small></div></div><div class="limits"><strong>결과의 범위와 트레이드오프</strong><p>- 검증 범위: 설계, 단위 검증 중심이며 운영 트래픽의 복구 성공률은 미측정
 - 저장 비용: Ingest부터 Source별 기여를 보존해야 하므로 증가
 - 복구 비용: 남은 기여 조합의 snapshot이 없으면 Page 재조립 필요

@@ -37,14 +37,11 @@
  M --&gt; R
  C -.-&gt; S[2026 PySpark reproduction, measured ending normalization and MinHashLSH]</pre></details></figure></section>
 <section class="case-part" id="pilltip-data-result"><h3><span>04</span> Results and lessons</h3><h4>Actual API spend $11.18, PySpark reproduction cut text by 94.1%</h4><p>- 2025: sentence-block deduplication reduced about 1 GB → 326 MB
-- Estimated original-data processing cost: ~$200
-- Actual API spend: $11.18
 - Coverage: reused unique-sentence conversions without reducing drug coverage
 - 2026 reproduction: some original code was missing, so re-collected 42,714 MFDS products (960 MB plain text) and rebuilt preparation in PySpark
-- Exact deduplication: 3,236,626 blocks → 176,648 unique blocks; text 744 MB → 44.1 MB (−94.1%)
+- Exact deduplication: 3,236,626 blocks → 176,648 unique blocks
 - Further reduction, ending normalization: 0.78%
-- Further reduction, MinHashLSH merging: 6.69%</p><div class="result-metrics"><div><span>Estimated cost for original text</span><strong>About $200</strong><small>Estimate</small></div><div><span>Actual API spending</span><strong>$11.18</strong><small>2025 conversion</small></div><div><span>Exact deduplication</span><strong>−94.1%</strong><small>2026 PySpark reproduction, 744MB → 44.1MB</small></div></div><div class="limits"><strong>Scope and tradeoffs</strong><p>- ~$200 is an estimate; $11.18 is actual LLM API spend
-- 2025: 1 GB → 326 MB. Separate re-collected 2026 data: 744 MB → 44.1 MB
+- Further reduction, MinHashLSH merging: 6.69%</p><div class="result-metrics"><div><span>Estimated cost for original text</span><strong>About $200</strong><small>Estimate</small></div><div><span>Actual API spending</span><strong>$11.18</strong><small>2025 conversion</small></div><div><span>Exact deduplication</span><strong>−94.1%</strong><small>2026 PySpark reproduction, 744MB → 44.1MB</small></div></div><div class="limits"><strong>Scope and tradeoffs</strong><p>- 2025: 1 GB → 326 MB. Separate re-collected 2026 data: 744 MB → 44.1 MB
 - AI tools wrote the reproduction code; I designed experiments and selected thresholds</p></div></section>
 </article></div></div><nav class="case-pager" aria-label="Other cases"><a class="prev" href="../portfolio/fruition-agent-loop.html"><span>← Previous case</span><strong>Running coding agents: 78 PRs, decisions and verification criteria</strong></a><a class="next" href="../portfolio/pilltip-personalization.html"><span>Next case →</span><strong>Medication chatbot: health profiles kept internal</strong></a></nav></main>
 <footer class="site-footer"><span>© 2026 Jaehyeong Kim</span><div class="footer-links"><a href="mailto:kkuldangi2@gmail.com">Email ↗</a><a href="https://github.com/Martinel2">GitHub ↗</a><a href="https://velog.io/@kkuldangi3/posts">Blog ↗</a><a href="https://www.linkedin.com/in/%EC%9E%AC%ED%98%95-%EA%B9%80-b75920345/">LinkedIn ↗</a><a href="#top">Back to top ↑</a></div></footer>

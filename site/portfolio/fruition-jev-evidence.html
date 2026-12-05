@@ -74,10 +74,8 @@
  E --&gt;|없음| N[근거 없음]
 </pre></details></figure></section>
 <section class="case-part" id="fruition-jev-evidence-result"><h3><span>04</span> 결과와 배운 점</h3><h4>고정 평가셋 정답 215/300 → 279/300, 전체 응답(E2E) 평균 5.5초</h4><p>- 조건: 직접 작성하고 팀원과 검수한 질문 100개 × 3회, Jev 끔/켬 비교
-- 정답률: 71.7% → 93.0%
-- 근거 적합성: 70.0% → 95.4% (선택한 근거만으로 답할 수 있는 비율)
 - 같은 질문의 일반 RAG 대비 근거 없는 주장 4.9% → 1.9%
-- 이전 도입 실험(논문 9편, 근거 충족률 66.25% → 91.25%)은 평가셋과 채점 기준이 달라 직접 비교하지 않음</p><div class="result-metrics"><div><span>RAG 정답률 (Jev 끔 → 켬)</span><strong>71.7% → 93.0%</strong><small>215/300 → 279/300, 질문 100개 × 3회</small></div><div><span>근거 적합성 (Jev 끔 → 켬)</span><strong>70.0% → 95.4%</strong><small>168/240 → 229/240</small></div><div><span>오답 (일반 RAG → Wiki RAG)</span><strong>7.3% → 1.0%</strong><small>22/300 → 3/300, 같은 질문과 답변 모델</small></div></div><div class="limits"><strong>결과의 범위와 트레이드오프</strong><p>- 구조: 의미 검색, 키워드 검색, Wiki 그래프 탐색은 고정 파이프라인으로 구성. 답변, 근거, 관련 페이지, 탐색 경로를 구분해 제공
+- 이전 도입 실험(논문 9편, 근거 충족률 66.25% → 91.25%)은 평가셋과 채점 기준이 달라 직접 비교하지 않음</p><div class="result-metrics"><div><span>RAG 정답률 (Jev 끔 → 켬)</span><strong>71.7% → 93.0%</strong><small>215/300 → 279/300, 질문 100개 × 3회</small></div><div><span>근거 적합성 (Jev 끔 → 켬)</span><strong>70.0% → 95.4%</strong><small>168/240 → 229/240, 선택한 근거만으로 답할 수 있는 비율</small></div><div><span>오답 (일반 RAG → Wiki RAG)</span><strong>7.3% → 1.0%</strong><small>22/300 → 3/300, 같은 질문과 답변 모델</small></div></div><div class="limits"><strong>결과의 범위와 트레이드오프</strong><p>- 구조: 의미 검색, 키워드 검색, Wiki 그래프 탐색은 고정 파이프라인으로 구성. 답변, 근거, 관련 페이지, 탐색 경로를 구분해 제공
 - Query Agent: 비용과 할루시네이션 우려로 보류. 중간 결과에 따라 검색을 재계획해야 할 때 도입하고, 그 전에는 호출이 적고 실패 추적이 쉬운 고정 흐름 유지
 - 응답 시간: 같은 조건에서 평균 5.5초, 일반 RAG 4.3초
 - 비용: 실제 토큰과 단가로 추정한 1,000건당 약 $2.7, Jev 미사용 $0.19~0.35

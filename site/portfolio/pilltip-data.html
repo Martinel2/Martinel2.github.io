@@ -38,14 +38,10 @@
  M --&gt; R
  C -.-&gt; S[2026 PySpark 재현, 어미 통일과 MinHashLSH 효과 측정]</pre></details></figure></section>
 <section class="case-part" id="pilltip-data-result"><h3><span>04</span> 결과와 배운 점</h3><h4>실제 API 지출 $11.18, PySpark 재현에서 텍스트 94.1% 감소</h4><p>- 2025년: 문장 블록 중복 통합으로 약 1GB → 326MB
-- 전체 원문 처리 예상 비용: 약 $200
-- 실제 API 지출: $11.18
 - 처리 범위: 약품 범위를 줄이지 않고 고유 문장의 변환 결과 재사용
 - 2026년 재현: 원래 정제 코드 일부가 없어 식약처 API에서 42,714개 품목(순수 텍스트 960MB)을 재수집해 PySpark로 재현
-- 완전 일치 중복 제거: 텍스트 744MB → 44.1MB, 94.1% 감소
 - 어미 통일 사전 추가 감소: 0.78%
-- MinHashLSH 유사 문장 통합 추가 감소: 6.69%</p><div class="result-metrics"><div><span>원문 처리 예상 비용</span><strong>약 $200</strong><small>추산치</small></div><div><span>실제 API 지출</span><strong>$11.18</strong><small>2025 변환 작업</small></div><div><span>완전 일치 중복 제거</span><strong>−94.1%</strong><small>2026 PySpark 재현, 744MB → 44.1MB</small></div></div><div class="limits"><strong>결과의 범위와 트레이드오프</strong><p>- 비용: 약 $200은 사전 추산, $11.18은 실제 LLM API 지출
-- 데이터 구분: 1GB → 326MB는 2025년 원래 작업, 744MB → 44.1MB는 다시 수집한 별도 데이터의 2026년 재현 결과
+- MinHashLSH 유사 문장 통합 추가 감소: 6.69%</p><div class="result-metrics"><div><span>원문 처리 예상 비용</span><strong>약 $200</strong><small>추산치</small></div><div><span>실제 API 지출</span><strong>$11.18</strong><small>2025 변환 작업</small></div><div><span>완전 일치 중복 제거</span><strong>−94.1%</strong><small>2026 PySpark 재현, 744MB → 44.1MB</small></div></div><div class="limits"><strong>결과의 범위와 트레이드오프</strong><p>- 데이터 구분: 1GB → 326MB는 2025년 원래 작업, 744MB → 44.1MB는 다시 수집한 별도 데이터의 2026년 재현 결과
 - 역할: 재현 코드는 AI 코딩 도구로 작성하고, 실험 설계, 임계값 판단은 직접 수행</p></div></section>
 </article></div></div><nav class="case-pager" aria-label="다른 사례"><a class="prev" href="../portfolio/fruition-agent-loop.html"><span>← 이전 사례</span><strong>코딩 에이전트 운용하기 - PR 78개 생성과 결정, 검증 기준 관리</strong></a><a class="next" href="../portfolio/pilltip-personalization.html"><span>다음 사례 →</span><strong>복약 챗봇 - 건강 프로필의 외부 전송 제외</strong></a></nav></main>
 <footer class="site-footer"><span>© 2026 김재형</span><div class="footer-links"><a href="mailto:kkuldangi2@gmail.com">Email ↗</a><a href="https://github.com/Martinel2">GitHub ↗</a><a href="https://velog.io/@kkuldangi3/posts">Blog ↗</a><a href="https://www.linkedin.com/in/%EC%9E%AC%ED%98%95-%EA%B9%80-b75920345/">LinkedIn ↗</a><a href="#top">맨 위로 ↑</a></div></footer>

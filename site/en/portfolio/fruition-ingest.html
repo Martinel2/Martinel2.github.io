@@ -34,7 +34,6 @@
  G --&gt; D
  D --&gt; R[Choose scaling policy per stage]</pre></details></figure></section>
 <section class="case-part" id="fruition-ingest-result"><h3><span>04</span> Results and lessons</h3><h4>73.8% less analysis time for 4 documents, 300 queued jobs with zero loss</h4><p>- Condition: 4 documents, 4 workers, 2 concurrent requests each → ~73.8% less processing time
-- Memory: summed process usage 351.7 MiB → 1,401.0 MiB, about 4×
 - Quality: fully preserved facts out of 16 were 10/14/11 for 1/2/4 workers; one run per condition does not establish equal quality
 - Rejected: more requests per worker and parallel embedding on one GPU both slowed processing
 - Decision: external-response waits and device contention need different scaling strategies

@@ -153,7 +153,7 @@ export async function buildPortfolioPdf(browser, lang='ko') {
   slides.push(slide('closing',c.writingsTitle,`<div class="col"><p class="eyebrow">${esc(c.writingsEyebrow)}</p><h2>${esc(c.writingsTitle)}</h2>
     ${c.writings.map(w=>`<div class="item"><a href="${esc(w.url)}"><small class="muted">${esc(w.kicker)}</small><b>${esc(w.title)}</b></a><p>${esc(w.text)}</p></div>`).join('')}
     <a href="${esc(c.more.url)}" style="font-size:13px">${esc(c.more.label)}</a></div>
-    <div class="col"><p class="eyebrow">${L.contact}</p><h2>${esc(o.name)}</h2><div class="contact" style="margin-top:0">${esc(o.role)}<br>${esc(o.email)}<br><a href="https://martinel2.github.io/${en?'en/':''}">martinel2.github.io</a><br><a href="https://github.com/Martinel2">github.com/Martinel2</a><p class="muted" style="margin-top:14px;white-space:pre-line;font-size:14px">${esc(o.summary)}</p></div></div>`,'writings'));
+    <div class="col"><p class="eyebrow">${L.contact}</p><h2>${esc(o.name)}</h2><div class="contact" style="margin-top:0">${esc(o.role)}<br>${esc(o.email)}<br><a href="https://martinel2.github.io/${en?'en/':''}">martinel2.github.io</a><br><a href="https://github.com/Martinel2">github.com/Martinel2</a></div></div>`,'writings'));
 
   const css=await readFile('templates/portfolio-deck.css','utf8');
   const baseHref=pathToFileURL(resolve(dir)+'/').href;
