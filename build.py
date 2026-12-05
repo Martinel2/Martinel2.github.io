@@ -405,7 +405,7 @@ def home():
     resume_action = DATA['home']['actions']['resume']
     body = f'''<section class="home-hero sky"><div class="hero-inner"><div class="home-intro"><p class="eyebrow">{home_text("hero", "eyebrow")}</p><h1>{greeting_html()}<br>{home_text("hero", "nameLine")}</h1><p class="home-lead">{t(2)}<br>{t(3)}</p><div class="home-actions">{actions}</div></div><div class="hero-visual">{quest()}{graph_svg()}{character()}</div></div><p class="egg-whisper" aria-live="polite" data-console="{escape(DATA["home"]["easterEgg"]["console"])}" data-human="{escape(DATA["home"]["easterEgg"]["human"])}">{escape(DATA["home"]["easterEgg"]["whisper"])}</p>{HILLS}</section>
 <div class="home-layout"><div class="home-main">
-<section class="home-about home-section" id="about"><p class="eyebrow">{home_text("about", "eyebrow")}</p><h2>{home_text("about", "title")}</h2><p>{t(5)}</p><p>{t(6)}</p><p>{home_text("about", "description")}</p></section>
+<section class="home-about home-section" id="about"><p class="eyebrow">{home_text("about", "eyebrow")}</p><h2>{home_text("about", "title")}</h2><p>{t(5)}</p><p>{home_text("about", "description")}</p></section>
 <section class="home-section" id="projects"><p class="eyebrow">{home_text("sections", "projectsEyebrow")}</p><h2>{home_text("sections", "projectsTitle")}</h2><div class="home-projects">{projects}</div></section>
 <div class="home-background">{background}</div>{writings}</div>
 <aside class="home-side">{skills}{core_list}</aside></div>{hanging()}{companion()}{cooking_dialog()}{dialogs}
