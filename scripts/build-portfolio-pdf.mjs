@@ -32,7 +32,6 @@ export async function buildPortfolioPdf(browser, lang='ko') {
       summary:ov.querySelector('.profile-summary').innerText.trim()};
     const subsAfter=a=>a.nextElementSibling?.matches('.toc-subs')?[...a.nextElementSibling.children].map(li=>li.textContent.trim()):[];
     const contents=[...document.querySelectorAll('.toc nav a:not(.toc-extra)')].map(a=>({project:text(a,'small'),title:a.querySelector('span:nth-child(2)').lastChild.textContent.trim(),subs:subsAfter(a)}));
-    const extraSubs=[...document.querySelectorAll('.toc nav a.toc-extra')].map(subsAfter);
     const items=[];
     for(const el of document.querySelector('.cases').children){
       if(el.matches('.project-context')){
@@ -63,15 +62,8 @@ export async function buildPortfolioPdf(browser, lang='ko') {
           limitsTitle:text(result,'.limits strong'),limits:text(result,'.limits p'),links:[...result.querySelectorAll(':scope>.text-link')].map(link)});
       }
     }
-    const more=document.querySelector('.more-work:not(.writings)');
-    const writings=document.querySelector('.more-work.writings');
-    const closing={eyebrow:text(more,'.eyebrow'),title:text(more,'h2'),
-      items:[...more.querySelectorAll('.more-grid>div')].map(d=>({title:text(d,'h3'),text:text(d,'p'),links:[...d.querySelectorAll('a.text-link')].map(link)})),
-      writingsEyebrow:text(writings,'.eyebrow'),writingsTitle:text(writings,'h2'),
-      writings:[...writings.querySelectorAll('.more-grid>a')].map(a=>({kicker:text(a,'span').replace(' ↗',''),title:text(a,'h3'),text:text(a,'p'),url:a.href})),
-      more:link(writings.querySelector('.writings-heading a'))};
     const guide=document.querySelector('.toc-guide')?.textContent.trim()||'';
-    return {overview,contents,extraSubs,guide,items,closing};
+    return {overview,contents,guide,items};
   },'https://martinel2.github.io/'+(en?'en/':''));
 
   const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -86,10 +78,9 @@ export async function buildPortfolioPdf(browser, lang='ko') {
     <div class="highlights">${o.highlights.map(h=>`<div><strong>${esc(h.title)}</strong><span>${esc(h.text)}</span></div>`).join('')}</div>`));
   const subList=subs=>subs?.length?`<ul class="toc-subs">${subs.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:'';
   const entry=(n,title,id,subs)=>`<li><a href="#${id}"><b>${String(n).padStart(2,'0')}</b><span>${esc(title)}</span><i data-page="${id}"></i></a>${subList(subs)}</li>`;
-  const more=[[data.closing.title,'beyond'],[data.closing.writingsTitle,'writings']];
   slides.push(slide('contents',L.contents,`<p class="eyebrow">${L.cases}</p><h2 class="slide-title">Contents.</h2>${data.guide?`<p class="toc-guide">${esc(data.guide)}</p>`:''}
     <div class="groups">${[...new Set(data.contents.map(c=>c.project))].map(project=>`<div><p class="group">${esc(project)}</p><ol>${data.contents.map((c,i)=>c.project===project?entry(i+1,c.title,`case-${i+1}`,c.subs):'').join('')}</ol></div>`).join('')}
-    <div><p class="group">MORE</p><ol>${more.map(([t,id],k)=>entry(data.contents.length+k+1,t,id,data.extraSubs?.[k])).join('')}</ol></div></div>`));
+    </div>`));
   let caseNo=0;
   for(const it of data.items){
     if(it.type==='project'){
@@ -147,14 +138,6 @@ export async function buildPortfolioPdf(browser, lang='ko') {
       ${it.metrics.length?`<div class="metrics">${metricCards}</div>`:''}</div>
       ${longResult?limits:''}${longResult&&it.links.length?`<div class="links">${links(it.links)}</div>`:''}`));
   }
-  const c=data.closing;
-  slides.push(slide('beyond',c.title,`<p class="eyebrow">${esc(c.eyebrow)}</p><h2 class="slide-title">${esc(c.title)}</h2>
-    <div class="cards">${c.items.map(i=>`<div class="item"><b>${esc(i.title)}</b><p>${esc(i.text)}</p>${links(i.links.filter(l=>!l.url.includes('#')))}</div>`).join('')}</div>`,'beyond'));
-  slides.push(slide('closing',c.writingsTitle,`<div class="col"><p class="eyebrow">${esc(c.writingsEyebrow)}</p><h2>${esc(c.writingsTitle)}</h2>
-    ${c.writings.map(w=>`<div class="item"><a href="${esc(w.url)}"><small class="muted">${esc(w.kicker)}</small><b>${esc(w.title)}</b></a><p>${esc(w.text)}</p></div>`).join('')}
-    <a href="${esc(c.more.url)}" style="font-size:13px">${esc(c.more.label)}</a></div>
-    <div class="col"><p class="eyebrow">${L.contact}</p><h2>${esc(o.name)}</h2><div class="contact" style="margin-top:0">${esc(o.role)}<br>${esc(o.email)}<br><a href="https://martinel2.github.io/${en?'en/':''}">martinel2.github.io</a><br><a href="https://github.com/Martinel2">github.com/Martinel2</a></div></div>`,'writings'));
-
   const css=await readFile('templates/portfolio-deck.css','utf8');
   const baseHref=pathToFileURL(resolve(dir)+'/').href;
   await page.setContent(`<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><base href="${baseHref}"><style>${en?css.replaceAll("url('assets/","url('../assets/"):css}</style></head><body>${slides.join('')}</body></html>`,{waitUntil:'load'});

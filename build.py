@@ -225,18 +225,6 @@ def case_html(c, i, fold_steps=True):
 </article>'''
 
 
-# The headings inside the beyond section below; ui.en.json translates them.
-BEYOND_TITLES = ['Rhwp | HWPX 저장 오류 수정', 'APPTIVE | 백엔드 멘토링', '백준 945일 연속 문제 해결']
-
-
-def toc_subs(titles):
-    """The steps inside an entry, so the contents shows what a case holds."""
-    if not titles:
-        return ''
-    items = ''.join(f'<li>{escape(t)}</li>' for t in titles)
-    return f'<ul class="toc-subs">{items}</ul>'
-
-
 def case_item(c, i, link=None):
     """A case as a card in the portfolio index: what it is, the numbers, and a link to its own page."""
     glance = ''.join(f'<div><strong>{escape(value)}</strong><span>{escape(label)}</span></div>' for label, value, note in c['metrics'][:2])
@@ -290,7 +278,6 @@ def portfolio():
             seen.add(c['project'])
         project_sections.append(case_html(c, i, fold_steps=False))
         index_sections.append(case_item(c, i))
-    writings = ''.join(f'<a href="{escape(w["url"])}"><span>{escape(w["label"])} ↗</span><h3>{escape(w["title"])}</h3><p>{escape(w["description"])}</p></a>' for w in DATA['writings'])
     body = f'''<div class="sky"><section class="portfolio-overview" aria-labelledby="portfolio-title">
 <div class="overview-main"><p class="eyebrow">{escape(DATA['overview']['eyebrow'])}</p><h1 id="portfolio-title">{escape(DATA['overview']['title']).replace(chr(10), '<br>')}</h1>
 <p class="overview-description">{escape(DATA['overview']['description'])}</p>
@@ -302,11 +289,8 @@ def portfolio():
 <aside class="engineering-profile" aria-label="개발자 프로필"><p class="eyebrow">ENGINEERING PROFILE</p><h2>김재형</h2><p class="profile-role">{escape(DATA['overview']['profileRole'])}</p><a class="profile-email" href="mailto:kkuldangi2@gmail.com">kkuldangi2@gmail.com</a>
 <p class="profile-summary">{escape(DATA['overview']['profileLine1'])}<br>{escape(DATA['overview']['profileLine2'])}</p><div class="pdf-buttons"><a class="button pdf-button" href="resume.pdf" target="_blank" rel="noopener"><img src="assets/icons/file-text.svg" alt="" width="18" height="18">이력서 PDF</a><a class="button pdf-button" href="portfolio.pdf" target="_blank" rel="noopener"><img src="assets/icons/briefcase.svg" alt="" width="18" height="18">포트폴리오 PDF</a></div></aside></section>{HILLS}</div>
 <div id="work" class="work-anchor"></div>
-<div class="work-layout"><aside class="toc"><div class="toc-inner"><p class="eyebrow">목차 <span>{len(DATA['cases']):02d}</span></p><p class="toc-guide">{escape(DATA['overview']['readingOrder'])}</p><nav aria-label="프로젝트 목차">{contents}<p class="toc-group">MORE</p><a class="toc-extra" href="#beyond"><span>{len(DATA["cases"]) + 1:02d}</span><span>코드 밖에서도 이어지는 경험</span><span class="toc-arrow">↗</span></a>{toc_subs(BEYOND_TITLES)}<a class="toc-extra" href="#writings"><span>{len(DATA["cases"]) + 2:02d}</span><span>{home_text("sections", "writingsTitle")}</span><span class="toc-arrow">↗</span></a></nav><div class="toc-foot pdf-buttons"><a class="button pdf-button" href="resume.pdf" target="_blank" rel="noopener"><img src="assets/icons/file-text.svg" alt="" width="18" height="18">이력서 PDF</a><a class="button pdf-button" href="portfolio.pdf" target="_blank" rel="noopener"><img src="assets/icons/briefcase.svg" alt="" width="18" height="18">포트폴리오 PDF</a></div></div></aside><div class="cases">@@SECTIONS@@</div></div>
-<section class="more-work" id="beyond"><span class="eyebrow">BEYOND THE PROJECTS</span><h2>코드 밖에서도 이어지는 경험</h2><div class="more-grid">
-<div><a href="https://github.com/edwardkim/rhwp/pull/1213"><span>OPEN SOURCE ↗</span><h3>Rhwp | HWPX 저장 오류 수정</h3><p>Claude Code에 작업 계획과 기여 규칙을 주고 이슈 분석부터 PR까지 자동화해, textFlow 보존 오류 수정(PR #1213) 등 PR 7건이 병합되고 Contributor로 등재됐습니다.</p></a><a class="text-link" href="https://github.com/edwardkim/rhwp">GitHub 저장소 ↗</a></div>
-<div><h3>APPTIVE | 백엔드 멘토링</h3><div class="evidence-row"><a class="evidence-thumb" href="assets/evidence/apptive-merit.jpeg" target="_blank" rel="noopener"><img src="assets/evidence/apptive-merit.jpeg" alt="APPTIVE 백엔드 멘토 공로상" loading="lazy"><span>크게 보기 ↗</span></a><div><p>멘티 경험을 교육 개선으로 연결했습니다. 멘티 12명을 대상으로 6회의 멘토링과 코드 리뷰를 진행했습니다.</p><a class="text-link" href="./#activities">활동 내용 ↗</a></div></div></div><div><h3>백준 945일 연속 문제 해결</h3><div class="evidence-row"><a class="evidence-thumb" href="assets/evidence/baekjoon-streak.png" target="_blank" rel="noopener"><img src="assets/evidence/baekjoon-streak.png" alt="백준 solved.ac 2022년부터 2025년까지의 연도별 스트릭" loading="lazy"><span>크게 보기 ↗</span></a><div><p>하루 한 문제를 목표로 solved.ac 기준 최장 945일 연속 문제를 해결했습니다. 누적 1,659문제, solved.ac Platinum IV.</p><a class="text-link" href="https://github.com/Martinel2/BaekJoon">풀이 저장소 ↗</a></div></div></div></div></section>
-<section class="more-work writings" id="writings"><span class="eyebrow">{home_text("sections", "writingsEyebrow")}</span><div class="writings-heading"><h2>{home_text("sections", "writingsTitle")}</h2><a class="button" href="{home_text("sections", "writingsUrl")}">{home_text("sections", "writingsLinkLabel")} ↗</a></div><div class="more-grid">{writings}</div></section>'''
+<div class="work-layout"><aside class="toc"><div class="toc-inner"><p class="eyebrow">목차 <span>{len(DATA['cases']):02d}</span></p><p class="toc-guide">{escape(DATA['overview']['readingOrder'])}</p><nav aria-label="프로젝트 목차">{contents}</nav><div class="toc-foot pdf-buttons"><a class="button pdf-button" href="resume.pdf" target="_blank" rel="noopener"><img src="assets/icons/file-text.svg" alt="" width="18" height="18">이력서 PDF</a><a class="button pdf-button" href="portfolio.pdf" target="_blank" rel="noopener"><img src="assets/icons/briefcase.svg" alt="" width="18" height="18">포트폴리오 PDF</a></div></div></aside><div class="cases">@@SECTIONS@@</div></div>
+'''
     description = '김재형의 AI 엔지니어링 포트폴리오. Fruition과 Pilltip의 문제, 기술 선택, Mermaid 구조도, 평가 결과를 소개합니다.'
     fill = lambda sections, href: re.sub(r'@@CASE:([a-z0-9-]+)@@', lambda m: href(m[1]), body.replace('@@SECTIONS@@', ''.join(sections)))
     # Every case on one page feeds the PDF deck; visitors get an index and one page per case.
@@ -323,8 +307,7 @@ def portfolio():
         cards = ''.join(case_item(c, n, f'portfolio/{c["id"]}.html') for n, c in own)
         groups += f'<section class="case-group" id="project-{slug}"><div class="group-head"><h2>{escape(project["name"])}</h2><span>{f"{len(own)} cases" if LANG == "en" else f"사례 {len(own)}개"}</span></div><div class="case-grid">{intro}{cards}</div></section>'
     overview = body[:body.index('<div id="work"')]
-    more = body[body.index('<section class="more-work" id="beyond"'):]
-    index_body = re.sub(r'@@CASE:([a-z0-9-]+)@@', lambda m: f'portfolio/{m[1]}.html', overview + f'<div class="case-groups">{groups}</div>' + more)
+    index_body = re.sub(r'@@CASE:([a-z0-9-]+)@@', lambda m: f'portfolio/{m[1]}.html', overview + f'<div class="case-groups">{groups}</div>')
     (SITE / 'portfolio.html').write_text(page('포트폴리오', description, index_body, body_class='portfolio-index'))
     (SITE / 'portfolio').mkdir(exist_ok=True)
     for project, section in zip(DATA['projects'], [x for x in project_sections if x.startswith('<section class="project-context"')]):
@@ -399,8 +382,8 @@ def home():
     core = [c for c in DATA['cases'] if c['id'] in ('fruition-jev-evidence', 'fruition-agent', 'fruition-document', 'pilltip-data', 'pilltip-personalization')]
     core_list = '<section class="side-section"><p class="eyebrow">핵심 사례</p><ul class="arrow-list">' + ''.join(f'<li><a href="portfolio/{c["id"]}.html">{escape(c["short"])}</a></li>' for c in core) + '</ul></section>'
     background = '<div class="cv">' + (parts['extras'] + parts['education'] + parts['awards']).replace('class="resume-section"', 'class="home-section home-background-section"') + '</div>'
-    portfolio_html = (SITE / 'portfolio.html').read_text()
-    writings = re.search(r'<section class="more-work writings"[^>]*>.*?</section>', portfolio_html, re.S)[0].replace(' id="writings"', '')
+    writings = ''.join(f'<a href="{escape(w["url"])}"><span>{escape(w["label"])} ↗</span><h3>{escape(w["title"])}</h3><p>{escape(w["description"])}</p></a>' for w in DATA['writings'])
+    writings = f'''<section class="more-work writings"><span class="eyebrow">{home_text("sections", "writingsEyebrow")}</span><div class="writings-heading"><h2>{home_text("sections", "writingsTitle")}</h2><a class="button" href="{home_text("sections", "writingsUrl")}">{home_text("sections", "writingsLinkLabel")} ↗</a></div><div class="more-grid">{writings}</div></section>'''
     actions = ''
     for key, icon in (('resume', 'file-text'), ('portfolio', 'briefcase'), ('github', 'github'), ('linkedin', 'linkedin')):
         action = DATA['home']['actions'][key]
