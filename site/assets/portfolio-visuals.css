@@ -1,0 +1,32 @@
+/* Shared by case pages and the PDF: comparisons retain conditions beside the data. */
+.step-visual{margin:14px 0;color:#253044;break-inside:avoid}
+.step-visual h5{font-size:15px;line-height:1.4;margin:0 0 8px;color:#254b91}
+.step-visual table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.step-visual th,.step-visual td{padding:8px 10px;text-align:left;border-bottom:1px solid #d9e1ee;line-height:1.45}
+.step-visual th{background:#eaf0fa;color:#253044}
+.step-visual td{background:#fff;color:#253044}
+.step-visual .comparison-note{font-size:12px;line-height:1.5;color:#525c6b;margin:5px 0 0}
+.visual-cards,.visual-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.visual-cards>div,.visual-flow>div{padding:12px;border:1px solid #cbd7eb;border-radius:8px;background:#f2f6fc;min-width:0}
+.visual-cards b,.visual-flow b{display:block;color:#254b91;font-size:14px;line-height:1.4;margin-bottom:6px}
+.visual-cards span,.visual-flow span{display:block;font-size:13px;line-height:1.55;white-space:pre-line;color:#253044}
+.visual-flow>div{position:relative}
+.visual-flow>div+div:before{content:'→';position:absolute;left:-10px;top:12px;color:#315fbd;background:white}
+.step .step-visual{margin:10px 0}
+.step .step-visual h5{font-size:13px;margin-bottom:5px}
+.step .step-visual th,.step .step-visual td{padding:5px 8px;font-size:13px}
+.step .step-visual .comparison-note{font-size:11.5px;line-height:1.45}
+.step .visual-cards>div,.step .visual-flow>div{padding:9px}
+.step .visual-cards b,.step .visual-flow b{font-size:13px}
+.step .visual-cards span,.step .visual-flow span{font-size:12px;line-height:1.5}
+@media screen and (max-width:600px){.visual-cards,.visual-flow{grid-template-columns:1fr}.visual-flow>div+div:before{content:'↓';left:12px;top:-14px}.step-visual .table-scroll{max-width:100%;overflow-x:auto}}
+.step-visuals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.step-visuals>.step-visual:last-child:nth-child(odd){grid-column:1/-1}
+.step-visuals .step-visual{min-width:0}
+@media screen and (max-width:800px){.step-visuals{grid-template-columns:1fr}}
+.visual-cards>div:last-child{border-color:#315fbd;background:#eaf1ff}
+.step-visual .selected-choice{background:#e3edff;color:#173f8b;font-weight:700;border-left:1px solid #aec6f2;border-right:1px solid #aec6f2}
+.step-visual table{min-width:0}
+.step-visual .comparison{margin-top:0}
+.step-visual .comparison td{width:auto;color:#253044}
+.step-visual .comparison .selected-choice{color:#173f8b}

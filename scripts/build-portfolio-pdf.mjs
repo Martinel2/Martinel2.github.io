@@ -51,8 +51,7 @@ export async function buildPortfolioPdf(browser, lang='ko') {
           summary:text(el,'.case-summary'),meta:text(el,'.case-meta'),tags:[...el.querySelectorAll('.tags span')].map(s=>s.textContent.trim()),
           backgroundTitle:heading(parts[0]),background:text(parts[0],':scope>p'),expectedTitle:text(parts[0],'.case-expected strong'),expected:text(parts[0],'.case-expected p'),
           processTitle:heading(parts[1]),steps:[...parts[1].querySelectorAll('.experiment-timeline>li')].map(li=>({title:text(li,'h4'),
-            comparison:li.querySelector('.step-comparison')?.innerHTML??'',
-            fields:[...li.querySelectorAll(':scope>p')].map(p=>[p.querySelector('strong')?.textContent.trim()??'',p.textContent.replace(p.querySelector('strong')?.textContent??'','').trim()])})),
+            content:[...li.children].filter(el=>el.tagName!=='H4').map(el=>el.outerHTML).join('')})),
           processTable:parts[1].querySelector('table')?.outerHTML??'',
           diagramTitle:heading(parts[2]),svg:parts[2].querySelector('.mermaid svg')?.outerHTML??'',diagramCaption:text(parts[2],'.diagram-caption'),
           image:parts[2].querySelector('.project-figure img')?.src??'',
@@ -117,7 +116,7 @@ export async function buildPortfolioPdf(browser, lang='ko') {
       <div class="right"><div class="background"><span>${esc(it.backgroundTitle)}</span><p>${esc(it.background)}</p></div>${it.expected?`<div class="background expected"><span>${esc(it.expectedTitle)}</span><p>${esc(it.expected)}</p></div>`:''}
       ${stats.length?`<div class="stat">${stats.map(([l,v])=>`<div><small>${esc(l)}</small><strong>${esc(v)}</strong></div>`).join('')}</div>`:''}</div>`,`case-${caseNo}`));
     if(it.steps.length)slides.push(slide('process',section,`${head()}<h2 class="slide-title">${esc(it.processTitle)}</h2>
-      <div class="steps">${it.steps.map((s,i)=>`<article class="step"><h4><b>${i+1}</b><span>${esc(s.title)}</span></h4>${s.fields.map(([l,t],j)=>`${j===s.fields.length-1?s.comparison:''}<p><strong>${esc(l)}</strong>${esc(t)}</p>`).join('')}</article>`).join('')}</div>`));
+      <div class="steps">${it.steps.map((s,i)=>`<article class="step"><h4><b>${i+1}</b><span>${esc(s.title)}</span></h4>${s.content}</article>`).join('')}</div>`));
     else if(it.processTable)slides.push(slide('process result',section,`${head()}<h2 class="slide-title">${esc(it.processTitle)}</h2>${it.processTable}`));
     const metricCards=it.metrics.map(([l,v,n])=>`<div><small>${esc(l)}</small><strong>${esc(v)}</strong><em>${esc(n)}</em></div>`).join('');
     const longResult=it.result.join('\n').split('\n').length>7;
@@ -138,7 +137,7 @@ export async function buildPortfolioPdf(browser, lang='ko') {
       ${it.metrics.length?`<div class="metrics">${metricCards}</div>`:''}</div>
       ${longResult?limits:''}${longResult&&it.links.length?`<div class="links">${links(it.links)}</div>`:''}`));
   }
-  const css=await readFile('templates/portfolio-deck.css','utf8');
+  const css=await readFile('templates/portfolio-deck.css','utf8')+'\n'+await readFile('site/assets/portfolio-visuals.css','utf8');
   const baseHref=pathToFileURL(resolve(dir)+'/').href;
   await page.setContent(`<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><base href="${baseHref}"><style>${en?css.replaceAll("url('assets/","url('../assets/"):css}</style></head><body>${slides.join('')}</body></html>`,{waitUntil:'load'});
   await page.evaluate(()=>document.fonts.ready);

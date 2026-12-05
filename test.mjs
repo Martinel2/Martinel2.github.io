@@ -43,6 +43,11 @@ try {
       assert.ok(labelLayout,'Resume labels must be inline; portfolio labels must stay above the text');
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `Overflow: ${width} ${route}`);
       for(const c of content.cases.filter(c=>route===`/portfolio/${c.id}.html`)){
+        for(const [step,fields] of Object.entries(c.stepVisuals??{})){
+          const panels=Object.values(fields).flat();
+          const rendered=await page.$$eval(`#${c.id}-step-${step} .step-visual`,els=>els.map(el=>({title:el.querySelector('h5').textContent,rows:[...el.querySelectorAll('tbody tr')].map(row=>[...row.cells].map(cell=>cell.textContent)),items:[...el.querySelectorAll('.visual-cards>div,.visual-flow>div')].map(item=>[item.querySelector('b').textContent,item.querySelector('span').textContent])})));
+          assert.deepEqual(rendered,panels.map(p=>({title:p.title,rows:p.rows??[],items:p.items??[]})));
+        }
         for(const [step,comparison] of Object.entries(c.experimentComparisons??{})){
           const selector=`#${c.id}-step-${step} .step-comparison`;
           assert.deepEqual(await page.$$eval(`${selector} tbody tr`,rows=>rows.map(row=>[...row.cells].map(cell=>cell.textContent))),comparison.rows);
@@ -53,7 +58,7 @@ try {
       assert.deepEqual(broken, []);
       assert.equal(await page.$('.activity-gallery'),null);
       const evidence=await page.$$eval('.evidence-thumb img',async imgs=>{for(const i of imgs)i.loading='eager';await Promise.all(imgs.map(i=>i.decode()));return imgs.map(i=>({width:i.naturalWidth,height:i.getBoundingClientRect().height}));});
-      assert.equal(evidence.length,route==='/portfolio.html'?2:0);
+      assert.equal(evidence.length,0);
       assert.ok(evidence.every(i=>i.width>0&&i.height<=120),'Evidence thumbnails must load at compact sizes');
 
       if (route === '/') {
@@ -115,7 +120,7 @@ try {
         assert.ok(items.every(i => i.href === `portfolio/${i.id}.html`));
         assert.ok(await page.$('#project-fruition') && await page.$('#project-pilltip'));
         assert.equal(await page.$eval('h1', el => el.textContent), content.overview.title.replace(/\n/g, ''));
-        assert.equal(await page.$$eval('.writings a[href*="velog.io"]', els => els.length), content.writings.length + 1);
+        assert.equal(await page.$('.more-work'), null);
         assert.equal(await page.$$eval('.experience-index li', els => els.length), 3);
         assert.equal(await page.$$eval('.highlights, .hero', els => els.length), 0);
         assert.ok(!(await page.$eval('body', el => el.textContent)).includes('edit_goal'));
@@ -154,11 +159,11 @@ try {
         assert.equal(await page.$$eval('.mermaid svg', els => els.length), 1);
         const fits = await page.$$eval('.project-figure img', imgs => imgs.every(img => img.getBoundingClientRect().height <= Math.min(innerHeight * 0.72, 640) + 1));
         assert.ok(fits, 'Pictures must fit on screen');
-        assert.equal(await page.$$eval('.case table', els => els.length), Object.keys(c.experimentComparisons??{}).length + Number(Boolean(c.comparison)));
+        assert.equal(await page.$$eval('.case table', els => els.length), Object.keys(c.experimentComparisons??{}).length + Number(Boolean(c.comparison)) + Object.values(c.stepVisuals??{}).flatMap(fields=>Object.values(fields).flat()).filter(panel=>panel.kind==='table').length);
         const hasSteps = (c.designSteps || c.experiments).length > 0;
         const labels = await page.$$eval('.experiment-timeline li:first-child strong', els => els.map(el => el.textContent));
-        if (c.designSteps) assert.deepEqual(labels, ['문제 상황', '판단', '구현', '확인한 결과']);
-        else if (hasSteps) { assert.ok(c.experiments.every(row => row.length === 4)); assert.deepEqual(labels, ['문제 상황', '시도와 결과', '판단']); }
+        if (c.designSteps) assert.deepEqual(labels, ['problem','judgment','implementation','verification'].flatMap((key,i)=>c.designSteps[0][key]?[['문제 상황','판단','구현','확인한 결과'][i]]:[]));
+        else if (hasSteps) { assert.ok(c.experiments.every(row => row.length === 4)); assert.deepEqual(labels, c.experiments[0].slice(1).flatMap((value,i)=>value?[['문제 상황','시도와 결과','판단'][i]]:[])); }
         assert.ok(!(await page.$eval('.case', el => el.textContent)).includes('다음 개선'));
         assert.equal(await page.$$eval('.experiment-timeline strong', els => els.filter(el => el.textContent === '개선').length), 0);
         if (c.id === 'pilltip-personalization') assert.match(await page.$eval('.case', el => el.textContent), /설계와 구현 과정/);

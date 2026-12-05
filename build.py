@@ -165,7 +165,7 @@ def page(title, description, body, resume=False, path=None, body_class=''):
 <meta property="og:description" content="{description}"><meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR"><meta property="og:image" content="https://Martinel2.github.io/assets/og.png">
 <link rel="canonical" href="https://Martinel2.github.io/{path}"><link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-{analytics_meta}<link rel="stylesheet" href="assets/style.css?v={hashlib.sha256((ASSETS / 'style.css').read_bytes()).hexdigest()[:10]}"><script defer src="assets/site.js?v={hashlib.sha256((ASSETS / 'site.js').read_bytes()).hexdigest()[:10]}"></script>
+{analytics_meta}<link rel="stylesheet" href="assets/portfolio-visuals.css?v={hashlib.sha256((ASSETS / "portfolio-visuals.css").read_bytes()).hexdigest()[:10]}"><link rel="stylesheet" href="assets/style.css?v={hashlib.sha256((ASSETS / 'style.css').read_bytes()).hexdigest()[:10]}"><script defer src="assets/site.js?v={hashlib.sha256((ASSETS / 'site.js').read_bytes()).hexdigest()[:10]}"></script>
 </head><body id="top" class="{'resume-page' if resume else ('portfolio-page' if path else 'home-page')}{' ' + body_class if body_class else ''}">
 <a class="skip" href="#main">본문으로 바로가기</a>
 <header class="header"><a class="identity" href="./" aria-label="김재형 홈"><img src="assets/logo/logo.webp" alt="" width="156" height="42"><img class="logo-lit" src="assets/logo/logo-lit.webp" alt="" width="156" height="42"></a>
@@ -186,20 +186,39 @@ def page(title, description, body, resume=False, path=None, body_class=''):
 
 
 def comparison_html(table, label):
-    headers = ''.join(f'<th scope="col">{escape(v)}</th>' for v in table['columns'])
-    rows = ''.join('<tr>' + ''.join(f'<td>{escape(v)}</td>' for v in row) + '</tr>' for row in table['rows'])
+    selected = lambda i: ' class="selected-choice"' if i == table.get('selectedColumn') else ''
+    headers = ''.join(f'<th scope="col"{selected(i)}>{escape(v)}</th>' for i, v in enumerate(table['columns']))
+    rows = ''.join('<tr>' + ''.join(f'<td{selected(i)}>{escape(v)}</td>' for i, v in enumerate(row)) + '</tr>' for row in table['rows'])
     return f'<div class="table-scroll comparison" tabindex="0" role="region" aria-label="{escape(label)}"><table><thead><tr>{headers}</tr></thead><tbody>{rows}</tbody></table></div><p class="comparison-note">{escape(table["note"])}</p>'
+
+
+def step_field(value, label, panels):
+    body = f'<p><strong>{label}</strong> {escape(value)}</p>' if value else ''
+    visuals = ''
+    for panel in panels:
+        if panel['kind'] not in ('table', 'cards', 'flow'):
+            raise ValueError(f'Unknown visual type: {panel["kind"]}')
+        title = f'<h5>{escape(panel["title"])}</h5>'
+        if panel['kind'] == 'table':
+            content = comparison_html(panel, panel['title'])
+        else:
+            items = ''.join(f'<div><b>{escape(title)}</b><span>{escape(text)}</span></div>' for title, text in panel['items'])
+            content = f'<div class="visual-{panel["kind"]}">{items}</div>'
+        visuals += f'<section class="step-visual">{title}{content}</section>'
+    return body + (f'<div class="step-visuals">{visuals}</div>' if len(panels) > 1 else visuals)
 
 
 def case_html(c, i, fold_steps=True):
     iterative = 'experiments' in c or 'designSteps' in c
     section_title = escape(c.get('processTitle', '실험과 개선 과정' if iterative else '해결 방안 비교와 선택'))
+    visuals = c.get('stepVisuals', {})
+    field = lambda n, key, value, label: step_field(value, label, visuals.get(str(n), {}).get(key, []))
     if 'designSteps' in c:
-        steps = ''.join(f'<li id="{escape(c["id"])}-step-{n}"><h4>' + escape(step['title']) + '</h4>' + ''.join(f'<p><strong>{label}</strong> {escape(step[key])}</p>' for key, label in [('problem', '문제 상황'), ('judgment', '판단'), ('implementation', '구현'), ('verification', '확인한 결과')]) + '</li>' for n, step in enumerate(c['designSteps'], 1))
+        steps = ''.join(f'<li id="{escape(c["id"])}-step-{n}"><h4>' + escape(step['title']) + '</h4>' + ''.join(field(n, key, step[key], label) for key, label in [('problem', '문제 상황'), ('judgment', '판단'), ('implementation', '구현'), ('verification', '확인한 결과')]) + '</li>' for n, step in enumerate(c['designSteps'], 1))
         process = f'<ol class="experiment-timeline">{steps}</ol>'
     elif iterative:
         comparisons = {int(n): '<div class="step-comparison">' + comparison_html(t, c['short']) + '</div>' for n, t in c.get('experimentComparisons', {}).items()}
-        steps = ''.join(f'<li id="{escape(c["id"])}-step-{n}"><h4>{escape(title)}</h4><p><strong>문제 상황</strong> {escape(problem)}</p><p><strong>시도와 결과</strong> {escape(observed)}</p>{comparisons.get(n, "")}<p class="step-judgment"><strong>판단</strong> {escape(judgment)}</p></li>' for n, (title, problem, observed, judgment) in enumerate(c['experiments'], 1))
+        steps = ''.join(f'<li id="{escape(c["id"])}-step-{n}"><h4>{escape(title)}</h4>' + field(n, 'problem', problem, '문제 상황') + field(n, 'observed', observed, '시도와 결과') + comparisons.get(n, '') + field(n, 'judgment', judgment, '판단') + '</li>' for n, (title, problem, observed, judgment) in enumerate(c['experiments'], 1))
         process = f'<ol class="experiment-timeline">{steps}</ol>'
     else:
         rows = ''.join('<tr>' + ''.join(f'<td>{escape(v)}</td>' for v in row) + '</tr>' for row in c['options'])
@@ -406,7 +425,7 @@ if __name__ == '__main__':
         LANG = language
         source = ROOT / ('content.en.json' if LANG == 'en' else 'content.json')
         DATA = json.loads(source.read_text())
-        CONTENT_VERSION = hashlib.sha256(source.read_bytes() + (ROOT / 'templates/resume-pdf.css').read_bytes() + (ROOT / 'scripts/build-resume-pdf.mjs').read_bytes() + (ROOT / 'scripts/build-resume-docx.mjs').read_bytes() + (ROOT / 'ui.en.json').read_bytes() + (ROOT / 'build.py').read_bytes() + (ROOT / 'site/assets/style.css').read_bytes() + (ROOT / 'scripts/build-portfolio-pdf.mjs').read_bytes() + (ROOT / 'templates/portfolio-deck.css').read_bytes()).hexdigest()[:10]
+        CONTENT_VERSION = hashlib.sha256(source.read_bytes() + (ROOT / 'templates/resume-pdf.css').read_bytes() + (ROOT / 'scripts/build-resume-pdf.mjs').read_bytes() + (ROOT / 'scripts/build-resume-docx.mjs').read_bytes() + (ROOT / 'ui.en.json').read_bytes() + (ROOT / 'build.py').read_bytes() + (ROOT / 'site/assets/style.css').read_bytes() + (ROOT / 'site/assets/portfolio-visuals.css').read_bytes() + (ROOT / 'scripts/build-portfolio-pdf.mjs').read_bytes() + (ROOT / 'templates/portfolio-deck.css').read_bytes()).hexdigest()[:10]
         SITE = ROOT / 'site' / ('en' if LANG == 'en' else '')
         SITE.mkdir(exist_ok=True)
         portfolio()

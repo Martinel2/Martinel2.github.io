@@ -50,19 +50,19 @@
         [
           "Routing comparison and the decision to try RAG",
           "Some questions were misclassified as document edits, leading to the wrong action. Task types and additional conditions needed to be selected more accurately and quickly.",
-          "- Adoption: applied Jev, released September 14, to routing questions, document edits/creation and folder organization\n- Rationale: benchmarks and official Discord examples suggested better routing accuracy, cost and latency\n- Conditions: the original GPT-5-nano wrote JSON conditions; Jev and the GPT comparison selected from identical combinations\n- Correct task and conditions on 98 requests: original 77, GPT-5-nano with choices 63, Jev 81\n- Median routing time: 8.967 s → 0.658 s\n- API cost/100 questions: ~$0.0891 → $0.0408\n- GPT with identical choices: ~$0.1027",
-          "- Hypothesis: routing gains in accuracy, latency and cost might transfer to evidence selection; built an evaluation set first\n- Alternative 1, GPT selection: ~2.5× the cost with identical choices and longer decisions, too costly for hundreds of candidates per question\n- Alternative 2, ranking: varying hybrid weights and RRF left scores largely unchanged\n- Decision: one weight could not resolve Korean expression differences across domains; let Jev judge which collected candidates were needed"
+          "I applied Jev, released September 14, to request routing based on benchmarks and official Discord examples suggesting quality, cost and latency improvements.",
+          "I first built an evaluation set to test whether routing improvements would transfer to evidence selection."
         ],
         [
           "Full-corpus checks raised cost → narrow candidates with search",
           "- Searching with the original question and weighting semantic scores more raised the number of questions, out of 110, whose right evidence ranked first from 50 to 57.\n- But the experiment was biased, and reliably picking the needed evidence for new questions was still unsolved.\n- Answering general questions reliably is the core of the project, so this part's quality had to improve.",
-          "To test whether Jev could find evidence missed by search, I checked all 2,020 evidence items in the test Wiki without filtering.\n\n- Evidence sufficiency: 26.7% → 100%\n- Median processing time: 1.511 s → 5.338 s\n\nCoverage improved, but every question required checking every item.",
+          "",
           "- The existing search was discarding the right answer before any selection happened, so the gap could not be read only as a difference in selection ability on the same candidates.\n- Checking every item per question also made call costs grow with the number of documents, which did not fit a service where users prepay for costs.\n- So I decided to narrow candidates with search first and have Jev choose the evidence."
         ],
         [
           "Same candidates validated quality; sequential latency remained",
           "- Checking all evidence was too expensive to use in the service as is, the evaluation questions were concentrated on certain documents, and the questions even contained document titles.\n- The existing search explored only some pages while Jev judged with all the evidence, so it was hard to tell whether the accuracy gap came from judgment or from how much each could see.\n- I had to reduce candidates and also match the comparison conditions.",
-          "- Evaluation: 100 questions from 9 papers, frozen before execution (80 answerable, 20 unanswerable)\n- Comparison: 500 candidates and 8 returned results for both methods\n- Evidence sufficiency: 66.25% → 87.50%\n- Median processing time: 0.431 s → 9.090 s\n- Bottleneck: sequential candidate processing increased latency",
+          "",
           "Even under the same conditions Jev picked evidence better, so I kept the structure where search gathers candidates and Jev makes the final evidence decision. Since these results came from public papers and questions I wrote, I did not treat them as general accuracy, and set reducing the wait added by sequential processing as the next task."
         ],
         [
@@ -74,14 +74,14 @@
         [
           "Hybrid ranking demoted evidence → a limit on candidate reduction",
           "However well Jev selects, it cannot use evidence that is not among the candidates. I needed to check how much of the right evidence the current candidate generation keeps.",
-          "- Compared saved scores across 97 citation groups / 80 answerable questions: BGE-M3, production blend (embedding 0.75 + normalized BM25 0.25), RRF and alternating union\n- At 100 candidates, all citations retained: BGE-M3 74/80, blend 63/80, RRF 63/80, alternating union 65/80\n- BGE-M3 vs blend: MRR@500 0.1811 vs 0.1245; median citation rank 19 vs 40\n- At 300 or more candidates: the gap narrowed to 79/80 versus 78/80",
+          "",
           "The production hybrid weighting ranks answer-bearing evidence lower than plain BGE-M3. At the 300 candidates used then the gap is small, so I left production unchanged and recorded it as the first condition to fix before cutting candidates further."
         ],
         [
           "New evaluation evidence → revise the choice from 300 to 200 candidates",
           "I needed to check whether results from 9 papers held for what users actually upload, such as statutes, statistics and technical documents. Evaluation models also differed by feature, so results could not be stated on one basis.",
-          "- Evaluation: 100 questions from 11 public documents, written by me and team-reviewed; three runs with gpt-6-luna and grading\n- Jev off → on, answer accuracy: 71.7% → 93.0%\n- Evidence sufficiency: 70.0% → 95.4%\n- Fix: request size was counted twice, splitting candidate batches too finely\n- Fix evaluation: 20 questions × 3 runs\n- Calls: 460 → 227\n- Input tokens: 7.13M → 5.25M\n- Evidence coverage: 94.1% → 100%\n- Candidates 300/200/150/100: sufficiency 95.0/95.4/95.0/95.0%; citation recall 0.873/0.868/0.849/0.808",
-          "- I chose 200, where recall held, cutting Jev cost (nearly proportional to candidates) by about a third.\n- This reversed my earlier decision not to cut candidates further, based on the new set.\n- In request routing, with few options, Jev and the LLM were close at 91.8% and 92.2%, so I now describe Jev's benefit there as response time (3.42s → 0.51s) rather than accuracy."
+          "",
+          "The new evidence reversed my earlier decision not to reduce candidates further. In routing with few choices, Jev and LLM accuracy was similar (91.8%, 92.2%); the advantage was latency, 3.42s → 0.51s."
         ]
       ],
       "experimentComparisons": {
@@ -114,6 +114,243 @@
             ]
           ],
           "note": "Evidence sufficiency was graded on the 42 questions whose selections changed; the differences were small."
+        }
+      },
+      "stepVisuals": {
+        "1": {
+          "observed": [
+            {
+              "kind": "table",
+              "title": "Request routing comparison",
+              "columns": [
+                "Measure",
+                "Original GPT",
+                "Same-choice GPT",
+                "Jev"
+              ],
+              "rows": [
+                [
+                  "Correct task + conditions / 98",
+                  "77",
+                  "63",
+                  "81"
+                ],
+                [
+                  "Median latency",
+                  "8.967s",
+                  "—",
+                  "0.658s"
+                ],
+                [
+                  "API cost / 100 questions",
+                  "$0.0891",
+                  "$0.1027",
+                  "$0.0408"
+                ]
+              ],
+              "note": "Original GPT wrote JSON; the others used identical combination choices. —: no value reported in this comparison."
+            }
+          ],
+          "judgment": [
+            {
+              "kind": "cards",
+              "title": "Alternatives for evidence selection",
+              "items": [
+                [
+                  "GPT selection · deferred",
+                  "About 2.5× the cost on identical choices; latency made hundreds of checks expensive."
+                ],
+                [
+                  "Search weights · limited",
+                  "Hybrid-weight and RRF tuning produced similar scores."
+                ],
+                [
+                  "Jev selection · chosen",
+                  "One weight could not distinguish Korean expressions across domains; judge each candidate’s relevance."
+                ]
+              ]
+            }
+          ]
+        },
+        "2": {
+          "observed": [
+            {
+              "kind": "table",
+              "title": "Full-corpus inspection: quality and latency",
+              "columns": [
+                "Metric",
+                "Existing retrieval",
+                "Full inspection"
+              ],
+              "rows": [
+                [
+                  "Evidence coverage",
+                  "26.7%",
+                  "100%"
+                ],
+                [
+                  "Median latency",
+                  "1.511s",
+                  "5.338s"
+                ]
+              ],
+              "note": "Inspected all 2,020 evidence items without filtering; every question incurred full-corpus cost."
+            }
+          ]
+        },
+        "3": {
+          "observed": [
+            {
+              "kind": "table",
+              "title": "Quality and latency on identical candidates",
+              "columns": [
+                "Metric",
+                "Existing retrieval",
+                "Sequential Jev"
+              ],
+              "rows": [
+                [
+                  "Evidence coverage",
+                  "66.25%",
+                  "87.50%"
+                ],
+                [
+                  "Median latency",
+                  "0.431s",
+                  "9.090s"
+                ]
+              ],
+              "note": "9 papers; 100 questions fixed before testing (80 answerable, 20 unanswerable). Both used 500 candidates and returned 8. Sequential processing was the bottleneck."
+            }
+          ]
+        },
+        "5": {
+          "observed": [
+            {
+              "kind": "table",
+              "title": "Reference retention by candidate count",
+              "columns": [
+                "Candidates / measure",
+                "BGE-M3",
+                "Blend",
+                "RRF",
+                "Alternating union"
+              ],
+              "rows": [
+                [
+                  "100 candidates: all citations retained",
+                  "74/80",
+                  "63/80",
+                  "63/80",
+                  "65/80"
+                ],
+                [
+                  "300+ candidates: all citations retained",
+                  "79/80",
+                  "78/80",
+                  "—",
+                  "—"
+                ],
+                [
+                  "MRR@500",
+                  "0.1811",
+                  "0.1245",
+                  "—",
+                  "—"
+                ],
+                [
+                  "Median citation rank",
+                  "19",
+                  "40",
+                  "—",
+                  "—"
+                ]
+              ],
+              "note": "97 citation groups / 80 answerable questions, evaluated from saved scores. Blend: embedding 0.75 + normalized BM25 0.25. —: not reported in this comparison."
+            }
+          ]
+        },
+        "6": {
+          "observed": [
+            {
+              "kind": "table",
+              "title": "① Real-document evaluation: Jev off → on",
+              "columns": [
+                "Metric",
+                "Off",
+                "On"
+              ],
+              "rows": [
+                [
+                  "Answer accuracy",
+                  "71.7%",
+                  "93.0%"
+                ],
+                [
+                  "Evidence sufficiency",
+                  "70.0%",
+                  "95.4%"
+                ]
+              ],
+              "note": "11 public documents; 100 questions authored by me and reviewed with the team × 3 runs. gpt-6-luna used consistently for execution and grading."
+            },
+            {
+              "kind": "table",
+              "title": "② Fixing duplicate request-size counting",
+              "columns": [
+                "Metric",
+                "Before",
+                "After"
+              ],
+              "rows": [
+                [
+                  "Calls",
+                  "460",
+                  "227"
+                ],
+                [
+                  "Input tokens",
+                  "7.13M",
+                  "5.25M"
+                ],
+                [
+                  "Evidence coverage",
+                  "94.1%",
+                  "100%"
+                ]
+              ],
+              "note": "Separate 20-question set × 3 runs. Fixed unnecessary fragmentation of candidate batches."
+            },
+            {
+              "kind": "table",
+              "title": "③ Choosing the candidate count",
+              "columns": [
+                "Candidates",
+                "300",
+                "200 · chosen",
+                "150",
+                "100"
+              ],
+              "rows": [
+                [
+                  "Evidence sufficiency",
+                  "95.0%",
+                  "95.4%",
+                  "95.0%",
+                  "95.0%"
+                ],
+                [
+                  "Reference-citation recall",
+                  "0.873",
+                  "0.868",
+                  "0.849",
+                  "0.808"
+                ]
+              ],
+              "note": "Chose 200 to retain recall and reduce candidate-proportional cost by about one third.",
+              "selectedColumn": 2
+            }
+          ]
         }
       }
     },
@@ -185,10 +422,10 @@
         },
         {
           "title": "Deciding the scope of conversation context and edit input",
-          "problem": "Long conversations or large documents to edit inflate model input, raising the cost and waiting time users bear. I had to decide what to keep and what to cut.",
-          "judgment": "Keep the last six messages (about three exchanges) verbatim and compress everything older into a rolling summary. For edits, send only the target line range plus surrounding context, and refuse a range that straddles the boundary of a table or code block.",
-          "implementation": "- Once recent messages reach six, the rolling summary is regenerated from the previous summary plus those messages; if the summarization call fails the summary is left unchanged so the conversation does not break.\n- The router receives the summary and recent messages along with the routing decisions from earlier turns, so it can resolve what a referring expression points back to.\n- Edit input is cut to the target line range with context lines above and below, and ranges crossing a structural boundary are rejected.",
-          "verification": "- 1,000-line document: model input 5.58% of the source; input-building p95 7.7 ms\n- 5,000-line document: model input 1.12% of the source; input-building p95 34.4 ms\n- Range checks: rejected requests that partially intersect tables, code blocks or equations\n- Real HTTP request: selecting part of a code block was rejected with 422"
+          "problem": "Long conversations and documents increased input cost and latency, so I limited the context sent to the model.",
+          "judgment": "Summarize older conversation and send only the edit range, while preserving structural boundaries.",
+          "implementation": "- Conversation: last 6 messages plus cumulative summary; keep the prior summary on failure\n- Routing: summary, recent messages and previous routing decision resolve references\n- Editing: target lines and nearby context only",
+          "verification": ""
         },
         {
           "title": "Tracing LLM runs while bounding sensitive data",
@@ -202,9 +439,82 @@
           "problem": "The 114-draft regression set rechecks drafts that already exist, so it could not show quality when a request actually runs from start to finish.",
           "judgment": "I wrote 30 edit requests, reviewed them with my team and froze them. Each ran through the full editing feature and counted as a success only after passing both code checks and blind Claude grading.",
           "implementation": "Reviewing the results showed the built-in evaluator failing list and table conversions just for dropping connectives and hedges. I extended the criterion used for shortening and summarising to format conversions, while changed figures or article numbers and missing content the user asked to keep still fail.",
-          "verification": "- With gpt-6-luna, 30 requests × 3 runs rose from 77/90 (85.6%) to 80/90 (88.9%), and cases that passed the built-in check but failed grading fell from 9 to 6.\n- By scope: selection 18/18, whole document 17/18, append to end 16/18, current section 29/36, so section edits remain the weak spot.\n- Evaluated the same way, folder organisation scored 59/60 and folder lookup 18/18."
+          "verification": ""
         }
-      ]
+      ],
+      "stepVisuals": {
+        "4": {
+          "verification": [
+            {
+              "kind": "table",
+              "title": "Input size by document length",
+              "columns": [
+                "Document",
+                "Model input / source",
+                "Input build p95"
+              ],
+              "rows": [
+                [
+                  "1,000 lines",
+                  "5.58%",
+                  "7.7ms"
+                ],
+                [
+                  "5,000 lines",
+                  "1.12%",
+                  "34.4ms"
+                ]
+              ],
+              "note": "Partial table, code and equation ranges rejected; an actual HTTP request selecting part of a code block returned 422."
+            }
+          ]
+        },
+        "6": {
+          "verification": [
+            {
+              "kind": "table",
+              "title": "Before and after evaluator correction",
+              "columns": [
+                "Metric",
+                "Before",
+                "After"
+              ],
+              "rows": [
+                [
+                  "Successful edits",
+                  "77/90 · 85.6%",
+                  "80/90 · 88.9%"
+                ],
+                [
+                  "Final failures after internal pass",
+                  "9",
+                  "6"
+                ]
+              ],
+              "note": "gpt-6-luna, 30 edit requests × 3 runs."
+            },
+            {
+              "kind": "table",
+              "title": "Results by scope and remaining weakness",
+              "columns": [
+                "Selection",
+                "Whole document",
+                "Append",
+                "Current section"
+              ],
+              "rows": [
+                [
+                  "18/18",
+                  "17/18",
+                  "16/18",
+                  "29/36"
+                ]
+              ],
+              "note": "Section editing remained weakest. Same evaluation approach for folders: organization 59/60, lookup 18/18."
+            }
+          ]
+        }
+      }
     },
     {
       "id": "fruition-mcp",
@@ -237,7 +547,7 @@
           "title": "Separating proposals from web approval and storage",
           "problem": "AI approving its own changes, or a document changing after review, could save something the user never approved.",
           "judgment": "Expose no MCP approval tool. Require a person to review the preview and quote in the web app.",
-          "implementation": "Fixed the approved version, hash, scope and price, and rechecked permissions and conflicts immediately before writes. Used receipts stored with changes for billing and returned the same result for duplicate submissions.",
+          "implementation": "",
           "verification": "With synthetic documents, I confirmed in both Codex and Claude Code, in order, ingestion, web approval, Wiki search and page reads, edit proposals, web approval and saving, and re-reading the source, and everything worked."
         },
         {
@@ -282,7 +592,31 @@
           "label": "Actual Codex Wiki search screenshot",
           "url": "https://martinel2.github.io/assets/projects/fruition-mcp-codex-search.png"
         }
-      ]
+      ],
+      "stepVisuals": {
+        "2": {
+          "implementation": [
+            {
+              "kind": "flow",
+              "title": "Boundaries from proposal to storage",
+              "items": [
+                [
+                  "1. Freeze approval scope",
+                  "Retain version, hash, scope and price"
+                ],
+                [
+                  "2. Recheck before writes",
+                  "Validate permissions and conflicts"
+                ],
+                [
+                  "3. Save and settle",
+                  "Store change with receipt; repeated request returns the same result"
+                ]
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "id": "fruition-rollback",
@@ -327,15 +661,15 @@
       "designSteps": [
         {
           "title": "Deciding that stopping execution was not enough",
-          "problem": "An AI task saves documents, folders, wiki pages and skills several times between model calls, so stopping execution left part of a cancelled task in place. Yet execution spanning the core DB, the AI DB and object storage could not be wrapped in one long transaction either.",
-          "judgment": "I decided to revert even committed changes. Asking the model to do it cannot guarantee original values, approval scope or idempotency, and locking the whole service in one transaction cannot survive long runs and failures across the model, HTTP and object storage, so I rejected both.",
-          "implementation": "- The AI side derives reverse actions from the run record while the backend performs atomic recovery of business data.\n- Agent tools store a pre-change snapshot with reverse-action arguments and an idempotency key tied to the original approval, and ordinary tasks record before and after values through each database’s triggers inside the same transaction.\n- Object storage persists the original and the intended result before writing.",
+          "problem": "Stopping execution left changes committed between model calls. Documents, folders, Wiki and Skills across core DB, AI DB and object storage needed recovery.",
+          "judgment": "",
+          "implementation": "- AI service: derive inverse actions from records; backend: atomic business-data recovery\n- Agent tools: save pre-change snapshot, approval-bound inverse arguments and idempotency key\n- Other work: DB triggers record before/after values in the same transaction\n- Object storage: retain original and planned result before writing",
           "verification": "- Real-worker tests configured to fail if a model was constructed during recovery → cancellation completed without model or gateway calls\n- Cancelled a task organizing 2 folders and 6 documents at each of 9 points → restored the original state\n- Confirmed that a new worker continued recovery with the same idempotency key after a lost response"
         },
         {
           "title": "Blocking later writes and undoing children first",
           "problem": "A handler still running after a cancellation would overwrite recovered values, and undoing a parent first left the changes its children had made behind. Recovery could fail, leaving users unable to return to the version they wanted.",
-          "judgment": "Persist the cancellation first to block later writes, and once the running handler finishes, undo children first in reverse order.",
+          "judgment": "",
           "implementation": "The agent turn and recovery share one PostgreSQL execution lock. The lock releases when a worker connection ends, so a leftover in-progress record cannot block recovery. Body recovery is saved as a new revision, so a late event cannot overwrite the source again.",
           "verification": "- Tests confirm that writes after cancellation are refused, recovery waits for the running handler, and children are restored before their parent.\n- Even after the running process was force-killed, recovery waited on the same lock and finished, and a late event from an earlier revision could not overwrite the restored body.\n- If another user later changed the data, recovery did not overwrite it and stayed retryable; cancelling again after the conflict cleared completed normally."
         },
@@ -346,7 +680,53 @@
           "implementation": "Operations, page revisions and per-document contributions are recorded append-only, and recovery restores or reassembles the page with the target contribution excluded. Pages and history are soft-deleted rather than removed, which preserves the audit trail.",
           "verification": "- Right before recovery, the contribution list (operation, revision, active flag) is re-read under a lock, and recovery is refused if it differs from the preview.\n- Tests confirm that pages are rebuilt from the selected contributions only and that if any page fails, no current state changes.\n- Recovery itself is recorded as a new operation and revision."
         }
-      ]
+      ],
+      "stepVisuals": {
+        "1": {
+          "judgment": [
+            {
+              "kind": "cards",
+              "title": "Cancellation alternatives",
+              "items": [
+                [
+                  "Reverse model action · rejected",
+                  "Cannot guarantee original values, approval scope or idempotency"
+                ],
+                [
+                  "One long transaction · rejected",
+                  "Cannot span long model, HTTP and object-storage operations reliably"
+                ],
+                [
+                  "Recorded inverse actions · chosen",
+                  "Recover committed changes using execution records"
+                ]
+              ]
+            }
+          ]
+        },
+        "2": {
+          "judgment": [
+            {
+              "kind": "flow",
+              "title": "Cancellation and recovery order",
+              "items": [
+                [
+                  "1. Persist cancellation",
+                  "Block subsequent writes"
+                ],
+                [
+                  "2. Wait for active work",
+                  "Begin recovery after handlers finish"
+                ],
+                [
+                  "3. Undo children first",
+                  "Reverse child changes before their parents"
+                ]
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "id": "fruition-document",
@@ -391,26 +771,26 @@
         [
           "Selective repair missed damage → test full-page conversion",
           "Open-source conversion broke table row/column relationships and equations, so the key figures in PDF papers came out in a form hard to bring into the Wiki. I needed a way to repair the damaged parts.",
-          "- Pipeline: Docling structure extraction; repair only damaged tables/equations with local Qwen sLLMs\n- Tables: mainly vision model qwen2.5vl:7b for row/column positions\n- Equations: text model qwen2.5:7b, with vision checks only when needed\n- Model selection: better restoration than applying both models to everything\n- sLLM processing time: about 42% lower\n- Crop-only fix: Docling strict bboxes recovered 2 failing equations with OCR and prompts unchanged\n- Repaired regions passing: 85/96\n- Untouched-region errors/omissions: 107\n- Separate OCR comparison pass rate: 80.00% → 97.53%\n- OCR false selections: 50 correct regions marked for repair\n- OCR comparison time: about 12 min 35 s",
+          "",
           "Selecting repair targets missed errors, and extra checks to catch them added cost. I decided to test whether having the vision sLLM read every original page could avoid this dependence on damage detection."
         ],
         [
           "Full-page conversion still broke tables → process elements separately",
           "Letting AI decide what to fix missed errors, and adding OCR checks also flagged correct content, increasing check time and cost. I needed a way to pick and fix only the damaged parts.",
-          "- Conditions: convert all 415 pages of 25 research PDFs with vision sLLM qwen2.5vl:7b, reading original pages directly\n- Content-preservation pass rate: 91.92%\n- Tables/equations matching in both values and structure: 58.84%\n- Limit: processing every page imposed a heavy load",
+          "",
           "- I judged that sending all content through the model the same way was the problem.\n- Body text should use AI only where needed, and tables and equations should get inputs that preserve their structure.\n- So I split the paths for body, tables and equations, and looked for fast body extraction with AI fixes only where needed."
         ],
         [
           "Model processing burden → separate fast extraction from AI repair",
-          "Full-page sLLM processing still left table/equation errors, and sending all body text to the model was a heavy load. To cut that load and improve speed and accuracy, I needed separate repair for the tables and equations that usually break, alongside fast body extraction.",
-          "- Adoption: found AnyDoc on Threads; tested after its GitHub comparison with Docling\n- Conditions: the same 4 PDFs, 30 pages, as earlier experiments\n- Recorded Docling run: 134.19 s, including OCR and table analysis\n- AnyDoc text extraction: 1.68 s, about 80 times shorter\n- Comparison scope: the runs perform different work\n- Failure: garbled characters in 1 PDF lacking character-code mappings",
-          "- The processing scopes differed, so this was not an 80-fold improvement in complete conversion.\n- Still, AnyDoc was useful for fast text extraction.\n- I kept separate table/equation repair, switched body extraction to AnyDoc, used AI on garbled or misordered pages, and preserved original figures.\n- With no early users yet, running GPU servers for an sLLM would cost more than it saved, so from this point I switched the repair model to commercial LLM APIs."
+          "Full-page conversion still left table and equation errors, so I sought fast body extraction with separate repair.",
+          "I tested AnyDoc after finding it on Threads and reading its GitHub comparison with Docling.",
+          "- Body: use AnyDoc; AI repairs garbled text and reading order; preserve original figures\n- Tables/equations: retain separate repair\n- Cost: use commercial LLM APIs for repair because GPU operation cost more before user growth"
         ],
         [
           "Document-type evaluation exposed scan page omissions; still unresolved",
-          "The earlier evaluation used 4 mostly academic PDFs (30 pages), so quality on the statutes, policy documents, scans and mixed-layout documents target users upload was unknown.",
-          "- Conditions: production converter, 15 documents (111 pages) across 5 types (text, table, multi-column, scan, mixed) × 3 runs\n- Completed: 45/45 runs without error\n- Headings restored: 97.6%\n- Body text restored: 96.1%\n- Table cells restored: 99.3%\n- Equations restored: 100%\n- Images restored: 91.3%\n- Evaluation limit: Claude compared page images with results and counted every element; no human review",
-          "PDFs with a text layer were stable at 100% headings, 98.7% body text and 99.5% table cells. Scans sometimes lost a whole page (all three runs of the statute reproduction, two runs of the 1978 report), so that page loss became the next improvement."
+          "Evaluation on 4 papers (30 pages) did not cover statutes, policies, scans or mixed layouts, so I expanded the set.",
+          "",
+          "- PDFs with text layers: headings 100%, body 98.7%, table cells 99.5%\n- Unresolved: entire scan pages omitted in all 3 public-data-law reproductions and 2 runs of the 1978 report"
         ]
       ],
       "links": [
@@ -422,7 +802,105 @@
           "label": "Trying the open-source PDF converter AnyDoc (Korean)",
           "url": "https://velog.io/@kkuldangi3/PDF-%EB%B3%80%ED%99%98-%EC%98%A4%ED%94%88%EC%86%8C%EC%8A%A4-AnyDoc%EC%9D%84-%EC%82%AC%EC%9A%A9%ED%95%B4%EB%B3%B4%EC%9E%90"
         }
-      ]
+      ],
+      "stepVisuals": {
+        "1": {
+          "observed": [
+            {
+              "kind": "table",
+              "title": "Selective repair and OCR-check limits",
+              "columns": [
+                "Experiment",
+                "Improvement",
+                "Remaining errors / cost"
+              ],
+              "rows": [
+                [
+                  "Selective repair",
+                  "85/96 passed; ~42% less sLLM time",
+                  "107 errors/omissions outside repairs"
+                ],
+                [
+                  "Separate OCR check",
+                  "Pass rate 80.00% → 97.53%",
+                  "50 false positives; ~12m 35s"
+                ]
+              ],
+              "note": "Extracted structure with Docling and repaired with local Qwen. Vision for tables and text models for equations outperformed applying both models."
+            }
+          ]
+        },
+        "2": {
+          "observed": [
+            {
+              "kind": "table",
+              "title": "Full-page conversion evaluation",
+              "columns": [
+                "Content preservation",
+                "Table/equation values and structure"
+              ],
+              "rows": [
+                [
+                  "91.92%",
+                  "58.84%"
+                ]
+              ],
+              "note": "25 paper PDFs, 415 pages converted with a vision sLLM; processing every page remained costly."
+            }
+          ]
+        },
+        "3": {
+          "observed": [
+            {
+              "kind": "table",
+              "title": "Text extraction · different processing scopes",
+              "columns": [
+                "Tool",
+                "Recorded time",
+                "Scope"
+              ],
+              "rows": [
+                [
+                  "Docling",
+                  "134.19s",
+                  "Includes OCR and table analysis"
+                ],
+                [
+                  "AnyDoc",
+                  "1.68s",
+                  "Text extraction"
+                ]
+              ],
+              "note": "Same 4 PDFs, 30 pages. ~80× is a ratio of recorded times, not an end-to-end conversion improvement. One PDF without character-code mapping produced garbled text."
+            }
+          ]
+        },
+        "4": {
+          "observed": [
+            {
+              "kind": "table",
+              "title": "Restoration by document element",
+              "columns": [
+                "Headings",
+                "Body",
+                "Table cells",
+                "Equations",
+                "Images"
+              ],
+              "rows": [
+                [
+                  "97.6%",
+                  "96.1%",
+                  "99.3%",
+                  "100%",
+                  "91.3%"
+                ]
+              ],
+              "note": "5 types: text, tables, multi-column papers, scans, mixed layouts. 15 documents (111 pages) × 3 runs; 45/45 completed. Claude compared every element against source pages; no human review."
+            }
+          ]
+        }
+      }
     },
     {
       "id": "fruition-ingest",
@@ -527,7 +1005,7 @@
         [
           "Incorrect review claims and unfinished issues → verify evidence and reopen",
           "A reviewer claimed roughly 60 days of log retention and proposed new issues for work that should already have been complete.",
-          "Rechecking found a log-specific S3 version rule giving roughly 31 days, not 60. Required file and line evidence. Reviewed 31 closed issues, found 7 unfinished and reopened the originals.",
+          "",
           "Verify findings before changing code. Finish agreed requirements rather than continuously expanding the backlog."
         ]
       ],
@@ -536,7 +1014,35 @@
           "label": "AI agents and 78 PRs in 2 days (Korean)",
           "url": "https://velog.io/@kkuldangi3/AI-에이전트로-2일간-PR-78개-쏘기"
         }
-      ]
+      ],
+      "stepVisuals": {
+        "3": {
+          "observed": [
+            {
+              "kind": "table",
+              "title": "Review claims versus evidence",
+              "columns": [
+                "Item",
+                "Claim / state",
+                "Evidence and action"
+              ],
+              "rows": [
+                [
+                  "Log retention",
+                  "Reviewer claimed ~60 days",
+                  "S3 version rule: ~31 days → require file/line evidence"
+                ],
+                [
+                  "Closed issues",
+                  "31 marked closed",
+                  "Reopened 7 unfinished issues and listed remaining work"
+                ]
+              ],
+              "note": "Checked the claims themselves to finish the agreed requirements."
+            }
+          ]
+        }
+      }
     },
     {
       "id": "pilltip-data",
@@ -594,16 +1100,68 @@
         [
           "GPT Batch API conversion and mapping results back to drugs",
           "Deduplication reduced input, but I still needed to minimize model costs.",
-          "Because the task did not need real-time responses, I accepted batch latency and converted unique sentences with GPT Batch API. Preserved drug-to-block mappings attached the results back to each drug.\n\n- Estimated processing cost for all original text: about $200\n- Actual API spend: $11.18",
+          "I accepted batch latency because real-time responses were unnecessary. Converted unique sentences and reconnected results through preserved drug and block IDs.",
           "Combined deduplication and batch conversion to deliver the feature without reducing drug coverage."
         ],
         [
           "Similar-sentence merging lost warnings → choose threshold 0.1",
           "Part of the 2025 code and the raw files no longer existed, so the effect of stages after exact deduplication could not be shown in numbers.",
           "- Re-collected 42,714 products from the MFDS public API, split them into 3,299,602 blocks following the XML structure, and reproduced normalization and exact deduplication in PySpark.\n- Then applied an ending-normalization dictionary and MinHashLSH (character 3-grams, Jaccard distance), comparing reduction and merged samples at thresholds 0.1, 0.2 and 0.3.\n- PySpark split about 3.24 million blocks across cores and can scale to a cluster as data grows.",
-          "At 0.3, text shrank 18.78% but sentences about different conditions (Lapp vs. total lactase deficiency) merged, and at 0.2 some precaution sentences were lost. Wrong merges are costly for medical information, so I chose 0.1 (a further 6.69%) with guards that merge only when numbers and applicability conditions match."
+          ""
         ]
-      ]
+      ],
+      "stepVisuals": {
+        "2": {
+          "observed": [
+            {
+              "kind": "table",
+              "title": "Original-data estimate and actual spend",
+              "columns": [
+                "Estimate for full original text",
+                "Actual deduplication + Batch spend"
+              ],
+              "rows": [
+                [
+                  "About $200",
+                  "$11.18"
+                ]
+              ],
+              "note": "Comparison of a prior estimate with actual spend, not a controlled before/after cost measurement."
+            }
+          ]
+        },
+        "3": {
+          "judgment": [
+            {
+              "kind": "table",
+              "title": "Choosing a similarity-merging threshold",
+              "columns": [
+                "Threshold",
+                "Further reduction",
+                "Observation / decision"
+              ],
+              "rows": [
+                [
+                  "0.3",
+                  "18.78%",
+                  "Mixed Lapp and total lactase-deficiency sentences → rejected"
+                ],
+                [
+                  "0.2",
+                  "—",
+                  "Removed some warning text → rejected"
+                ],
+                [
+                  "0.1",
+                  "6.69%",
+                  "Chosen with checks for matching numbers and conditions"
+                ]
+              ],
+              "note": "Content preservation took priority because incorrect merges could convey wrong warnings. —: reduction not reported."
+            }
+          ]
+        }
+      }
     },
     {
       "id": "pilltip-personalization",
@@ -646,11 +1204,35 @@
         {
           "title": "Internal health-profile processing, separate from external AI inputs",
           "problem": "Personalization required pregnancy status, medications and underlying conditions, but sending those profiles to an external LLM risked exposing sensitive information.",
-          "judgment": "- External AI plus filtering: too many sensitive expressions and cases to block reliably\n- Internal AI model: concern about load on the on-premises server\n- Decision: separate symptom-language understanding from profile decisions; keep profile inputs and rules in internal code",
+          "judgment": "",
           "implementation": "Excluded pregnancy, medication and underlying-condition fields from external LLM inputs. Connected internal profile decisions to symptom search results to provide personalized information.",
           "verification": "The internal tool applied contraindication, duplicate-medication and interaction rules to filter drugs. The AI guidance on the drug detail screen also excluded the three profile fields."
         }
-      ]
+      ],
+      "stepVisuals": {
+        "3": {
+          "judgment": [
+            {
+              "kind": "cards",
+              "title": "Where to evaluate health profiles",
+              "items": [
+                [
+                  "External AI + filters · rejected",
+                  "Too many sensitive expressions and cases to block reliably"
+                ],
+                [
+                  "Internal AI · deferred",
+                  "Concern about on-premises server load"
+                ],
+                [
+                  "Internal code · chosen",
+                  "Direct control of profile inputs and rules; AI handles symptom language"
+                ]
+              ]
+            }
+          ]
+        }
+      }
     }
   ],
   "projects": [
