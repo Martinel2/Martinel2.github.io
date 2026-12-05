@@ -1,3 +1,4 @@
+import {buildPortfolioSummary} from './build-portfolio-summary.mjs';
 import {rm} from 'node:fs/promises';
 import puppeteer from 'puppeteer';
 import {readFile} from 'node:fs/promises';
@@ -173,16 +174,16 @@ export async function buildPortfolioPdf(browser, lang='ko') {
     slides.forEach((s,i)=>s.querySelector('.num').textContent=`${i+1} / ${slides.length}`);
     return slides.map((s,i)=>fits(s)?null:`${i+1}:${s.dataset.section}`).filter(Boolean);
   },L.continued);
-  await page.pdf({path:dir+'/portfolio.pdf',width:'1280px',height:'720px',printBackground:true,tagged:true,preferCSSPageSize:true});
+  await page.pdf({path:dir+'/portfolio-detailed.pdf',width:'1280px',height:'720px',printBackground:true,tagged:true,preferCSSPageSize:true});
   if(overflow.length)throw Error('Portfolio slides overflow: '+overflow.join(', '));
   const count=await page.$$eval('.slide',s=>s.length);
   await page.close();
   // The combined page only feeds this deck; it never ships with the site.
   await rm(resolve(dir,'portfolio-print.html'),{force:true});
-  console.log(`Built ${count}-slide ${dir}/portfolio.pdf.`);
+  console.log(`Built ${count}-slide ${dir}/portfolio-detailed.pdf.`);
 }
 
 if(import.meta.url===pathToFileURL(process.argv[1]).href){
   const browser=await puppeteer.launch({headless:true,args:process.env.CI?['--no-sandbox']:[]});
-  try{for(const lang of ['ko','en'])await buildPortfolioPdf(browser,lang);}finally{await browser.close();}
+  try{for(const lang of ['ko','en']){await buildPortfolioPdf(browser,lang);await buildPortfolioSummary(browser,lang);}}finally{await browser.close();}
 }
