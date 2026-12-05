@@ -56,8 +56,10 @@ export async function buildPortfolioPdf(browser, lang='ko') {
           diagramTitle:heading(parts[2]),svg:parts[2].querySelector('.mermaid svg')?.outerHTML??'',diagramCaption:text(parts[2],'.diagram-caption'),
           image:parts[2].querySelector('.project-figure img')?.src??'',
           resultHeading:heading(result),resultTitle:text(result,'h4'),result:[...result.querySelectorAll(':scope>p:not(.next):not(.source)')].map(p=>p.textContent.trim()),
+          stats:[...el.querySelectorAll('.case-glance>div')].map(d=>[text(d,'span'),text(d,'strong')]),
+          resultVisuals:result.querySelector('.result-visuals')?.outerHTML??'',
           metrics:[...result.querySelectorAll('.result-metrics>div')].map(d=>[text(d,'span'),text(d,'strong'),text(d,'small')]),
-          comparison:result.querySelector('table')?.outerHTML??'',
+          comparison:result.querySelector(':scope>.comparison table')?.outerHTML??'',
           limitsTitle:text(result,'.limits strong'),limits:text(result,'.limits p'),links:[...result.querySelectorAll(':scope>.text-link')].map(link)});
       }
     }
@@ -108,7 +110,7 @@ export async function buildPortfolioPdf(browser, lang='ko') {
     caseNo++;
     const tag=`CASE ${String(caseNo).padStart(2,'0')}`;
     const section=`${tag} | ${it.kicker[1]?.split(' / ')[0]??''}`;
-    const stats=it.metrics.slice(0,3);
+    const stats=it.stats.slice(0,3);
     // Every slide of a case repeats its title top left, so readers keep their place.
     const head=extra=>`<p class="case-head"><b>${tag}</b><span>${esc(data.contents[caseNo-1]?.title??it.title)}</span>${extra?`<em>${esc(extra)}</em>`:''}</p>`;
     slides.push(slide('dark case-open',section,`<div class="left"><div class="kicker"><b>${tag}</b><span>${esc(it.kicker[1]??'')}</span></div><h2>${esc(it.title)}</h2>
@@ -122,17 +124,17 @@ export async function buildPortfolioPdf(browser, lang='ko') {
     const longResult=it.result.join('\n').split('\n').length>7;
     // Keep long result lists on their own slide instead of squeezing them beside the diagram.
     if(it.svg&&!it.image&&!longResult){
-      slides.push(slide('analysis fit',section,`${head(`${it.diagramTitle} | ${it.resultHeading}`)}
+      slides.push(slide('analysis fit'+(it.resultVisuals?' visual-result':''),section,`${head(`${it.diagramTitle} | ${it.resultHeading}`)}
         <div class="row"><div class="chart">${it.svg}</div><div class="summary"><h3>${esc(it.resultTitle)}</h3>
-        ${metricCards?`<div class="metrics">${metricCards}</div>`:''}${it.result.map(p=>`<p>${esc(p)}</p>`).join('')}${it.comparison}
-        <div class="limits"><strong>${esc(it.limitsTitle)}</strong><p>${esc(it.limits)}</p></div>${it.links.length?`<div class="links">${links(it.links)}</div>`:''}</div></div>`));
+        ${metricCards?`<div class="metrics">${metricCards}</div>`:''}${it.result.map(p=>`<p>${esc(p)}</p>`).join('')}${it.resultVisuals}${it.comparison}
+        ${it.limits?`<div class="limits"><strong>${esc(it.limitsTitle)}</strong><p>${esc(it.limits)}</p></div>`:''}${it.links.length?`<div class="links">${links(it.links)}</div>`:''}</div></div>`));
       continue;
     }
     if(it.svg)slides.push(slide('diagram',section,`${head()}<h2 class="slide-title">${esc(it.diagramTitle)}</h2>
       <div class="row"><div class="chart">${it.svg}</div><div class="side">${it.image?`<img src="${esc(it.image)}">`:''}<p${it.image?' class="caption"':''}>${esc(it.diagramCaption)}</p></div></div>`));
-    const limits=`<div class="limits"><strong>${esc(it.limitsTitle)}</strong><p>${esc(it.limits)}</p></div>`;
-    slides.push(slide('result',section,`${head(it.resultHeading)}
-      <div class="row" style="margin-top:10px"><div class="left"><h3>${esc(it.resultTitle)}</h3>${it.result.map(p=>`<p>${esc(p)}</p>`).join('')}${it.comparison}
+    const limits=it.limits?`<div class="limits"><strong>${esc(it.limitsTitle)}</strong><p>${esc(it.limits)}</p></div>`:'';
+    slides.push(slide('result'+(it.resultVisuals?' visual-result':''),section,`${head(it.resultHeading)}
+      <div class="row" style="margin-top:10px"><div class="left"><h3>${esc(it.resultTitle)}</h3>${it.result.map(p=>`<p>${esc(p)}</p>`).join('')}${it.resultVisuals}${it.comparison}
       ${longResult?'':limits}${!longResult&&it.links.length?`<div class="links">${links(it.links)}</div>`:''}</div>
       ${it.metrics.length?`<div class="metrics">${metricCards}</div>`:''}</div>
       ${longResult?limits:''}${longResult&&it.links.length?`<div class="links">${links(it.links)}</div>`:''}`));

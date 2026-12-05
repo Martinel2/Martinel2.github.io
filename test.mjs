@@ -159,7 +159,7 @@ try {
         assert.equal(await page.$$eval('.mermaid svg', els => els.length), 1);
         const fits = await page.$$eval('.project-figure img', imgs => imgs.every(img => img.getBoundingClientRect().height <= Math.min(innerHeight * 0.72, 640) + 1));
         assert.ok(fits, 'Pictures must fit on screen');
-        assert.equal(await page.$$eval('.case table', els => els.length), Object.keys(c.experimentComparisons??{}).length + Number(Boolean(c.comparison)) + Object.values(c.stepVisuals??{}).flatMap(fields=>Object.values(fields).flat()).filter(panel=>panel.kind==='table').length);
+        assert.equal(await page.$$eval('.case table', els => els.length), Object.keys(c.experimentComparisons??{}).length + Number(Boolean(c.comparison)) + [...Object.values(c.stepVisuals??{}).flatMap(fields=>Object.values(fields).flat()),...(c.resultVisuals??[])].filter(panel=>panel.kind==='table').length);
         const hasSteps = (c.designSteps || c.experiments).length > 0;
         const labels = await page.$$eval('.experiment-timeline li:first-child strong', els => els.map(el => el.textContent));
         if (c.designSteps) assert.deepEqual(labels, ['problem','judgment','implementation','verification'].flatMap((key,i)=>c.designSteps[0][key]?[['문제 상황','판단','구현','확인한 결과'][i]]:[]));

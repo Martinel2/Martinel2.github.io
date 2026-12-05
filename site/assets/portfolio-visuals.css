@@ -32,3 +32,17 @@
 .step-visual .comparison .selected-choice{color:#173f8b}
 /* Two-column implementation tables need less row padding than metric tables. */
 .step .step-visual table:has(th:nth-child(2):last-child) th,.step .step-visual table:has(th:nth-child(2):last-child) td{padding:3px 8px}
+/* Results keep measurements together and attach evaluation scope to each table. */
+.result-visuals .step-visuals{align-items:start}
+.visual-result .result-visuals .step-visuals{grid-template-columns:1fr;gap:8px}
+.visual-result .step-visual{margin:0}
+.visual-result .step-visual h5{font-size:14px;margin-bottom:5px}
+.visual-result .step-visual th,.visual-result .step-visual td{font-size:14px;padding:4px 8px;line-height:1.4}
+.visual-result .step-visual .comparison-note{font-size:12.5px;line-height:1.4;margin-top:5px}
+.analysis.visual-result .chart{flex:.7}
+.analysis.visual-result .summary{flex:2;gap:10px}
+.result.visual-result .left{justify-content:flex-start;gap:12px}
+.result.visual-result .result-visuals .step-visuals{grid-template-columns:repeat(2,minmax(0,1fr))}
+.result.visual-result .step-visual h5{font-size:18px;margin-bottom:10px}
+.result.visual-result .step-visual th,.result.visual-result .step-visual td{font-size:17px;padding:8px 10px;line-height:1.5}
+.result.visual-result .step-visual .comparison-note{font-size:14px;line-height:1.5;margin-top:10px}

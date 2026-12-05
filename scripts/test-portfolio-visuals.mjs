@@ -11,13 +11,18 @@ try{
   const data=JSON.parse(await readFile(lang==='ko'?'content.json':'content.en.json','utf8'));
   for(const width of [1440,390,320]){
    await page.setViewport({width,height:1000});
-   for(const c of data.cases.filter(c=>c.stepVisuals)){
+   for(const c of data.cases){
     await page.goto(pathToFileURL(resolve(`site/${lang==='en'?'en/':''}portfolio/${c.id}.html`)).href,{waitUntil:'domcontentloaded'});
     await page.evaluate(async()=>{document.querySelectorAll('details').forEach(el=>el.open=true);await document.fonts.ready;});
-    for(const [step,fields] of Object.entries(c.stepVisuals)){
+    for(const [step,fields] of Object.entries(c.stepVisuals??{})){
      const panels=Object.values(fields).flat();
      const rendered=await page.$$eval(`#${c.id}-step-${step} .step-visual`,els=>els.map(el=>({title:el.querySelector('h5').textContent,rows:[...el.querySelectorAll('tbody tr')].map(row=>[...row.cells].map(cell=>cell.textContent)),items:[...el.querySelectorAll('.visual-cards>div,.visual-flow>div')].map(item=>[item.querySelector('b').textContent,item.querySelector('span').textContent])})));
      assert.deepEqual(rendered,panels.map(p=>({title:p.title,rows:p.rows??[],items:p.items??[]})));
+    }
+    if(c.resultVisuals){
+     const rendered=await page.$$eval('.result-visuals .step-visual',els=>els.map(el=>({title:el.querySelector('h5').textContent,rows:[...el.querySelectorAll('tbody tr')].map(row=>[...row.cells].map(cell=>cell.textContent)),note:el.querySelector('.comparison-note')?.textContent??''})));
+     assert.deepEqual(rendered,c.resultVisuals.map(p=>({title:p.title,rows:p.rows,note:p.note})),`${lang} ${c.id}: result data and evaluation scope`);
+     assert.equal(await page.$('.result-metrics'),null,'Avoid repeating the same results in metric cards');
     }
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${lang} ${width} ${c.id}: page overflow`);
     if(c.id==='fruition-jev-evidence'){

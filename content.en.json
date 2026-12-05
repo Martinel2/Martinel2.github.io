@@ -20,8 +20,8 @@
       "expected": "If the evidence is wrong, the whole answer cannot be trusted, and users who lose trust do not come back. Giving the needed information with accurate evidence is the core of this product, so accuracy has to be high for users to trust it, keep using it and pay again.",
       "diagram": "flowchart TD\n Q[User question] --> S[Collect semantic and keyword search candidates]\n S --> C[Top 200 candidates]\n C --> J[Jev selects evidence in up to 8 parallel batches]\n J --> E{Sufficient evidence?}\n E -->|Yes| A[Pass selected evidence to answer generation]\n E -->|No| N[No evidence]\n",
       "diagramCaption": "The evidence selection structure in production. Reference answers are not fed into retrieval or the model; they are used only to evaluate selections.",
-      "resultTitle": "Fixed evaluation set: 215/300 → 279/300 correct, 5.5 s average end-to-end response",
-      "result": "- Evaluation: 100 questions I wrote and reviewed with my team × 3 runs, Jev off/on\n- Unsupported claims: 4.9% → 1.9% versus plain RAG on the same questions\n- Earlier adoption: 9 papers, coverage 66.25% → 91.25%; different questions and grading prevent direct comparison",
+      "resultTitle": "Accuracy gains and latency / cost tradeoffs",
+      "result": "",
       "metrics": [
         [
           "RAG answer accuracy (Jev off → on)",
@@ -39,7 +39,7 @@
           "22/300 → 3/300, same questions and answer model"
         ]
       ],
-      "tradeoff": "- Fixed pipeline: semantic/keyword search and Wiki traversal; show answers, evidence, related pages and search paths separately\n- Query Agent deferred for cost and hallucination risk until queries need replanning; the fixed flow needs fewer calls and is easier to debug\n- Average response: 5.5 s versus plain RAG’s 4.3 s under identical conditions\n- Cost per 1,000 requests: ~$2.7 versus $0.19–0.35 with Jev off, estimated from actual tokens and prices\n- Correct refusals: 57/60 versus 60/60 for plain RAG. Retrieval and selection remain separate so the selector can be replaced",
+      "tradeoff": "",
       "links": [
         {
           "label": "Introducing Jev | TypeSafe AI",
@@ -55,13 +55,13 @@
         ],
         [
           "Full-corpus checks raised cost → narrow candidates with search",
-          "- Searching with the original question and weighting semantic scores more raised the number of questions, out of 110, whose right evidence ranked first from 50 to 57.\n- But the experiment was biased, and reliably picking the needed evidence for new questions was still unsolved.\n- Answering general questions reliably is the core of the project, so this part's quality had to improve.",
+          "Searching with the original question and increasing the semantic-score weight raised top-ranked correct evidence from 50 to 57 of 110 questions. But the experiment was biased and did not establish reliable selection on new questions. I needed to improve general-question performance for the service.",
           "",
-          "- The existing search was discarding the right answer before any selection happened, so the gap could not be read only as a difference in selection ability on the same candidates.\n- Checking every item per question also made call costs grow with the number of documents, which did not fit a service where users prepay for costs.\n- So I decided to narrow candidates with search first and have Jev choose the evidence."
+          "The existing search could discard correct evidence before selection, so this was not a pure comparison of selection ability on the same candidates. Checking all evidence for every question also raised call costs with document count, making it hard to use in a prepaid service. I moved to retrieval first, then Jev selection from reduced candidates."
         ],
         [
           "Same candidates validated quality; sequential latency remained",
-          "",
+          "Checking every piece of evidence was too expensive for the service. The evaluation also favored certain documents and included their titles in questions. Because the existing search saw only some pages while Jev saw all evidence, I could not separate better judgment from broader access. I needed to reduce candidates and match the comparison conditions before judging the result.",
           "",
           "Even under the same conditions Jev picked evidence better, so I kept the structure where search gathers candidates and Jev makes the final evidence decision. Since these results came from public papers and questions I wrote, I did not treat them as general accuracy, and set reducing the wait added by sequential processing as the next task."
         ],
@@ -199,31 +199,6 @@
           ]
         },
         "3": {
-          "problem": [
-            {
-              "kind": "table",
-              "title": "Conditions to separate",
-              "columns": [
-                "Stage / concern",
-                "Behavior / evidence"
-              ],
-              "rows": [
-                [
-                  "Cost / bias",
-                  "Full-evidence checks were expensive; questions clustered on specific documents and included titles."
-                ],
-                [
-                  "Scope",
-                  "Search saw some pages; Jev saw all evidence. Judgment and search scope were confounded."
-                ],
-                [
-                  "Goal",
-                  "Reduce candidates and match comparison conditions."
-                ]
-              ],
-              "note": ""
-            }
-          ],
           "observed": [
             {
               "kind": "table",
@@ -377,7 +352,83 @@
             }
           ]
         }
-      }
+      },
+      "resultVisuals": [
+        {
+          "kind": "table",
+          "title": "Same questions and answer model",
+          "columns": [
+            "Metric",
+            "Baseline",
+            "Improved"
+          ],
+          "rows": [
+            [
+              "Accuracy · Jev off/on",
+              "71.7% · 215/300",
+              "93.0% · 279/300"
+            ],
+            [
+              "Evidence sufficiency · off/on",
+              "70.0% · 168/240",
+              "95.4% · 229/240"
+            ],
+            [
+              "Wrong answers · plain/Wiki",
+              "7.3% · 22/300",
+              "1.0% · 3/300"
+            ],
+            [
+              "Unsupported claims · plain/Wiki",
+              "4.9%",
+              "1.9%"
+            ],
+            [
+              "Mean E2E · plain/Wiki",
+              "4.3 s",
+              "5.5 s"
+            ],
+            [
+              "Correct refusals · plain/Wiki",
+              "60/60",
+              "57/60"
+            ],
+            [
+              "Cost / 1,000 · Jev off/on",
+              "$0.19–0.35",
+              "~$2.7"
+            ]
+          ],
+          "note": "100 questions I wrote and reviewed with my team × 3 runs. Evidence sufficiency: answerable from selected evidence alone. Cost estimated from actual tokens and prices."
+        },
+        {
+          "kind": "table",
+          "title": "Architecture and limits",
+          "columns": [
+            "Area",
+            "Decision / scope"
+          ],
+          "rows": [
+            [
+              "Fixed flow",
+              "Semantic/keyword search + Wiki traversal; separate answers, evidence, related pages and paths"
+            ],
+            [
+              "Query Agent deferred",
+              "Cost and hallucination risk; adopt when replanning is needed. Fewer calls and easier failure tracing for now"
+            ],
+            [
+              "Replaceable selector",
+              "Retrieval and final selection remain separate"
+            ],
+            [
+              "Earlier adoption",
+              "9 papers; coverage 66.25% → 91.25%. Different questions and grading: not directly comparable"
+            ]
+          ],
+          "note": ""
+        }
+      ]
     },
     {
       "id": "fruition-agent",
@@ -402,8 +453,8 @@
       "expected": "Users who feel their prepaid costs are wasted on rework from unstable AI edits hesitate to pay again. Results must be stable and documents must not change before approval for users to trust repeated tasks to the service and keep using it.",
       "diagram": "flowchart TD\n U[User describes a recurring task] --> S[Draft Skill, mask personal data and check prompt injection]\n S --> P[User review and recheck on publication]\n P --> K[Store reusable instructions]\n Q[User requests document work] --> R[Router selects task and conditions]\n K -. Reuse when needed .-> R\n R --> E[Edit while preserving goal and scope]\n R --> F[Plan folder organization and compare with request]\n E --> V[Check format, edit scope, personal data and injection]\n V --> D[Show validated changes and diff]\n F --> D\n D --> A{User approval}\n A -->|Approve| W[Apply edits or organize folders]\n A -->|Cancel| N[Keep originals]",
       "diagramCaption": "User-defined instructions and the document workflow that uses them. Executors do not reclassify the task; they validate proposed changes and apply them after user approval.",
-      "resultTitle": "Reusable tasks and approval workflow; documents stay unchanged before approval",
-      "result": "- Development regression set: 114 fixed drafts from 19 request types; corrected validation rules and retry input\n- Semantic checks: assess request coverage and meaning preservation; rewrite once with failure reasons\n- Code-fix-only control: 98/114\n- False rejections: separated generation and evaluation prompts; return no draft if the rewrite still fails",
+      "resultTitle": "Approval boundary, corrected evaluation and bounded rewrites",
+      "result": "",
       "metrics": [
         [
           "Development regression set (draft replay)",
@@ -411,7 +462,7 @@
           "82.5% → 91.2%"
         ]
       ],
-      "tradeoff": "Normalized average editing-evaluation time increased from 11.11s to 18.92s. I accepted the latency but limited the number of rewrites.",
+      "tradeoff": "",
       "links": [
         {
           "label": "Building user-defined Agent Skills (Korean)",
@@ -660,7 +711,63 @@
             }
           ]
         }
-      }
+      },
+      "resultVisuals": [
+        {
+          "kind": "table",
+          "title": "Development regression · 19 request types / 114 fixed drafts",
+          "columns": [
+            "Implementation",
+            "Passed drafts",
+            "Rate"
+          ],
+          "rows": [
+            [
+              "Original Agent",
+              "94/114",
+              "82.5%"
+            ],
+            [
+              "Code fixes only",
+              "98/114",
+              "—"
+            ],
+            [
+              "Final",
+              "104/114",
+              "91.2%"
+            ]
+          ],
+          "note": "Fixed-draft replay, not a new end-to-end run. Corrected validation rules and retry input. —: rate not separately reported."
+        },
+        {
+          "kind": "table",
+          "title": "Execution controls and latency",
+          "columns": [
+            "Control",
+            "Evidence / decision"
+          ],
+          "rows": [
+            [
+              "Approval",
+              "Implemented user-defined work and approval; verified no document changes before approval"
+            ],
+            [
+              "Semantic checks",
+              "Separate request coverage from meaning preservation; rewrite at most once with failure reasons"
+            ],
+            [
+              "False rejections",
+              "Separate generation/evaluation prompts; return no draft if the rewrite fails"
+            ],
+            [
+              "Normalized mean time",
+              "11.11 s → 18.92 s; accepted latency while bounding rewrites"
+            ]
+          ],
+          "note": ""
+        }
+      ]
     },
     {
       "id": "fruition-mcp",
@@ -684,7 +791,7 @@
       "designSteps": [
         {
           "title": "Separating external model work from service authority",
-          "problem": "- Existing boundary: the Java Spring Boot backend handles authentication, authorization, storage and approval\n- Concern: separate permission, storage and approval flows for external AI would disrupt existing service boundaries\n- A Python MCP implementation would not fit the AI worker code and would require leaving the VPC for authentication and authorization",
+          "problem": "The existing Java Spring Boot backend owned authentication, authorization, storage and approval. Reimplementing them for external AI access could blur that boundary. A Python implementation would not integrate with the AI Worker code and would require going outside the VPC for authentication and authorization.",
           "judgment": "Understanding documents and drafting changes is left to the user's model, while Fruition's backend keeps permission checks and execution. In other words, I exposed MCP from Spring through the SDK so it reuses the existing authentication and authorization logic.",
           "implementation": "Bound OAuth connections to a user, workspace, client and scope, checking current permissions on each request. Connected document and Wiki retrieval, ingestion and edit proposals, plus PDF, Skill and meeting tools.",
           "verification": "Confirmed discovery of 21 tools in a real Claude Code connection. Tool discovery was kept separate from successful execution of every tool."
@@ -706,8 +813,8 @@
       ],
       "diagram": "flowchart TD\n C[Codex or Claude Code] --> O[OAuth connection and current permissions]\n O --> R[Search and read documents and Wiki]\n R --> P[External AI submits a proposal]\n P --> V[Validate scope and source version]\n V --> W[Review changes and quote in web app]\n W --> A{User approval}\n A -->|Approve| X[Recheck permissions and conflicts]\n A -->|Reject| N[Keep existing data]\n X --> S[Save through existing services with receipt]\n S --> Q[Reread changed source through MCP]",
       "diagramCaption": "MCP submits proposals; the user approves in Fruition’s web app. Existing services apply the change, and a subsequent read confirms the stored result.",
-      "resultTitle": "Verified ingestion, retrieval, approval, editing and rereading in Codex and Claude Code",
-      "result": "- Verified the core flow in two real clients using synthetic test accounts and documents.\n- Codex body revision: 1 → 2\n- Claude Code body revision: 3 → 4\n- Verification: reread final source and hash through MCP\n- Also verified that disconnecting one connection blocks its access while another remains active.",
+      "resultTitle": "Real-client approval, editing, rereads and production scope",
+      "result": "",
       "metrics": [
         [
           "Real clients",
@@ -725,7 +832,7 @@
           "33 PostgreSQL integration + 6 unit/contract"
         ]
       ],
-      "tradeoff": "- Deployed to production (main) on 2026-11-10.\n- The MCP server on main now has 31 tools, including PDF conversion, Skills, meeting notes and document upload, and I confirmed they all work on the production server with Codex and Claude Code.\n- Editing a source does not update the Wiki automatically, though: the document is flagged for re-ingestion, and re-ingesting applies only the changed blocks.\n- Test quotes are not production prices.",
+      "tradeoff": "",
       "image": {
         "src": "assets/projects/fruition-mcp-claude-tools.png",
         "alt": "The 21 Fruition MCP tools discovered in Claude Code",
@@ -762,7 +869,67 @@
             }
           ]
         }
-      }
+      },
+      "resultVisuals": [
+        {
+          "kind": "table",
+          "title": "Core-flow checks · synthetic accounts and documents",
+          "columns": [
+            "Target",
+            "Observed result"
+          ],
+          "rows": [
+            [
+              "Codex",
+              "Body revision 1 → 2"
+            ],
+            [
+              "Claude Code",
+              "Body revision 3 → 4; discovered 21 extension tools"
+            ],
+            [
+              "2 real clients",
+              "Ingest, search, approve, edit; reread final source and hash through MCP"
+            ],
+            [
+              "Connection isolation",
+              "Disconnect blocks only that connection; the other stays active"
+            ],
+            [
+              "Additional tests",
+              "39 passed = 33 PostgreSQL integration + 6 unit/contract"
+            ]
+          ],
+          "note": ""
+        },
+        {
+          "kind": "table",
+          "title": "Production and remaining constraints",
+          "columns": [
+            "Area",
+            "Scope"
+          ],
+          "rows": [
+            [
+              "Deployment",
+              "2026-11-10 on main; 31 tools, including PDF conversion, Skills, meeting notes and uploads"
+            ],
+            [
+              "Production checks",
+              "Confirmed all tools with Codex and Claude Code"
+            ],
+            [
+              "Wiki refresh",
+              "No automatic update on source edits; flag for re-ingestion, then apply changed blocks only"
+            ],
+            [
+              "Prices",
+              "Test quotes differ from production prices"
+            ]
+          ],
+          "note": ""
+        }
+      ]
     },
     {
       "id": "fruition-rollback",
@@ -783,8 +950,8 @@
       "expected": "If AI changes remain after a user cancels, their data is damaged, which leads to churn and support requests. Reliable undo lets users hand even large tasks to AI with confidence, which grows credit usage.",
       "diagram": "flowchart TD\n A[User cancels] --> B[Persist cancellation first, block later writes]\n B --> C[Wait for the running handler to finish]\n C --> D[Derive reverse actions from the run record, no model call]\n D --> E[Undo children first, in reverse]\n E --> F{Current values and references unchanged}\n F -->|Yes| G[Atomic recovery, body saved as a new revision]\n F -->|No| H[Leave as rollback_failed for retry]\n G --> I{Full recovery confirmed}\n I -->|Yes| J[cancelled]\n I -->|No| H",
       "diagramCaption": "Cancellation is persisted first to block later writes, then reverse actions derived from the run record undo children first. Cancellation is only final once full recovery is confirmed; otherwise it stays retryable.",
-      "resultTitle": "A cancelled task’s changes are undone while other tasks’ contributions survive",
-      "result": "- Restore visible content, names, parents and ordering; retain version, audit and idempotency records\n- Preserve other work by checking current values and later references before recovery\n- Real Gemini/Kafka/PostgreSQL/Redis run: no changes before approval; cancellation during the final move restored 2 folders and 6 documents with 8 reverse actions",
+      "resultTitle": "Undo cancelled work while preserving other contributions",
+      "result": "",
       "metrics": [
         [
           "Stores covered by recovery",
@@ -802,7 +969,7 @@
           "Otherwise kept retryable"
         ]
       ],
-      "tradeoff": "- This case is about design and unit-level verification; I did not measure a recovery success rate under production traffic.\n- Preserving per-source contributions from ingest onward costs storage.\n- Without a snapshot of the remaining combination a page has to be reassembled, and older tasks carried no snapshot, so runs and queues had to be drained before deploying.",
+      "tradeoff": "",
       "processTitle": "Decisions and implementation",
       "designSteps": [
         {
@@ -822,7 +989,7 @@
         {
           "title": "Recovering without erasing other tasks’ contributions",
           "problem": "A wiki concept page merges contributions from several documents, so overwriting it with an older snapshot also removed valid contributions added later by other documents.",
-          "judgment": "- Removing just the relevant part from the finished result was hard because which sentence came from which document cannot be told apart reliably.\n- Restoring an entire older snapshot was rejected too, because information is lost if a new document contributed in between.\n- Instead the history is append-only and recovery excludes only the target contribution before reassembling.",
+          "judgment": "Removing individual sentences was unreliable because their source documents could not be identified consistently. Restoring an entire old snapshot could erase contributions from later documents. I kept history append-only and rebuilt the result excluding only the contributions being undone.",
           "implementation": "Operations, page revisions and per-document contributions are recorded append-only, and recovery restores or reassembles the page with the target contribution excluded. Pages and history are soft-deleted rather than removed, which preserves the audit trail.",
           "verification": "- Right before recovery, the contribution list (operation, revision, active flag) is re-read under a lock, and recovery is refused if it differs from the preview.\n- Tests confirm that pages are rebuilt from the selected contributions only and that if any page fails, no current state changes.\n- Recovery itself is recorded as a new operation and revision."
         }
@@ -926,7 +1093,67 @@
             }
           ]
         }
-      }
+      },
+      "resultVisuals": [
+        {
+          "kind": "table",
+          "title": "Recovery boundaries and real-environment checks",
+          "columns": [
+            "Area",
+            "Evidence / behavior"
+          ],
+          "rows": [
+            [
+              "3 stores",
+              "Core DB, AI DB and object storage"
+            ],
+            [
+              "Restored / retained",
+              "Restore content, names, parents and order; retain version, audit and idempotency records"
+            ],
+            [
+              "Execution",
+              "Recorded inverse actions only; no model calls"
+            ],
+            [
+              "Conflict / completion",
+              "Check current values and later references; confirm full recovery or keep retryable"
+            ],
+            [
+              "Real environment",
+              "Gemini/Kafka/PostgreSQL/Redis: no changes before approval. Cancel final move → 8 inverse actions restore 2 folders and 6 documents"
+            ]
+          ],
+          "note": ""
+        },
+        {
+          "kind": "table",
+          "title": "Limits and operating costs",
+          "columns": [
+            "Area",
+            "Scope / cost"
+          ],
+          "rows": [
+            [
+              "Success rate",
+              "Design and unit-level verification; no production-traffic recovery rate measured"
+            ],
+            [
+              "Storage",
+              "Preserve per-source contributions from ingest onward"
+            ],
+            [
+              "Reassembly",
+              "Rebuild pages when no snapshot exists for the remaining contribution combination"
+            ],
+            [
+              "Deployment",
+              "Drain runs and queues because older tasks lack snapshots"
+            ]
+          ],
+          "note": ""
+        }
+      ]
     },
     {
       "id": "fruition-document",
@@ -947,8 +1174,8 @@
       "expected": "If PDF restoration is poor and key figures go missing, the document can't fully enter the Wiki and users get a lower-quality service. I thought that could make users leave.",
       "diagram": "flowchart TD\n A[Original PDF] --> B[Separate text, tables, equations and figures]\n B --> C[Preserve text context and position]\n B --> D[AI reads original table and equation regions]\n B --> E[Preserve original figures]\n C --> F[Reassemble in original order]\n D --> F\n E --> F\n F --> G{Check markers and missing content}\n G -->|Pass| H[Converted document]\n G -->|Mismatch| I[Keep original content for that region]",
       "diagramCaption": "A conceptual view of processing by content type and reassembling at the original positions. This is the current design; experiments did not all use the same path.",
-      "resultTitle": "15 PDFs by type: 96.1% body text, 99.3% table cells restored (adoption experiment 45.17% → 89.89%)",
-      "result": "- By-type evaluation: 15 documents (111 pages) × 3 runs across statutes, policies, papers, scans and mixed layouts; counted every source element\n- Headings restored: 97.6%\n- Equations restored: 100%\n- Images restored: 91.3%\n- 12 PDFs with text layers: body 98.7%, table cells 99.5%\n- Separate adoption study: compared Docling and the improved pipeline against 445 units from the same papers\n- Exact values/symbols: 193/445 (43.37%) → 393/445 (88.31%)",
+      "resultTitle": "Restoration by element and evaluation scope",
+      "result": "",
       "metrics": [
         [
           "Body text restored (15 PDFs × 3 runs)",
@@ -966,7 +1193,7 @@
           "201/445 → 400/445 units, 30 pages"
         ]
       ],
-      "tradeoff": "- Adoption study: internal LLM evaluation of 4 PDFs, 30 pages\n- Text/headings/figures allowed minor differences; tables/equations required matching values, symbols and structure\n- By-type evaluation: Claude supplied references and grading, without human review\n- Different documents and metrics prevent direct comparison",
+      "tradeoff": "",
       "experiments": [
         [
           "Selective repair missed damage → test full-page conversion",
@@ -978,19 +1205,19 @@
           "Full-page conversion still broke tables → process elements separately",
           "Letting AI decide what to fix missed errors, and adding OCR checks also flagged correct content, increasing check time and cost. I needed a way to pick and fix only the damaged parts.",
           "",
-          ""
+          "I judged that sending every content type through the same model path caused the failures. I separated the paths: extract body text quickly and use AI only where needed, while supplying tables and equations with inputs that preserve their structure."
         ],
         [
           "Model processing burden → separate fast extraction from AI repair",
           "Full-page conversion still left table and equation errors, so I sought fast body extraction with separate repair.",
           "I tested AnyDoc after finding it on Threads and reading its GitHub comparison with Docling.",
-          "- Body: use AnyDoc; AI repairs garbled text and reading order; preserve original figures\n- Tables/equations: retain separate repair\n- Cost: use commercial LLM APIs for repair because GPU operation cost more before user growth"
+          "I adopted AnyDoc for body extraction, used AI to repair broken characters and reading order, and preserved original figures. Tables and equations kept separate restoration paths. With no initial users to justify GPU operating costs, I moved restoration to a commercial LLM API."
         ],
         [
           "Document-type evaluation exposed scan page omissions; still unresolved",
           "Evaluation on 4 papers (30 pages) did not cover statutes, policies, scans or mixed layouts, so I expanded the set.",
           "",
-          "- PDFs with text layers: headings 100%, body 98.7%, table cells 99.5%\n- Unresolved: entire scan pages omitted in all 3 public-data-law reproductions and 2 runs of the 1978 report"
+          "For PDFs with text layers, restoration reached 100% for headings, 98.7% for body text and 99.5% for table cells. Full-page omissions in scans remained: all 3 runs of the Public Data Act reproduction and 2 runs of the 1978 report."
         ]
       ],
       "links": [
@@ -1047,31 +1274,6 @@
               ],
               "note": "25 paper PDFs, 415 pages converted with a vision sLLM; processing every page remained costly."
             }
-          ],
-          "judgment": [
-            {
-              "kind": "table",
-              "title": "Processing paths chosen from the failure cause",
-              "columns": [
-                "Stage / concern",
-                "Behavior / evidence"
-              ],
-              "rows": [
-                [
-                  "Cause",
-                  "One model path for every content type caused errors."
-                ],
-                [
-                  "Body text",
-                  "Extract quickly; use AI only where repairs are needed."
-                ],
-                [
-                  "Tables / formulas",
-                  "Use separate inputs that preserve each structure."
-                ]
-              ],
-              "note": ""
-            }
           ]
         },
         "3": {
@@ -1125,7 +1327,68 @@
             }
           ]
         }
-      }
+      },
+      "resultVisuals": [
+        {
+          "kind": "table",
+          "title": "By type · 15 PDFs / 111 pages × 3 runs",
+          "columns": [
+            "Element",
+            "All 15",
+            "12 with text layers"
+          ],
+          "rows": [
+            [
+              "Body",
+              "96.1%",
+              "98.7%"
+            ],
+            [
+              "Table cells",
+              "99.3%",
+              "99.5%"
+            ],
+            [
+              "Headings",
+              "97.6%",
+              "—"
+            ],
+            [
+              "Equations",
+              "100%",
+              "—"
+            ],
+            [
+              "Images",
+              "91.3%",
+              "—"
+            ]
+          ],
+          "note": "Statutes, policies, papers, scans and mixed layouts; every source element counted. One numeric misread in 12,675 cells. Claude wrote references and graded; no human review. —: not reported separately."
+        },
+        {
+          "kind": "table",
+          "title": "Separate adoption study · 4 PDFs / 30 pages / 445 units",
+          "columns": [
+            "Criterion",
+            "Docling",
+            "Improved pipeline"
+          ],
+          "rows": [
+            [
+              "Minor differences allowed¹",
+              "201/445 (45.17%)",
+              "400/445 (89.89%)"
+            ],
+            [
+              "Exact values / symbols",
+              "193/445 (43.37%)",
+              "393/445 (88.31%)"
+            ]
+          ],
+          "note": "Internal LLM evaluation against the same source papers. ¹ Minor differences allowed only for text, headings and figures; tables/equations require matching values, symbols and structure. Different documents and metrics prevent direct comparison with the by-type evaluation."
+        }
+      ]
     },
     {
       "id": "fruition-ingest",
@@ -1145,8 +1408,8 @@
       "expected": "There was concern that if Wiki generation is slow, users cannot use uploaded documents right away and may leave before seeing value on first use. I thought that cutting the wait would let documents be used for search and questions right after upload.",
       "diagram": "flowchart TD\n A[Document processing request] --> K[Kafka distributes document jobs]\n K --> W[Multiple workers with per-worker request limits]\n W --> L[Lock writes within the same workspace]\n V[Embedding generation] --> G[Check contention on a shared GPU]\n L --> D[Check time, memory and content preservation]\n G --> D\n D --> R[Choose scaling policy per stage]",
       "diagramCaption": "Evaluated scaling separately for Wiki generation and embedding generation.",
-      "resultTitle": "73.8% less analysis time for 4 documents, 300 queued jobs with zero loss",
-      "result": "- Condition: 4 documents, 4 workers, 2 concurrent requests each → ~73.8% less processing time\n- Quality: fully preserved facts out of 16 were 10/14/11 for 1/2/4 workers; one run per condition does not establish equal quality\n- Rejected: more requests per worker and parallel embedding on one GPU both slowed processing\n- Decision: external-response waits and device contention need different scaling strategies\n- Queue replay: 100 documents × 3 conditions with saved AI responses; all 300 processed without omissions or failures\n- Selected up to 4 analysis workers, judging that MSA placement on EKS could accommodate the extra memory",
+      "resultTitle": "Scale workers for waits; handle device contention separately",
+      "result": "",
       "metrics": [
         [
           "1 worker",
@@ -1164,8 +1427,64 @@
           "351.7 → 1,401.0MiB"
         ]
       ],
-      "tradeoff": "One analysis run per configuration on the same documents. These are not end-to-end timings including storage and post-processing.",
-      "experiments": []
+      "tradeoff": "",
+      "experiments": [],
+      "resultVisuals": [
+        {
+          "kind": "table",
+          "title": "Same 4 documents · one run per condition",
+          "columns": [
+            "Metric",
+            "1 worker",
+            "4 workers"
+          ],
+          "rows": [
+            [
+              "Analysis time",
+              "282.11 s",
+              "73.89 s (−73.8%)"
+            ],
+            [
+              "Total process memory",
+              "351.7 MiB",
+              "1,401.0 MiB (~4×)"
+            ],
+            [
+              "Concurrent API requests",
+              "—",
+              "Up to 8 (2 per worker)"
+            ]
+          ],
+          "note": "4 documents / 8 calls. Not E2E including storage and post-processing. Fully preserved facts / 16: 10/14/11 with 1/2/4 workers. Small sample does not establish equal quality."
+        },
+        {
+          "kind": "table",
+          "title": "Scaling decision and queue replay",
+          "columns": [
+            "Area",
+            "Result / decision"
+          ],
+          "rows": [
+            [
+              "Rejected",
+              "More requests per worker and parallel embedding on one GPU were slower"
+            ],
+            [
+              "Decision",
+              "External waits and device contention require different scaling rules"
+            ],
+            [
+              "Queue replay",
+              "100 documents × 3 conditions = 300 runs with saved AI responses; 0 omissions/failures"
+            ],
+            [
+              "Selected",
+              "Up to 4 analysis workers; judged MSA placement on EKS could accommodate memory growth"
+            ]
+          ],
+          "note": ""
+        }
+      ]
     },
     {
       "id": "fruition-agent-loop",
@@ -1186,8 +1505,8 @@
       "expected": "Keep cross-service changes aligned with agreed behavior, while preventing incomplete work and false review findings from turning into further rework.",
       "diagram": "flowchart TD\n H[Human defines scope and chooses trade-offs] --> D[Record decisions in plans and issues]\n D --> I[Agents implement per repository]\n I --> R[Fresh session reviews against decisions]\n R --> E{Finding supported by code evidence}\n E -->|Yes| F[Fix within agreed scope and recheck]\n E -->|No| Q[Recheck or withdraw finding]\n F --> M[Review and repository-owner merge decision]\n Q --> R",
       "diagramCaption": "October workflow: a fresh review session checks decisions, and findings need file and line evidence before changes are made.",
-      "resultTitle": "78 PRs created in 2 days; incomplete closure found in 7 of 31 issues",
-      "result": "- Issues created: 43\n- Plan alignment: 21/42 initially, then 43/45; 3 added PRs changed the denominator\n- Separate August MSA effort: 16 PRs merged over 5 days, including 13 required pre-merge fixes\n- Role: agents wrote code; I owned planning, review criteria, design decisions and scope\n- October integration: AI repository changes went to dev after review; other repository owners decided merges",
+      "resultTitle": "Separate output volume from actual completion",
+      "result": "",
       "metrics": [
         [
           "PRs created",
@@ -1205,7 +1524,7 @@
           "Reopened with remaining-work checklists"
         ]
       ],
-      "tradeoff": "- October figures come from my published retrospective.\n- PR creation counts are not merged or deployed feature counts, and review alignment is not a defect-free guarantee.\n- The review population changed, so the two snapshots are not a controlled before/after rate.\n- Broader desktop OAuth work was deferred to keep focus on the agreed changes.",
+      "tradeoff": "",
       "image": {
         "src": "assets/projects/fruition-agent-loop.png",
         "alt": "A dev-msa coordinator agent with branch workspaces (PRs #167, #169, #170), each running two agents",
@@ -1267,7 +1586,59 @@
             }
           ]
         }
-      }
+      },
+      "resultVisuals": [
+        {
+          "kind": "table",
+          "title": "October · 5 repositories / Oct 10 night–12 (2 days)",
+          "columns": [
+            "Measure",
+            "Observed result"
+          ],
+          "rows": [
+            [
+              "Created",
+              "78 PRs · 43 issues"
+            ],
+            [
+              "Plan alignment",
+              "Initially 21/42 → later 43/45"
+            ],
+            [
+              "Closed issues",
+              "7 incomplete / 31 → reopen original issues and update checklists"
+            ]
+          ],
+          "note": "From my retrospective. Three added PRs changed the denominator: not a controlled improvement rate. PR creation is not merged/deployed output; alignment is not a defect-free guarantee."
+        },
+        {
+          "kind": "table",
+          "title": "My role and separate work",
+          "columns": [
+            "Area",
+            "Scope"
+          ],
+          "rows": [
+            [
+              "Role",
+              "Agents wrote code; I owned planning, review criteria, design and scope"
+            ],
+            [
+              "October integration",
+              "AI repo to dev after review; other owners decided their merges"
+            ],
+            [
+              "Separate August MSA",
+              "16 PRs merged in 5 days; 13 required pre-merge fixes applied"
+            ],
+            [
+              "Scope control",
+              "Defer desktop OAuth and other expansion to separate issues; finish agreed changes"
+            ]
+          ],
+          "note": ""
+        }
+      ]
     },
     {
       "id": "pilltip-data",
@@ -1287,8 +1658,8 @@
       "expected": "I judged that if conversion cost exceeded the budget, we would have to cut the drugs we explain and narrow the service. Lowering the cost per conversion, I thought, would let the same budget cover every drug.",
       "diagram": "flowchart TD\n A[Original drug text: about 1GB] --> B[Split into sentence blocks]\n B --> M[Keep drug ID to block ID mappings]\n B --> C[Merge exact duplicate sentences]\n C --> G[Convert unique sentences with GPT Batch API]\n G --> R[Map converted text back to each drug]\n M --> R\n C -.-> S[2026 PySpark reproduction, measured ending normalization and MinHashLSH]",
       "diagramCaption": "Converted each repeated sentence once and kept per-drug mappings to attach results. In 2026 the same process was reproduced in PySpark and measured.",
-      "resultTitle": "Actual API spend $11.18, PySpark reproduction cut text by 94.1%",
-      "result": "- 2025: sentence-block deduplication reduced about 1 GB → 326 MB\n- Coverage: reused unique-sentence conversions without reducing drug coverage\n- 2026 reproduction: some original code was missing, so re-collected 42,714 MFDS products (960 MB plain text) and rebuilt preparation in PySpark\n- Exact deduplication: 3,236,626 blocks → 176,648 unique blocks\n- Further reduction, ending normalization: 0.78%\n- Further reduction, MinHashLSH merging: 6.69%",
+      "resultTitle": "Costs and cleanup: original work versus separate reproduction",
+      "result": "",
       "metrics": [
         [
           "Estimated cost for original text",
@@ -1306,7 +1677,7 @@
           "2026 PySpark reproduction, 744MB → 44.1MB"
         ]
       ],
-      "tradeoff": "- 2025: 1 GB → 326 MB. Separate re-collected 2026 data: 744 MB → 44.1 MB\n- AI tools wrote the reproduction code; I designed experiments and selected thresholds",
+      "tradeoff": "",
       "image": {
         "src": "assets/projects/pilltip-blocks.png",
         "alt": "Output showing drug text split into indexed blocks with drug ID to block ID mappings",
@@ -1411,7 +1782,59 @@
             }
           ]
         }
-      }
+      },
+      "resultVisuals": [
+        {
+          "kind": "table",
+          "title": "2025 · original conversion",
+          "columns": [
+            "Measure",
+            "Result"
+          ],
+          "rows": [
+            [
+              "API cost",
+              "~$200 estimated for raw input / $11.18 actually spent"
+            ],
+            [
+              "Sentence-block deduplication",
+              "~1 GB → 326 MB"
+            ],
+            [
+              "Coverage",
+              "Reuse unique-sentence conversions without reducing drug coverage"
+            ]
+          ],
+          "note": "Estimated cost versus actual spend; different data from the reproduction below."
+        },
+        {
+          "kind": "table",
+          "title": "2026 · PySpark reproduction",
+          "columns": [
+            "Stage",
+            "Result"
+          ],
+          "rows": [
+            [
+              "Exact deduplication",
+              "744 MB → 44.1 MB (−94.1%)"
+            ],
+            [
+              "Unique blocks",
+              "3,236,626 → 176,648"
+            ],
+            [
+              "Ending normalization",
+              "Further reduction: 0.78%"
+            ],
+            [
+              "MinHashLSH merging",
+              "Further reduction: 6.69%"
+            ]
+          ],
+          "note": "Some original code was missing: re-collected 42,714 MFDS products / 960 MB plain text. AI tools wrote reproduction code; I designed experiments and selected thresholds."
+        }
+      ]
     },
     {
       "id": "pilltip-personalization",
@@ -1431,10 +1854,10 @@
       "expected": "I judged that sending health information to external AI brings leak risk and regulatory burden, while not sending it loses personalisation, the core feature. Handling the decision internally, I thought, could protect both.",
       "diagram": "flowchart TD\n S[Natural-language symptoms] --> V[Weaviate: semantic search of indications]\n P[Pregnancy, medications and underlying conditions] --> T[Internal tool: profile decisions]\n V --> R[Personalized information]\n T --> R\n B[External LLM input boundary] -.-> X[Exclude these profile fields]\n classDef accent fill:#e5edff,stroke:#4164c8,color:#142b60;\n class T,B,X accent;",
       "diagramCaption": "A conceptual view of responsibilities and data boundaries, not the exact call sequence or a guarantee against every form of data leakage.",
-      "resultTitle": "Separating symptom search from internal health-profile decisions",
-      "result": "Connected symptom-search results with internal profile decisions to support drug discovery and personalized guidance.",
+      "resultTitle": "Boundary between symptom search and sensitive profile decisions",
+      "result": "Connected symptom search with internal health-profile decisions for drug discovery and personalized guidance.",
       "metrics": [],
-      "tradeoff": "- Internal code has to change when profile conditions change, but keeping sensitive health information from reaching external models came first, so I handled this decision in code instead of AI.\n- This removes specific profile fields from external input; it is not a measurement of leak prevention on every path.\n- As users grow, I think AI processing should move to a separate service.",
+      "tradeoff": "I accepted code changes when profile conditions change to keep sensitive health information out of external models. This excludes specific fields from external inputs; it is not a measurement of leak prevention across every path. AI processing can move to a separate service as users grow.",
       "processTitle": "Design and implementation",
       "designSteps": [
         {
@@ -1447,7 +1870,7 @@
         {
           "title": "Symptom dictionaries missed expressions → switch to semantic search",
           "problem": "Everyday symptom descriptions and drug indications use different words for the same meaning. Related information needed to be found without exact keyword matches.",
-          "judgment": "- I first started building a symptom synonym dictionary and wrote code for it.\n- But there were too many symptoms, and when users described several at once the dictionary entries overlapped.\n- I still had to pick the drugs that fit that person, yet vague drug descriptions matched almost every symptom.\n- So I used semantic search to link natural-language symptoms to drug indications, and split processing paths by what each question needed.",
+          "judgment": "I first implemented a symptom-synonym dictionary in code, but the number of symptoms and overlapping entries for multiple symptoms made it difficult to use. Vague drug descriptions matched almost every symptom. I moved symptom-to-indication matching to semantic search and separated processing paths by the information each question needed.",
           "implementation": "",
           "verification": "In user-scenario E2E tests in August 2025, natural-language symptoms were routed to the right path (drug search, medication risk, dosage). I did not keep a numeric accuracy evaluation per symptom."
         },

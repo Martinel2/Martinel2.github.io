@@ -5,7 +5,7 @@
 <meta property="og:description" content="어려운 의약품 설명을 쉬운 표현으로 바꾸는 작업에서 중복을 먼저 줄이고 Batch API를 선택했습니다. 2025년 변환 작업 이후, 2026년에는 정제 과정을 PySpark로 재현해 단계별 효과를 측정했습니다."><meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR"><meta property="og:image" content="https://Martinel2.github.io/assets/og.png">
 <link rel="canonical" href="https://Martinel2.github.io/portfolio/pilltip-data.html"><link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-<link rel="stylesheet" href="../assets/portfolio-visuals.css?v=231d9c43cd"><link rel="stylesheet" href="../assets/style.css?v=bce7a8a108"><script defer src="../assets/site.js?v=c612d678f3"></script>
+<link rel="stylesheet" href="../assets/portfolio-visuals.css?v=f0c0d897b6"><link rel="stylesheet" href="../assets/style.css?v=bce7a8a108"><script defer src="../assets/site.js?v=c612d678f3"></script>
 <link rel="alternate" hreflang="ko" href="https://martinel2.github.io/portfolio/pilltip-data.html"><link rel="alternate" hreflang="en" href="https://martinel2.github.io/en/portfolio/pilltip-data.html"></head><body id="top" class="portfolio-page case-page">
 <a class="skip" href="#main">본문으로 바로가기</a>
 <header class="header"><a class="identity" href=".././" aria-label="김재형 홈"><img src="../assets/logo/logo.webp" alt="" width="156" height="42"><img class="logo-lit" src="../assets/logo/logo-lit.webp" alt="" width="156" height="42"></a>
@@ -31,12 +31,7 @@
  G --&gt; R[각 약품에 변환 결과 재연결]
  M --&gt; R
  C -.-&gt; S[2026 PySpark 재현, 어미 통일과 MinHashLSH 효과 측정]</pre></details></figure></section>
-<section class="case-part" id="pilltip-data-result"><h3><span>04</span> 결과와 배운 점</h3><h4>실제 API 지출 $11.18, PySpark 재현에서 텍스트 94.1% 감소</h4><p>- 2025년: 문장 블록 중복 통합으로 약 1GB → 326MB
-- 처리 범위: 약품 범위를 줄이지 않고 고유 문장의 변환 결과 재사용
-- 2026년 재현: 원래 정제 코드 일부가 없어 식약처 API에서 42,714개 품목(순수 텍스트 960MB)을 재수집해 PySpark로 재현
-- 어미 통일 사전 추가 감소: 0.78%
-- MinHashLSH 유사 문장 통합 추가 감소: 6.69%</p><div class="result-metrics"><div><span>원문 처리 예상 비용</span><strong>약 $200</strong><small>추산치</small></div><div><span>실제 API 지출</span><strong>$11.18</strong><small>2025 변환 작업</small></div><div><span>완전 일치 중복 제거</span><strong>−94.1%</strong><small>2026 PySpark 재현, 744MB → 44.1MB</small></div></div><div class="limits"><strong>결과의 범위와 트레이드오프</strong><p>- 데이터 구분: 1GB → 326MB는 2025년 원래 작업, 744MB → 44.1MB는 다시 수집한 별도 데이터의 2026년 재현 결과
-- 역할: 재현 코드는 AI 코딩 도구로 작성하고, 실험 설계, 임계값 판단은 직접 수행</p></div></section>
+<section class="case-part" id="pilltip-data-result"><h3><span>04</span> 결과와 배운 점</h3><h4>원래 변환 작업과 별도 재현의 비용·정제 결과</h4><div class="result-visuals"><div class="step-visuals"><section class="step-visual"><h5>2025년 · 원래 변환 작업</h5><div class="table-scroll comparison" tabindex="0" role="region" aria-label="2025년 · 원래 변환 작업"><table><thead><tr><th scope="col">항목</th><th scope="col">결과</th></tr></thead><tbody><tr><td>API 비용</td><td>원문 처리 예상 약 $200 / 실제 지출 $11.18</td></tr><tr><td>문장 블록 중복 통합</td><td>약 1GB → 326MB</td></tr><tr><td>범위 보존</td><td>약품 범위 축소 없이 고유 문장 변환 결과 재사용</td></tr></tbody></table></div><p class="comparison-note">예상 비용과 실제 지출의 비교이며, 아래 재현 데이터와 다름.</p></section><section class="step-visual"><h5>2026년 · PySpark 재현</h5><div class="table-scroll comparison" tabindex="0" role="region" aria-label="2026년 · PySpark 재현"><table><thead><tr><th scope="col">단계</th><th scope="col">결과</th></tr></thead><tbody><tr><td>완전 일치 중복 제거</td><td>744MB → 44.1MB (−94.1%)</td></tr><tr><td>어미 통일 사전</td><td>추가 감소 0.78%</td></tr><tr><td>MinHashLSH 유사 문장</td><td>추가 감소 6.69%</td></tr></tbody></table></div><p class="comparison-note">원래 코드 일부가 없어 식약처 API 42,714개 품목·순수 텍스트 960MB 재수집. AI 도구가 재현 코드 작성, 실험 설계·임계값 판단은 직접 수행.</p></section></div></div></section>
 </article></div></div><nav class="case-pager" aria-label="다른 사례"><a class="prev" href="../portfolio/fruition-agent-loop.html"><span>← 이전 사례</span><strong>코딩 에이전트 운용하기 - PR 78개 생성과 결정, 검증 기준 관리</strong></a><a class="next" href="../portfolio/pilltip-personalization.html"><span>다음 사례 →</span><strong>복약 챗봇 - 건강 프로필의 외부 전송 제외</strong></a></nav></main>
 <footer class="site-footer"><span>© 2026 김재형</span><div class="footer-links"><a href="mailto:kkuldangi2@gmail.com">Email ↗</a><a href="https://github.com/Martinel2">GitHub ↗</a><a href="https://velog.io/@kkuldangi3/posts">Blog ↗</a><a href="https://www.linkedin.com/in/%EC%9E%AC%ED%98%95-%EA%B9%80-b75920345/">LinkedIn ↗</a><a href="#top">맨 위로 ↑</a></div></footer>
 </body></html>

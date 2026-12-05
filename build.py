@@ -226,6 +226,7 @@ def case_html(c, i, fold_steps=True):
     implementation = '<ul>' + ''.join(f'<li>{escape(x)}</li>' for x in c['implementation']) + '</ul>' if c.get('implementation') else ''
     next_step = f'<p class="next"><strong>다음 검증</strong> {escape(c["next"])}</p>' if c.get('next') else ''
     metrics = ''.join(f'<div><span>{escape(label)}</span><strong>{escape(value)}</strong><small>{escape(note)}</small></div>' for label, value, note in c['metrics'])
+    result_visuals = '<div class="result-visuals">' + step_field('', '', c['resultVisuals']) + '</div>' if c.get('resultVisuals') else ''
     # The steps are the longest part of a case, so they start folded; the numbers sit up front instead.
     steps = len(c.get('designSteps') or c.get('experiments') or [])
     fold = lambda body: body if not fold_steps else f'<details class="process"><summary>{(f"See all {steps} steps" if LANG == "en" else f"과정 {steps}단계 펼쳐 보기")}</summary>{body}</details>' if steps else body
@@ -240,7 +241,7 @@ def case_html(c, i, fold_steps=True):
 <section class="case-part" id="{escape(c['id'])}-background"><h3><span>01</span> 배경</h3><p>{escape(c['problem'])}</p>{f'<div class="case-expected"><strong>해결하면 얻는 것</strong><p>{escape(c["expected"])}</p></div>' if c.get('expected') else ''}</section>
 <section class="case-part" id="{escape(c['id'])}-process"><h3><span>02</span> {section_title}</h3>{fold(process)}</section>
 <section class="case-part" id="{escape(c['id'])}-structure"><h3><span>03</span> {'개선한 처리 흐름' if iterative else '구현과 구조'}</h3>{implementation}{picture(c['image']) if 'image' in c else ''}<figure class="diagram"><figcaption><span>ARCHITECTURE</span><span>Mermaid diagram</span></figcaption><div class="diagram-scroll" tabindex="0" role="region" aria-label="{escape(c['short'])} 구조도"><pre class="mermaid">{escape(c['diagram'])}</pre></div><p class="diagram-caption">{escape(c['diagramCaption'])}</p><details><summary>Mermaid 원문 보기</summary><pre class="diagram-source">{escape(c['diagram'])}</pre></details></figure></section>
-<section class="case-part" id="{escape(c['id'])}-result"><h3><span>04</span> 결과와 배운 점</h3><h4>{escape(c['resultTitle'])}</h4><p>{escape(c['result'])}</p>{f'<div class="result-metrics">{metrics}</div>' if metrics else ''}{comparison}<div class="limits"><strong>결과의 범위와 트레이드오프</strong><p>{escape(c['tradeoff'])}</p></div>{next_step}{source}{links}</section>
+<section class="case-part" id="{escape(c['id'])}-result"><h3><span>04</span> 결과와 배운 점</h3><h4>{escape(c['resultTitle'])}</h4>{f'<p>{escape(c["result"])}</p>' if c["result"] else ""}{result_visuals}{f'<div class="result-metrics">{metrics}</div>' if metrics and not result_visuals else ''}{comparison}{f'<div class="limits"><strong>결과의 범위와 트레이드오프</strong><p>{escape(c["tradeoff"])}</p></div>' if c["tradeoff"] else ""}{next_step}{source}{links}</section>
 </article>'''
 
 

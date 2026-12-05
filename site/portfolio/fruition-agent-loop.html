@@ -5,7 +5,7 @@
 <meta property="og:description" content="에이전트에 탐색, 구현, 검토를 맡기고 저는 작업 범위, 설계 대안, 검토 기준을 결정했습니다. 8월 MSA 전환에서 사용한 흐름을 10월에는 저장소 5개에 걸친 변경으로 확장했습니다."><meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR"><meta property="og:image" content="https://Martinel2.github.io/assets/og.png">
 <link rel="canonical" href="https://Martinel2.github.io/portfolio/fruition-agent-loop.html"><link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-<link rel="stylesheet" href="../assets/portfolio-visuals.css?v=231d9c43cd"><link rel="stylesheet" href="../assets/style.css?v=bce7a8a108"><script defer src="../assets/site.js?v=c612d678f3"></script>
+<link rel="stylesheet" href="../assets/portfolio-visuals.css?v=f0c0d897b6"><link rel="stylesheet" href="../assets/style.css?v=bce7a8a108"><script defer src="../assets/site.js?v=c612d678f3"></script>
 <link rel="alternate" hreflang="ko" href="https://martinel2.github.io/portfolio/fruition-agent-loop.html"><link rel="alternate" hreflang="en" href="https://martinel2.github.io/en/portfolio/fruition-agent-loop.html"></head><body id="top" class="portfolio-page case-page">
 <a class="skip" href="#main">본문으로 바로가기</a>
 <header class="header"><a class="identity" href=".././" aria-label="김재형 홈"><img src="../assets/logo/logo.webp" alt="" width="156" height="42"><img class="logo-lit" src="../assets/logo/logo-lit.webp" alt="" width="156" height="42"></a>
@@ -36,14 +36,7 @@
  E --&gt;|불확실| Q[지적 재확인 또는 철회]
  F --&gt; M[리뷰 후 저장소 담당자가 병합 판단]
  Q --&gt; R</pre></details></figure></section>
-<section class="case-part" id="fruition-agent-loop-result"><h3><span>04</span> 결과와 배운 점</h3><h4>2일간 PR 78개 생성, 닫힌 이슈 31개 중 미완료 7개 발견</h4><p>- 생성한 이슈: 43개
-- 계획 일치 판정: 초기 21/42, 이후 43/45. 중간에 PR 3개가 추가돼 분모가 다름
-- 별도 8월 MSA 작업: 5일간 PR 16개 병합, 병합 전 필수 수정 13건 반영
-- 역할: Agent가 코드 작성, 저는 작업 계획, 검토 기준, 설계 결정, 범위 조정 담당
-- 반영: 10월 AI 저장소는 리뷰 후 dev에 반영하고 다른 저장소의 병합 판단은 담당자에게 위임</p><div class="result-metrics"><div><span>생성한 PR</span><strong>78개</strong><small>저장소 5개, 10/10 밤부터 10/12까지</small></div><div><span>계획 일치 판정</span><strong>43 / 45</strong><small>최종 검토 시점, 초기 21 / 42</small></div><div><span>닫힌 이슈 중 미완료</span><strong>7 / 31</strong><small>원래 이슈 재개와 체크리스트 정리</small></div></div><div class="limits"><strong>결과의 범위와 트레이드오프</strong><p>- 출처: 10월 수치는 본인이 작성한 회고 기록 기준
-- 해석: PR 생성 수는 병합, 배포된 기능 수가 아니며, 계획 일치 판정도 무결함을 뜻하지 않음
-- 비교 한계: 검토 대상이 늘어 두 시점의 비율을 동일 조건의 개선율로 계산하지 않음
-- 범위 관리: 데스크톱 OAuth 등 범위를 넓히는 일은 별도 이슈로 남기고 기존 변경 완성에 집중</p></div><a class="text-link" href="https://velog.io/@kkuldangi3/AI-에이전트로-2일간-PR-78개-쏘기">AI 에이전트로 2일간 PR 78개 쏘기 ↗</a></section>
+<section class="case-part" id="fruition-agent-loop-result"><h3><span>04</span> 결과와 배운 점</h3><h4>생성량과 완료 여부를 분리해 검토</h4><div class="result-visuals"><div class="step-visuals"><section class="step-visual"><h5>10월 작업 · 저장소 5개 / 10·10 밤~10·12 (2일)</h5><div class="table-scroll comparison" tabindex="0" role="region" aria-label="10월 작업 · 저장소 5개 / 10·10 밤~10·12 (2일)"><table><thead><tr><th scope="col">지표</th><th scope="col">확인 결과</th></tr></thead><tbody><tr><td>생성</td><td>PR 78개 · 이슈 43개</td></tr><tr><td>계획 일치</td><td>초기 21/42 → 이후 43/45</td></tr><tr><td>닫힌 이슈</td><td>31개 중 미완료 7개 → 원래 이슈 재개·체크리스트 정리</td></tr></tbody></table></div><p class="comparison-note">본인 회고 기록 기준. 중간 PR 3개 추가로 분모가 달라 동일 조건 개선율이 아님. PR 생성은 병합·배포 수가 아니며 계획 일치는 무결함을 뜻하지 않음.</p></section><section class="step-visual"><h5>담당 역할과 별도 작업</h5><div class="table-scroll comparison" tabindex="0" role="region" aria-label="담당 역할과 별도 작업"><table><thead><tr><th scope="col">항목</th><th scope="col">범위</th></tr></thead><tbody><tr><td>역할</td><td>Agent: 코드 작성 / 본인: 계획·검토 기준·설계 결정·범위 조정</td></tr><tr><td>10월 반영</td><td>AI 저장소는 리뷰 후 dev 반영; 다른 저장소 병합은 담당자 판단</td></tr><tr><td>별도 8월 MSA</td><td>5일간 PR 16개 병합, 병합 전 필수 수정 13건 반영</td></tr><tr><td>범위 관리</td><td>데스크톱 OAuth 등 확장은 별도 이슈로 분리, 기존 변경 완성에 집중</td></tr></tbody></table></div><p class="comparison-note"></p></section></div></div><a class="text-link" href="https://velog.io/@kkuldangi3/AI-에이전트로-2일간-PR-78개-쏘기">AI 에이전트로 2일간 PR 78개 쏘기 ↗</a></section>
 </article></div></div><nav class="case-pager" aria-label="다른 사례"><a class="prev" href="../portfolio/fruition-ingest.html"><span>← 이전 사례</span><strong>문서 병렬 분석 - 처리시간 73.8% 단축</strong></a><a class="next" href="../portfolio/pilltip-data.html"><span>다음 사례 →</span><strong>의약품 정제 - 예상 $200 대비 $11.18로 변환</strong></a></nav></main>
 <footer class="site-footer"><span>© 2026 김재형</span><div class="footer-links"><a href="mailto:kkuldangi2@gmail.com">Email ↗</a><a href="https://github.com/Martinel2">GitHub ↗</a><a href="https://velog.io/@kkuldangi3/posts">Blog ↗</a><a href="https://www.linkedin.com/in/%EC%9E%AC%ED%98%95-%EA%B9%80-b75920345/">LinkedIn ↗</a><a href="#top">맨 위로 ↑</a></div></footer>
 </body></html>
