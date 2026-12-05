@@ -61,7 +61,7 @@
         ],
         [
           "Same candidates validated quality; sequential latency remained",
-          "- Checking all evidence was too expensive to use in the service as is, the evaluation questions were concentrated on certain documents, and the questions even contained document titles.\n- The existing search explored only some pages while Jev judged with all the evidence, so it was hard to tell whether the accuracy gap came from judgment or from how much each could see.\n- I had to reduce candidates and also match the comparison conditions.",
+          "",
           "",
           "Even under the same conditions Jev picked evidence better, so I kept the structure where search gathers candidates and Jev makes the final evidence decision. Since these results came from public papers and questions I wrote, I did not treat them as general accuracy, and set reducing the wait added by sequential processing as the next task."
         ],
@@ -199,6 +199,31 @@
           ]
         },
         "3": {
+          "problem": [
+            {
+              "kind": "table",
+              "title": "Conditions to separate",
+              "columns": [
+                "Stage / concern",
+                "Behavior / evidence"
+              ],
+              "rows": [
+                [
+                  "Cost / bias",
+                  "Full-evidence checks were expensive; questions clustered on specific documents and included titles."
+                ],
+                [
+                  "Scope",
+                  "Search saw some pages; Jev saw all evidence. Judgment and search scope were confounded."
+                ],
+                [
+                  "Goal",
+                  "Reduce candidates and match comparison conditions."
+                ]
+              ],
+              "note": ""
+            }
+          ],
           "observed": [
             {
               "kind": "table",
@@ -403,15 +428,15 @@
           "title": "Authoring and publishing user-defined instructions",
           "problem": "Every user repeats different tasks, so building them all in advance was impossible. But I thought it would be inconvenient if users had to set up the same request from scratch every time they did the same task.",
           "judgment": "Users define task instructions in natural language, save them as a Skill, and reuse the Skill when needed. Instructions the AI writes stay as suggestions until the user reviews them, and are never saved as Skills on their own.",
-          "implementation": "- The AI turns a natural-language request into a reusable Skill written in Markdown.\n- When the user reviews, edits and publishes the draft, the Skill and its version are saved.\n- Published Skills are never overwritten; each is appended as an immutable version, with a separate pointer to the version to run.\n- This makes it traceable which run used which version, and the previous definition remains if a new version breaks.",
+          "implementation": "",
           "verification": "Unit tests confirm that nothing is saved while drafting, that publishing creates a new version and moves the run pointer to it, and that published Skills load from other workspaces and through / commands. All 74 Skill module tests and 546 pipeline tests passed."
         },
         {
           "title": "Checking instructions for permission and approval bypasses",
-          "problem": "User instructions and reference documents could contain personal data or directions to bypass permissions and approval. Such intent can be phrased many ways, and users can edit drafts after review.",
-          "judgment": "Code handles clear risks and permission checks, and an LLM detects bypass intent hidden in reworded phrasing. Because a person can still change the content maliciously after review, publishing triggers a re-check.",
-          "implementation": "- Rule checks run on input and reference documents, and the server verifies that risky phrases the LLM flags actually appear in the source.\n- Reference documents pass only the needed structure to the model after permission and source checks.\n- Content is checked again at final publish.\n- Risky phrases are never removed automatically; they are removed only when the user chooses to regenerate, and the result is checked again.",
-          "verification": "- Checks cover 25 risky phrases across six categories, plus personal data and credentials\n- Before model calls: blocked approval-bypass and shell-execution instructions in references\n- Source verification: confirmed that LLM-flagged phrase positions match the source\n- Final publish: blocked a newly added email without storing it\n- User control: show the source and flagged location for manual correction or regeneration"
+          "problem": "Instructions or references could leak private data or bypass approval. Drafts can change after review.",
+          "judgment": "Code checks explicit risks and permissions; the LLM detects reworded bypass intent. Publishing always triggers another check.",
+          "implementation": "",
+          "verification": ""
         },
         {
           "title": "Previewing changes and applying them after approval",
@@ -429,9 +454,9 @@
         },
         {
           "title": "Tracing LLM runs while bounding sensitive data",
-          "problem": "The evaluation loop ran as plain Python, so extraction, evaluation, correction and retry could not be inspected stage by stage. Turning tracing on, however, would send raw tool lookups and personal data to an external tracing tool, weakening security.",
-          "judgment": "I separated what has to be observable from what must not leave the system. Graphs that decide answer quality get node-level tracing; the agent graph that edits a user’s own documents runs with tracing off and keeps raw content out of persisted state.",
-          "implementation": "- I rebuilt the evaluation loop as a LangGraph graph so response generation, evaluation and retry each show as nodes.\n- If LangSmith tracing is enabled but no key is set, the run continues and only tracing is skipped, removing warnings and needless network retries.\n- The Agent graph runs with tracing off and keeps raw tool lookups out of saved state, and when retention ends, saved state is deleted before run records.\n- Prompt logs we write ourselves mask numeric personal data before recording.",
+          "problem": "Plain Python hid extraction, evaluation and retries; unrestricted tracing could expose user documents and personal data.",
+          "judgment": "Trace the quality loop by node; keep the document-editing Agent and raw content outside tracing and persisted state.",
+          "implementation": "",
           "verification": "Ran real requests and confirmed that graph nodes and model call spans appear in the trace. Timing experiments run with tracing and prompt logging both disabled, so instrumentation overhead stays out of the measured times."
         },
         {
@@ -511,6 +536,127 @@
                 ]
               ],
               "note": "Section editing remained weakest. Same evaluation approach for folders: organization 59/60, lookup 18/18."
+            }
+          ]
+        },
+        "1": {
+          "implementation": [
+            {
+              "kind": "table",
+              "title": "From authoring to version retention",
+              "columns": [
+                "Stage / concern",
+                "Behavior / evidence"
+              ],
+              "rows": [
+                [
+                  "Define",
+                  "The AI turns a natural-language request into a reusable Skill written in Markdown."
+                ],
+                [
+                  "Publish",
+                  "When the user reviews, edits and publishes the draft, the Skill and its version are saved."
+                ],
+                [
+                  "Version",
+                  "Published Skills are never overwritten; each is appended as an immutable version, with a separate pointer to the version to run."
+                ],
+                [
+                  "Effect",
+                  "This makes it traceable which run used which version, and the previous definition remains if a new version breaks."
+                ]
+              ],
+              "note": ""
+            }
+          ]
+        },
+        "2": {
+          "implementation": [
+            {
+              "kind": "flow",
+              "title": "Input checks → user correction → publish checks",
+              "items": [
+                [
+                  "1. Input and references",
+                  "Apply rules; verify LLM-flagged phrases against source. Check reference permissions and source; send only needed structure."
+                ],
+                [
+                  "2. User-chosen regeneration",
+                  "Never remove risky phrases automatically. Remove only on regeneration request, then re-check the result."
+                ],
+                [
+                  "3. Final publish",
+                  "Re-check edited content before saving."
+                ]
+              ]
+            }
+          ],
+          "verification": [
+            {
+              "kind": "table",
+              "title": "Validation scope and observed behavior",
+              "columns": [
+                "Stage / concern",
+                "Behavior / evidence"
+              ],
+              "rows": [
+                [
+                  "Coverage",
+                  "25 risky phrases / six categories, plus personal data and credentials"
+                ],
+                [
+                  "Before calls",
+                  "Blocked approval-bypass and shell-execution instructions in references"
+                ],
+                [
+                  "Source match",
+                  "Verified flagged phrase positions against the original"
+                ],
+                [
+                  "Publish",
+                  "Blocked a newly added email without saving"
+                ],
+                [
+                  "User choice",
+                  "Show source and flagged location → manual edit or regeneration"
+                ]
+              ],
+              "note": ""
+            }
+          ]
+        },
+        "5": {
+          "implementation": [
+            {
+              "kind": "table",
+              "title": "Tracing boundaries and data protection",
+              "columns": [
+                "Stage / concern",
+                "Behavior / evidence"
+              ],
+              "rows": [
+                [
+                  "Quality trace",
+                  "LangGraph nodes: generate → evaluate → retry"
+                ],
+                [
+                  "Missing key",
+                  "Continue execution, skip tracing; avoid warnings and needless network retries"
+                ],
+                [
+                  "Document protection",
+                  "Disable Agent tracing; exclude raw tool results from saved state"
+                ],
+                [
+                  "Retention",
+                  "Delete saved state before run records"
+                ],
+                [
+                  "Log protection",
+                  "Mask numeric personal data before writing prompt logs"
+                ]
+              ],
+              "note": ""
             }
           ]
         }
@@ -663,7 +809,7 @@
           "title": "Deciding that stopping execution was not enough",
           "problem": "Stopping execution left changes committed between model calls. Documents, folders, Wiki and Skills across core DB, AI DB and object storage needed recovery.",
           "judgment": "",
-          "implementation": "- AI service: derive inverse actions from records; backend: atomic business-data recovery\n- Agent tools: save pre-change snapshot, approval-bound inverse arguments and idempotency key\n- Other work: DB triggers record before/after values in the same transaction\n- Object storage: retain original and planned result before writing",
+          "implementation": "",
           "verification": "- Real-worker tests configured to fail if a model was constructed during recovery → cancellation completed without model or gateway calls\n- Cancelled a task organizing 2 folders and 6 documents at each of 9 points → restored the original state\n- Confirmed that a new worker continued recovery with the same idempotency key after a lost response"
         },
         {
@@ -671,7 +817,7 @@
           "problem": "A handler still running after a cancellation would overwrite recovered values, and undoing a parent first left the changes its children had made behind. Recovery could fail, leaving users unable to return to the version they wanted.",
           "judgment": "",
           "implementation": "The agent turn and recovery share one PostgreSQL execution lock. The lock releases when a worker connection ends, so a leftover in-progress record cannot block recovery. Body recovery is saved as a new revision, so a late event cannot overwrite the source again.",
-          "verification": "- Tests confirm that writes after cancellation are refused, recovery waits for the running handler, and children are restored before their parent.\n- Even after the running process was force-killed, recovery waited on the same lock and finished, and a late event from an earlier revision could not overwrite the restored body.\n- If another user later changed the data, recovery did not overwrite it and stayed retryable; cancelling again after the conflict cleared completed normally."
+          "verification": ""
         },
         {
           "title": "Recovering without erasing other tasks’ contributions",
@@ -702,6 +848,35 @@
                 ]
               ]
             }
+          ],
+          "implementation": [
+            {
+              "kind": "table",
+              "title": "Recovery responsibilities and records",
+              "columns": [
+                "Stage / concern",
+                "Behavior / evidence"
+              ],
+              "rows": [
+                [
+                  "Responsibility",
+                  "AI service: derive inverse actions; backend: atomic recovery"
+                ],
+                [
+                  "Agent tools",
+                  "Pre-change snapshot, approval-bound inverse arguments, idempotency key"
+                ],
+                [
+                  "DB trigger",
+                  "Before/after values in the same transaction"
+                ],
+                [
+                  "Object storage",
+                  "Retain original and planned result before writing"
+                ]
+              ],
+              "note": ""
+            }
           ]
         },
         "2": {
@@ -723,6 +898,31 @@
                   "Reverse child changes before their parents"
                 ]
               ]
+            }
+          ],
+          "verification": [
+            {
+              "kind": "table",
+              "title": "Recovery checks under interruption and conflict",
+              "columns": [
+                "Stage / concern",
+                "Behavior / evidence"
+              ],
+              "rows": [
+                [
+                  "Cancellation",
+                  "Reject later writes; wait for handler; restore children first"
+                ],
+                [
+                  "Process / revision",
+                  "After force-kill, wait on the same lock and finish; reject stale revision overwrites"
+                ],
+                [
+                  "Concurrent changes",
+                  "Preserve later user changes; stay retryable; re-cancel after conflict clears"
+                ]
+              ],
+              "note": ""
             }
           ]
         }
@@ -778,7 +978,7 @@
           "Full-page conversion still broke tables → process elements separately",
           "Letting AI decide what to fix missed errors, and adding OCR checks also flagged correct content, increasing check time and cost. I needed a way to pick and fix only the damaged parts.",
           "",
-          "- I judged that sending all content through the model the same way was the problem.\n- Body text should use AI only where needed, and tables and equations should get inputs that preserve their structure.\n- So I split the paths for body, tables and equations, and looked for fast body extraction with AI fixes only where needed."
+          ""
         ],
         [
           "Model processing burden → separate fast extraction from AI repair",
@@ -846,6 +1046,31 @@
                 ]
               ],
               "note": "25 paper PDFs, 415 pages converted with a vision sLLM; processing every page remained costly."
+            }
+          ],
+          "judgment": [
+            {
+              "kind": "table",
+              "title": "Processing paths chosen from the failure cause",
+              "columns": [
+                "Stage / concern",
+                "Behavior / evidence"
+              ],
+              "rows": [
+                [
+                  "Cause",
+                  "One model path for every content type caused errors."
+                ],
+                [
+                  "Body text",
+                  "Extract quickly; use AI only where repairs are needed."
+                ],
+                [
+                  "Tables / formulas",
+                  "Use separate inputs that preserve each structure."
+                ]
+              ],
+              "note": ""
             }
           ]
         },
@@ -1106,7 +1331,7 @@
         [
           "Similar-sentence merging lost warnings → choose threshold 0.1",
           "Part of the 2025 code and the raw files no longer existed, so the effect of stages after exact deduplication could not be shown in numbers.",
-          "- Re-collected 42,714 products from the MFDS public API, split them into 3,299,602 blocks following the XML structure, and reproduced normalization and exact deduplication in PySpark.\n- Then applied an ending-normalization dictionary and MinHashLSH (character 3-grams, Jaccard distance), comparing reduction and merged samples at thresholds 0.1, 0.2 and 0.3.\n- PySpark split about 3.24 million blocks across cores and can scale to a cluster as data grows.",
+          "",
           ""
         ]
       ],
@@ -1131,6 +1356,31 @@
           ]
         },
         "3": {
+          "observed": [
+            {
+              "kind": "table",
+              "title": "Collection, cleanup and similarity checks",
+              "columns": [
+                "Stage / concern",
+                "Behavior / evidence"
+              ],
+              "rows": [
+                [
+                  "Collect / normalize",
+                  "Re-collected 42,714 products from the MFDS public API, split them into 3,299,602 blocks following the XML structure, and reproduced normalization and exact deduplication in PySpark."
+                ],
+                [
+                  "Similarity / thresholds",
+                  "Then applied an ending-normalization dictionary and MinHashLSH (character 3-grams, Jaccard distance), comparing reduction and merged samples at thresholds 0.1, 0.2 and 0.3."
+                ],
+                [
+                  "Parallel processing",
+                  "PySpark split about 3.24 million blocks across cores and can scale to a cluster as data grows."
+                ]
+              ],
+              "note": ""
+            }
+          ],
           "judgment": [
             {
               "kind": "table",
@@ -1198,7 +1448,7 @@
           "title": "Symptom dictionaries missed expressions → switch to semantic search",
           "problem": "Everyday symptom descriptions and drug indications use different words for the same meaning. Related information needed to be found without exact keyword matches.",
           "judgment": "- I first started building a symptom synonym dictionary and wrote code for it.\n- But there were too many symptoms, and when users described several at once the dictionary entries overlapped.\n- I still had to pick the drugs that fit that person, yet vague drug descriptions matched almost every symptom.\n- So I used semantic search to link natural-language symptoms to drug indications, and split processing paths by what each question needed.",
-          "implementation": "- Vector DB: tried Milvus among free options with hybrid search, but its memory use weakened the cost benefit\n- Selected Weaviate to store drug indications and search by symptom meaning with lower resource use\n- Orchestration: Spring AI on the Spring backend avoids a separate Python container\n- Separate paths handle drug discovery, medication risks and dosage information",
+          "implementation": "",
           "verification": "In user-scenario E2E tests in August 2025, natural-language symptoms were routed to the right path (drug search, medication risk, dosage). I did not keep a numeric accuracy evaluation per symptom."
         },
         {
@@ -1229,6 +1479,37 @@
                   "Direct control of profile inputs and rules; AI handles symptom language"
                 ]
               ]
+            }
+          ]
+        },
+        "2": {
+          "implementation": [
+            {
+              "kind": "table",
+              "title": "Technology choices and execution paths",
+              "columns": [
+                "Stage / concern",
+                "Behavior / evidence"
+              ],
+              "rows": [
+                [
+                  "Vector database",
+                  "Vector DB: tried Milvus among free options with hybrid search, but its memory use weakened the cost benefit"
+                ],
+                [
+                  "Selection",
+                  "Selected Weaviate to store drug indications and search by symptom meaning with lower resource use"
+                ],
+                [
+                  "Orchestration",
+                  "Orchestration: Spring AI on the Spring backend avoids a separate Python container"
+                ],
+                [
+                  "Routing",
+                  "Separate paths handle drug discovery, medication risks and dosage information"
+                ]
+              ],
+              "note": ""
             }
           ]
         }

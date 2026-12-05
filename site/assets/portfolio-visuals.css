@@ -30,3 +30,5 @@
 .step-visual .comparison{margin-top:0}
 .step-visual .comparison td{width:auto;color:#253044}
 .step-visual .comparison .selected-choice{color:#173f8b}
+/* Two-column implementation tables need less row padding than metric tables. */
+.step .step-visual table:has(th:nth-child(2):last-child) th,.step .step-visual table:has(th:nth-child(2):last-child) td{padding:3px 8px}
