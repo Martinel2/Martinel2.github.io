@@ -2738,7 +2738,7 @@
           "description": "Spring Boot와 React로 할 일 관리를 만들고, 로그인과 테스트부터 Docker 기반 AWS 배포까지 진행했습니다.",
           "url": "https://github.com/Martinel2/Project_Todo",
           "type": "개인",
-          "period": "—"
+          "period": "2026.01–2026.03"
         },
         {
           "name": "서버 부하 실험",
@@ -2752,7 +2752,7 @@
           "description": "엑셀 내용을 붙여 넣으면 필요한 값을 계산하고 결과를 비교할 수 있는 Java 데스크톱 도구를 만들었습니다.",
           "url": "https://github.com/Martinel2/Projects",
           "type": "개인",
-          "period": "—"
+          "period": "2022.12–2024.01"
         },
         {
           "name": "스마트 주차 유도 시스템",
