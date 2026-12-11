@@ -2758,14 +2758,14 @@
           "name": "스마트 주차 유도 시스템",
           "description": "센서 간섭이 생겨 연결 포트를 바꾸고, 차량 인식 모델의 학습 이미지를 조정해 차단기 동작까지 시연했습니다.",
           "url": "https://github.com/Martinel2/smart-parking-system",
-          "type": "팀 · 4명",
+          "type": "4인팀",
           "period": "2025.11–2025.12"
         },
         {
           "name": "FPGA 연산 게임",
           "description": "문제 선택과 LCD 출력, 점수 유지, LED 동작을 맡았고, 레지스터 구성을 수정해 LCD에 이전 값이 남는 문제를 고쳤습니다.",
           "url": "https://github.com/Martinel2/fpga-arithmetic-game",
-          "type": "팀 · 2명",
+          "type": "2인팀",
           "period": "2024.11–2024.12"
         }
       ]
