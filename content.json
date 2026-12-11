@@ -2727,13 +2727,6 @@
       "title": "그 밖에 만든 것들",
       "items": [
         {
-          "name": "할 일 관리",
-          "description": "Spring Boot와 React로 할 일 관리를 만들고, 로그인과 테스트부터 Docker 기반 AWS 배포까지 진행했습니다.",
-          "url": "https://github.com/Martinel2/Project_Todo",
-          "type": "개인",
-          "period": "2026.01–2026.03"
-        },
-        {
           "name": "조선소 SCM",
           "description": "발주·납품·재고가 연결되도록 DB를 설계하고, 중복 저장을 줄이면서 조회와 거래 처리 기능을 만들었습니다.",
           "url": "https://github.com/Martinel2/shipyard-scm",
@@ -2760,6 +2753,13 @@
           "url": "https://github.com/Martinel2/cloud",
           "type": "3인팀",
           "period": "2025.05–2025.06"
+        },
+        {
+          "name": "할 일 관리",
+          "description": "Spring Boot와 React로 할 일 관리를 만들고, 로그인과 테스트부터 Docker 기반 AWS 배포까지 진행했습니다.",
+          "url": "https://github.com/Martinel2/Project_Todo",
+          "type": "개인",
+          "period": "2025.01–2025.03"
         },
         {
           "name": "FPGA 연산 게임",

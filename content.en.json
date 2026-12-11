@@ -2743,13 +2743,6 @@
       "title": "More projects",
       "items": [
         {
-          "name": "Todo App",
-          "description": "Built a todo app with Spring Boot and React, including authentication, tests, and Docker deployment on AWS.",
-          "url": "https://github.com/Martinel2/Project_Todo",
-          "type": "Individual",
-          "period": "2026.01–2026.03"
-        },
-        {
           "name": "Shipyard SCM",
           "description": "Designed the database around orders, deliveries, and inventory, reducing duplicate storage and implementing queries and transactions.",
           "url": "https://github.com/Martinel2/shipyard-scm",
@@ -2776,6 +2769,13 @@
           "url": "https://github.com/Martinel2/cloud",
           "type": "Team · 3 members",
           "period": "2025.05–2025.06"
+        },
+        {
+          "name": "Todo App",
+          "description": "Built a todo app with Spring Boot and React, including authentication, tests, and Docker deployment on AWS.",
+          "url": "https://github.com/Martinel2/Project_Todo",
+          "type": "Individual",
+          "period": "2025.01–2025.03"
         },
         {
           "name": "FPGA Arithmetic Game",
