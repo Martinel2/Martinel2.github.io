@@ -2757,6 +2757,13 @@
           "period": "2026.01–2026.03"
         },
         {
+          "name": "Football Recruitment Platform",
+          "description": "Implemented posts, comments, and participation applications and cancellations, and deployed the application with GitHub Actions.",
+          "url": "https://github.com/Martinel2/cloud",
+          "type": "Team · 3 members",
+          "period": "2025.05–2025.06"
+        },
+        {
           "name": "Traffic Control Lab",
           "description": "Compared response times, memory use, and GC pauses while changing database access patterns and JVM settings under the same load.",
           "url": "https://github.com/Martinel2/traffic-control",

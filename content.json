@@ -2741,6 +2741,13 @@
           "period": "2026.01–2026.03"
         },
         {
+          "name": "축구 인원 모집",
+          "description": "게시글과 댓글, 참가 신청·취소 기능을 만들고, GitHub Actions로 배포까지 진행했습니다.",
+          "url": "https://github.com/Martinel2/cloud",
+          "type": "3인팀",
+          "period": "2025.05–2025.06"
+        },
+        {
           "name": "서버 부하 실험",
           "description": "같은 부하에서 DB 조회 방식과 JVM 설정을 바꿔 보며 응답 시간, 메모리 사용량, GC 시간을 비교했습니다.",
           "url": "https://github.com/Martinel2/traffic-control",
