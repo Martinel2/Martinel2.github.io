@@ -394,6 +394,9 @@ def home():
         details = f'<a class="read-more" href="{target}">{home_text("projectLabels", "detailsLabel")}</a>'
         cover = project['cover']
         projects += f'<article class="home-project"><h3><a href="{escape(target)}">{escape(project["name"])}</a></h3><dl class="project-meta"><div><dt>{home_text("projectLabels", "affiliationLabel")}</dt><dd>{affiliation}</dd></div><div><dt>{home_text("projectLabels", "roleLabel")}</dt><dd>{role}</dd></div></dl><p>{escape(project["description"])}</p><a class="project-cover" href="{escape(target)}"><img src="{escape(cover["src"])}" alt="{escape(cover["alt"])}" width="{cover["width"]}" height="{cover["height"]}" loading="lazy"></a><div class="project-links">{links}</div>{details}</article>'
+    additional = DATA['home']['additionalProjects']
+    additional_items = ''.join(f'<li><a href="{escape(p["url"])}"><strong>{escape(p["name"])}</strong></a><small>{escape(p["type"])} · {escape(p["period"])}</small><p>{escape(p["description"])}</p></li>' for p in additional['items'])
+    additional_projects = f'<section class="home-section" id="additional-projects"><h2>{escape(additional["title"])}</h2><ul class="arrow-list">{additional_items}</ul></section>'
     resume_body = parts['projects']
     dialogs = ''
     for match in re.finditer(r'<article class="resume-project[^"]*" id="([^"]+)">.*?</article>', resume_body, re.S):
@@ -419,7 +422,7 @@ def home():
 <div class="home-layout"><div class="home-main">
 <section class="home-about home-section" id="about"><p class="eyebrow">{home_text("about", "eyebrow")}</p><h2>{home_text("about", "title")}</h2><p>{t(5)}</p><p>{home_text("about", "description")}</p></section>
 <section class="home-section" id="projects"><p class="eyebrow">{home_text("sections", "projectsEyebrow")}</p><h2>{home_text("sections", "projectsTitle")}</h2><div class="home-projects">{projects}</div></section>
-<div class="home-background">{background}</div>{writings}</div>
+{additional_projects}<div class="home-background">{background}</div>{writings}</div>
 <aside class="home-side">{skills}{core_list}</aside></div>{hanging()}{companion()}{cooking_dialog()}{dialogs}
 <dialog class="project-dialog resume-format-dialog" id="resume-format-dialog" aria-labelledby="resume-format-title"><form method="dialog"><button class="button" autofocus>닫기 ×</button></form><h2 id="resume-format-title">{escape(resume_action['dialogTitle'])}</h2><div class="resume-formats"><a class="button" href="resume.pdf" target="_blank" rel="noopener">{escape(resume_action['pdfLabel'])}</a><a class="button resume-download" href="resume.docx" download="김재형_이력서.docx">{escape(resume_action['docxLabel'])}</a></div></dialog>'''
     (SITE / 'index.html').write_text(page('소개', '김재형의 개발 경험, 프로젝트, 활동과 이력서.', body))

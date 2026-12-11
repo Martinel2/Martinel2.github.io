@@ -2738,6 +2738,53 @@
       "hangDesk": "Talk to me at the desk first",
       "console": "Something only a human can do is hidden on this page. Start by talking to me in the corner.",
       "listenDone": "You heard me out! Now go find what's hidden up there"
+    },
+    "additionalProjects": {
+      "title": "More projects",
+      "items": [
+        {
+          "name": "Shipyard SCM",
+          "description": "Designed the database around orders, deliveries, and inventory, reducing duplicate storage and implementing queries and transactions.",
+          "url": "https://github.com/Martinel2/shipyard-scm",
+          "type": "Individual",
+          "period": "2025.11–2025.12"
+        },
+        {
+          "name": "Todo App",
+          "description": "Built a todo app with Spring Boot and React, including authentication, tests, and Docker deployment on AWS.",
+          "url": "https://github.com/Martinel2/Project_Todo",
+          "type": "Individual",
+          "period": "—"
+        },
+        {
+          "name": "Traffic Control Lab",
+          "description": "Compared response times, memory use, and GC pauses while changing database access patterns and JVM settings under the same load.",
+          "url": "https://github.com/Martinel2/traffic-control",
+          "type": "Individual",
+          "period": "2025.11"
+        },
+        {
+          "name": "Administrative Calculation Tool",
+          "description": "Built a Java desktop tool that calculates values from pasted spreadsheet data and compares the results.",
+          "url": "https://github.com/Martinel2/Projects",
+          "type": "Individual",
+          "period": "—"
+        },
+        {
+          "name": "Smart Parking System",
+          "description": "Changed port assignments to resolve sensor interference, adjusted training images for vehicle detection, and demonstrated the gate in operation.",
+          "url": "https://github.com/Martinel2/smart-parking-system",
+          "type": "Team · 4 members",
+          "period": "2025.11–2025.12"
+        },
+        {
+          "name": "FPGA Arithmetic Game",
+          "description": "Implemented question selection, LCD output, score retention, and LEDs, and revised the register arrangement to fix stale values on the LCD.",
+          "url": "https://github.com/Martinel2/fpga-arithmetic-game",
+          "type": "Team · 2 members",
+          "period": "2024.11–2024.12"
+        }
+      ]
     }
   }
 }

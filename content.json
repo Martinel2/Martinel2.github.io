@@ -2722,6 +2722,53 @@
       "hangDesk": "먼저 책상에 앉아 있는 저와 이야기해 주세요",
       "console": "사람만 할 수 있는 일이 이 페이지 어딘가에 숨어 있어요. 시작은 따라다니는 저에게서.",
       "listenDone": "끝까지 들어 주셨네요! 이제 위에 숨은 걸 찾아보세요"
+    },
+    "additionalProjects": {
+      "title": "그 밖에 만든 것들",
+      "items": [
+        {
+          "name": "조선소 SCM",
+          "description": "발주·납품·재고가 연결되도록 DB를 설계하고, 중복 저장을 줄이면서 조회와 거래 처리 기능을 만들었습니다.",
+          "url": "https://github.com/Martinel2/shipyard-scm",
+          "type": "개인",
+          "period": "2025.11–2025.12"
+        },
+        {
+          "name": "할 일 관리",
+          "description": "Spring Boot와 React로 할 일 관리를 만들고, 로그인과 테스트부터 Docker 기반 AWS 배포까지 진행했습니다.",
+          "url": "https://github.com/Martinel2/Project_Todo",
+          "type": "개인",
+          "period": "—"
+        },
+        {
+          "name": "서버 부하 실험",
+          "description": "같은 부하에서 DB 조회 방식과 JVM 설정을 바꿔 보며 응답 시간, 메모리 사용량, GC 시간을 비교했습니다.",
+          "url": "https://github.com/Martinel2/traffic-control",
+          "type": "개인",
+          "period": "2025.11"
+        },
+        {
+          "name": "행정업무 계산 도구",
+          "description": "엑셀 내용을 붙여 넣으면 필요한 값을 계산하고 결과를 비교할 수 있는 Java 데스크톱 도구를 만들었습니다.",
+          "url": "https://github.com/Martinel2/Projects",
+          "type": "개인",
+          "period": "—"
+        },
+        {
+          "name": "스마트 주차 유도 시스템",
+          "description": "센서 간섭이 생겨 연결 포트를 바꾸고, 차량 인식 모델의 학습 이미지를 조정해 차단기 동작까지 시연했습니다.",
+          "url": "https://github.com/Martinel2/smart-parking-system",
+          "type": "팀 · 4명",
+          "period": "2025.11–2025.12"
+        },
+        {
+          "name": "FPGA 연산 게임",
+          "description": "문제 선택과 LCD 출력, 점수 유지, LED 동작을 맡았고, 레지스터 구성을 수정해 LCD에 이전 값이 남는 문제를 고쳤습니다.",
+          "url": "https://github.com/Martinel2/fpga-arithmetic-game",
+          "type": "팀 · 2명",
+          "period": "2024.11–2024.12"
+        }
+      ]
     }
   }
 }

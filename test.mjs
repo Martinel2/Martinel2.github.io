@@ -64,6 +64,7 @@ try {
       if (route === '/') {
         assert.equal(await page.$$eval('.case', els=>els.length),0);
         assert.equal(await page.$$eval('.home-project', els=>els.length),2);
+        assert.deepEqual(await page.$$eval('#additional-projects li', items => items.map(item => ({name:item.querySelector('strong').textContent, url:item.querySelector('a').href, description:item.querySelector('p').textContent, type:item.querySelector('small').textContent.split(' · ').slice(0,-1).join(' · '), period:item.querySelector('small').textContent.split(' · ').at(-1)}))), content.home.additionalProjects.items);
         assert.equal(await page.$$eval('.home-highlights,.home-hero .profile-list',els=>els.length),0);
         assert.equal(await page.$('.home-profile,.home-portrait'),null);
         for (const id of ['fruition', 'pilltip']) {
