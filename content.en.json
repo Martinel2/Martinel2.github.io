@@ -2327,14 +2327,14 @@
         ]
       },
       {
-        "title": "Pilltip booth at SK AI SUMMIT and K-ICT WEEK in Busan",
-        "badge": "2025.11 / 2025.07",
-        "desc": "Represented Pusan National University, demonstrating the service to more than 100 visitors and answering technical questions. Most of the 10 pieces of feedback asked for health supplement coverage."
-      },
-      {
         "title": "APPTIVE, an IT development club at Pusan National University",
         "badge": "2025.03 - 2026.01",
         "desc": "After building a Spring backend and deploying it on AWS EC2 as a mentee, I became a mentor: revised the curriculum around backend fundamentals, prepared mentoring material and ran code reviews."
+      },
+      {
+        "title": "Pilltip booth at SK AI SUMMIT and K-ICT WEEK in Busan",
+        "badge": "2025.11 / 2025.07",
+        "desc": "Represented Pusan National University, demonstrating the service to more than 100 visitors and answering technical questions. Most of the 10 pieces of feedback asked for health supplement coverage."
       },
       {
         "title": "945-day Baekjoon problem-solving streak",
@@ -2743,13 +2743,6 @@
       "title": "More projects",
       "items": [
         {
-          "name": "Shipyard SCM",
-          "description": "Designed the database around orders, deliveries, and inventory, reducing duplicate storage and implementing queries and transactions.",
-          "url": "https://github.com/Martinel2/shipyard-scm",
-          "type": "Individual",
-          "period": "2025.11–2025.12"
-        },
-        {
           "name": "Todo App",
           "description": "Built a todo app with Spring Boot and React, including authentication, tests, and Docker deployment on AWS.",
           "url": "https://github.com/Martinel2/Project_Todo",
@@ -2757,25 +2750,11 @@
           "period": "2026.01–2026.03"
         },
         {
-          "name": "Football Recruitment Platform",
-          "description": "Implemented posts, comments, and participation applications and cancellations, and deployed the application with GitHub Actions.",
-          "url": "https://github.com/Martinel2/cloud",
-          "type": "Team · 3 members",
-          "period": "2025.05–2025.06"
-        },
-        {
-          "name": "Traffic Control Lab",
-          "description": "Compared response times, memory use, and GC pauses while changing database access patterns and JVM settings under the same load.",
-          "url": "https://github.com/Martinel2/traffic-control",
+          "name": "Shipyard SCM",
+          "description": "Designed the database around orders, deliveries, and inventory, reducing duplicate storage and implementing queries and transactions.",
+          "url": "https://github.com/Martinel2/shipyard-scm",
           "type": "Individual",
-          "period": "2025.11"
-        },
-        {
-          "name": "Administrative Calculation Tool",
-          "description": "Built a Java desktop tool that calculates values from pasted spreadsheet data and compares the results.",
-          "url": "https://github.com/Martinel2/Projects",
-          "type": "Individual",
-          "period": "2022.12–2024.01"
+          "period": "2025.11–2025.12"
         },
         {
           "name": "Smart Parking System",
@@ -2785,11 +2764,32 @@
           "period": "2025.11–2025.12"
         },
         {
+          "name": "Traffic Control Lab",
+          "description": "Compared response times, memory use, and GC pauses while changing database access patterns and JVM settings under the same load.",
+          "url": "https://github.com/Martinel2/traffic-control",
+          "type": "Individual",
+          "period": "2025.11"
+        },
+        {
+          "name": "Football Recruitment Platform",
+          "description": "Implemented posts, comments, and participation applications and cancellations, and deployed the application with GitHub Actions.",
+          "url": "https://github.com/Martinel2/cloud",
+          "type": "Team · 3 members",
+          "period": "2025.05–2025.06"
+        },
+        {
           "name": "FPGA Arithmetic Game",
           "description": "Implemented question selection, LCD output, score retention, and LEDs, and revised the register arrangement to fix stale values on the LCD.",
           "url": "https://github.com/Martinel2/fpga-arithmetic-game",
           "type": "Team · 2 members",
           "period": "2024.11–2024.12"
+        },
+        {
+          "name": "Administrative Calculation Tool",
+          "description": "Built a Java desktop tool that calculates values from pasted spreadsheet data and compares the results.",
+          "url": "https://github.com/Martinel2/Projects",
+          "type": "Individual",
+          "period": "2022.12–2024.01"
         }
       ]
     }
