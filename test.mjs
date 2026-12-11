@@ -64,7 +64,12 @@ try {
       if (route === '/') {
         assert.equal(await page.$$eval('.case', els=>els.length),0);
         assert.equal(await page.$$eval('.home-project', els=>els.length),2);
-        assert.deepEqual(await page.$$eval('#additional-projects li', items => items.map(item => ({name:item.querySelector('strong').textContent, url:item.querySelector('a').href, description:item.querySelector('p').textContent, type:item.querySelector('small').textContent.split(' · ').slice(0,-1).join(' · '), period:item.querySelector('small').textContent.split(' · ').at(-1)}))), content.home.additionalProjects.items);
+        assert.equal(await page.$('#additional-projects'), null);
+        const expectedExtras = [
+          ...content.resume.extras.map(x => ({title:x.title, badge:x.badge, description:x.desc})),
+          ...content.home.additionalProjects.items.map(x => ({title:x.name, badge:`${x.type} · ${x.period}`, description:x.description}))
+        ].sort((a,b) => b.badge.match(/\d{4}\.\d{2}/g).sort().at(-1).localeCompare(a.badge.match(/\d{4}\.\d{2}/g).sort().at(-1)));
+        assert.deepEqual(await page.$$eval('#activities .cv-extra', items => items.map(item => ({title:item.querySelector('strong').textContent, badge:item.querySelector('span').textContent, description:item.querySelectorAll('p')[1].textContent}))), expectedExtras);
         assert.equal(await page.$$eval('.home-highlights,.home-hero .profile-list',els=>els.length),0);
         assert.equal(await page.$('.home-profile,.home-portrait'),null);
         for (const id of ['fruition', 'pilltip']) {
