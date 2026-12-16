@@ -37,3 +37,4 @@ html[lang="en"] body{font-size:10px;line-height:1.55}html[lang="en"] .cv-case{ma
 .cv-group + .cv-group{break-before:page}
 
 .cv-evidence{margin-top:8px}.cv-evidence>h4{font-size:12.5px;color:#2b3f6b;break-after:avoid}.cv-evidence .cv-case{margin-left:8px}.cv-case h5{color:#22262e}
+.cv-rows dd b,.cv-extra p b{color:#2b3f6b}.cv-rows dd b{white-space:nowrap}

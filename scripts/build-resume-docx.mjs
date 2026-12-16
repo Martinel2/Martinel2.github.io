@@ -25,6 +25,8 @@ export async function buildResumeDocx(page, lang = 'ko') {
   await writeFile(`artifacts/resume-docx-source${suffix}.json`,JSON.stringify(text));
 
   const run=(text,o={})=>new TextRun({text,color:INK,...o});
+  // **글** 은 웹과 같이 굵은 남색으로 쓴다.
+  const rich=text=>text.split('\n').flatMap((line,i)=>line.split('**').map((part,j)=>run(part,{size:21,...(j%2?{bold:true,color:NAVY}:{}),...(i&&!j?{break:1}:{})})));
   const link=(text,url,o={})=>new ExternalHyperlink({link:url,children:[run(text,{color:NAVY,bold:true,underline:{},...o})]});
   const P=(children,o={})=>new Paragraph({children,...o});
   const h2=t=>P([run(t,{bold:true,size:27,color:NAVY})],{spacing:{before:300,after:120},keepNext:true,border:{bottom:{style:BorderStyle.SINGLE,size:6,color:'D5DBE4',space:3}}});
@@ -49,12 +51,13 @@ export async function buildResumeDocx(page, lang = 'ko') {
   if(R.highlights.length)body.push(h2(R.highlightsTitle));
   for(const x of R.highlights){
     body.push(P([run(x.title,{bold:true,size:22,color:NAVY})],{keepNext:true}));
-    body.push(P(x.desc.split('\n').map((line,i)=>run(line,{size:21,...(i?{break:1}:{})})),{spacing:{after:100}}));
+    body.push(P(rich(x.desc),{spacing:{after:100}}));
   }
   body.push(h2(R.projectsTitle));
   for(const g of R.groups){
     body.push(right([run(g.org,{bold:true,size:26,color:'1D2230'})],g.dates,{spacing:{before:160},keepNext:true}));
     body.push(P([run(g.role+' ',{bold:true,size:22,color:'39404D'}),link(R.detailLabel,base+'portfolio/'+g.id+'.html',{underline:undefined,size:20})],{keepNext:true}));
+    body.push(P([run(g.summary,{size:21})],{keepNext:true}));
     let category;
     for(const k of g.cases){
       if(k.category!==category){
@@ -62,7 +65,7 @@ export async function buildResumeDocx(page, lang = 'ko') {
         body.push(P([run(category,{bold:true,size:25,color:NAVY})],{spacing:{before:180,after:60},keepNext:true}));
       }
       body.push(P([run(k.title,{bold:true,size:22,color:INK})],{indent:{left:180},spacing:{before:100,after:60},keepNext:true}));
-      for(const [lab,txt] of k.rows)body.push(P([run(lab,{bold:true,size:19,color:LABEL}),new TextRun({children:[new Tab()]}),...txt.split('\n').map((line,i)=>run(line,{size:21,...(i?{break:1}:{})}))],
+      for(const [lab,txt] of k.rows)body.push(P([run(lab,{bold:true,size:19,color:LABEL}),new TextRun({children:[new Tab()]}),...rich(txt)],
         {indent:{left:860,hanging:680},tabStops:[{type:TabStopType.LEFT,position:860}],spacing:{after:40}}));
       if(k.href)body.push(P([link(R.caseDetailLabel+' ↗',base+k.href,{size:19})],{indent:{left:180},spacing:{after:60}}));
     }

@@ -2637,15 +2637,15 @@
     "highlights": [
       {
         "title": "I can identify and improve bottlenecks in AI quality.",
-        "desc": "I isolated evidence selection as the retrieval bottleneck and compared weight tuning with a selection model."
+        "desc": "I isolated evidence selection as the retrieval bottleneck and changed how evidence is judged, raising RAG answer accuracy **from 71.7% to 93.0%**."
       },
       {
         "title": "I can design approval and recovery for AI-driven data changes.",
-        "desc": "I required approval before document changes and designed record-based recovery of already committed changes on cancellation."
+        "desc": "I required approval before document changes and designed recovery of already committed changes on cancellation, verifying that **all 9 cancellation points returned to the original state**."
       },
       {
         "title": "I can reframe cost problems as data-processing problems.",
-        "desc": "I reduced repeated drug descriptions first and chose Batch API because the task did not need immediate responses."
+        "desc": "I reduced repeated drug descriptions first and chose Batch API, completing a conversion **estimated at about $200 for $11.18**."
       }
     ],
     "projectsTitle": "Projects",
@@ -2663,11 +2663,11 @@
             "rows": [
               [
                 "Decision",
-                "Relevant evidence existed among candidates but missed the top eight. Tuning retrieval weights produced similar scores, so I configured Jev to judge whether each candidate was needed for the question."
+                "Relevant evidence existed among candidates but missed the top eight. Tuning retrieval weights produced similar scores, so I applied a judgment model (Jev) that decides whether each candidate is needed for the question."
               ],
               [
                 "Results",
-                "- Answer accuracy: 71.7% → 93.0%\n- Evidence suitability: 70.0% → 95.4%"
+                "- Answer accuracy: **71.7% → 93.0%**\n- Evidence suitability: **70.0% → 95.4%**"
               ],
               [
                 "Evaluation",
@@ -2682,7 +2682,7 @@
             "rows": [
               [
                 "Scope",
-                "I used AnyDoc for body text and separate source-region processing for tables and formulas. Across 15 PDFs (111 pages) × 3 runs, body restoration reached 96.1% and table cells 99.3%. Claude created references and graded outputs without human review."
+                "I used a text extractor (AnyDoc) for body text and separate source-region processing for tables and formulas. Across 15 PDFs (111 pages) × 3 runs, restoration reached **96.1% for body text and 99.3% for table cells**. Claude created references and graded outputs without human review."
               ]
             ],
             "category": "AI quality improvement"
@@ -2697,7 +2697,7 @@
               ],
               [
                 "Improvement",
-                "I added quality evaluation and rewriting for omissions missed by format checks. On 30 self-authored, teammate-reviewed edit requests × 3 runs, success improved from 85.6% to 88.9%."
+                "I added quality evaluation and rewriting for omissions missed by format checks. On 30 self-authored, teammate-reviewed edit requests × 3 runs, success improved **from 85.6% to 88.9%**."
               ]
             ],
             "category": "Approval and recovery for AI data changes"
@@ -2712,7 +2712,7 @@
               ],
               [
                 "Verification",
-                "- Recovery in real workers without model or gateway calls\n- Original state restored at each of 9 cancellation points in a task involving 2 folders and 6 documents\n- Recovery resumed by a replacement worker with the same idempotency key after a lost response"
+                "- Recovery in real workers without calling the AI model again\n- Original state restored at each of 9 cancellation points in a task involving 2 folders and 6 documents\n- After a lost response, a replacement worker resumed recovery without duplicate execution (idempotency key)"
               ]
             ],
             "category": "Approval and recovery for AI data changes"
@@ -2728,7 +2728,8 @@
             ],
             "category": "Approval and recovery for AI data changes"
           }
-        ]
+        ],
+        "summary": "A service where AI organizes uploaded documents into a Wiki, answers questions with source evidence, and edits documents from natural-language requests. We ran an alpha test with about 30 users."
       },
       {
         "id": "pilltip",
@@ -2761,7 +2762,7 @@
               ],
               [
                 "Results",
-                "- Preserved drug-to-description mappings and full drug coverage\n- Data: about 1 GB → 326 MB\n- Estimated raw-processing cost: about $200; actual API spend: $11.18"
+                "- Preserved drug-to-description mappings and full drug coverage\n- Data: **about 1 GB → 326 MB**\n- Estimated raw-processing cost: about $200; **actual API spend: $11.18**"
               ],
               [
                 "Conditions",
@@ -2770,7 +2771,8 @@
             ],
             "category": "Cost reduction through processing design"
           }
-        ]
+        ],
+        "summary": "A service that explains drug information in plain language and helps users and their families check medication risks and manage schedules."
       }
     ],
     "extrasTitle": "Other projects and activities",
@@ -2825,7 +2827,7 @@
       },
       {
         "category": "Backend",
-        "items": "Python, FastAPI, Java, Spring Boot"
+        "items": "Java, Spring Boot, Python, FastAPI"
       },
       {
         "category": "Data, Infra",

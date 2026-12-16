@@ -552,3 +552,5 @@ summary{cursor:pointer}
 .cv-links{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}.cv-links a{color:var(--cv-navy)}
 
 .cv-evidence{margin-top:26px}.cv-evidence>h4{font-size:19px;color:var(--cv-navy);margin:0}.cv-evidence .cv-case{margin-left:12px;margin-top:14px}.cv-case h5{color:var(--cv-ink,#22262e)}
+.cv-summary{font-size:16px;line-height:1.7;margin:0 0 4px}
+.cv-rows dd b,.cv-extra p b{color:var(--cv-navy)}
