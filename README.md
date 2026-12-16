@@ -194,7 +194,7 @@ npm run cover:watch    # 저장할 때마다 다시 빌드
 `npm run build`는 두 종류의 PDF를 한국어와 영어로 생성합니다.
 
 - `portfolio.pdf`: 14쪽 제출용 요약. 편집 원고는 `scripts/build-portfolio-summary.mjs`, 스타일은 `templates/portfolio-summary.css`입니다. 쪽마다 왼쪽에서 오른쪽으로 이어지는 도식을 두고 문제 상황, 판단과 선택 이유, 검증 결과를 그 아래에 개조식으로 붙입니다. 색과 글꼴은 소개 페이지와 같은 값을 씁니다.
-- `portfolio-detailed.pdf`: 웹의 전체 사례로 생성하는 상세본. 기존 `content.json` / `content.en.json`을 사용합니다.
+- `portfolio-detailed.pdf`: 웹의 전체 사례로 생성하는 79쪽 상세본. 포트폴리오 페이지의 버튼으로 받습니다. 기존 `content.json` / `content.en.json`을 사용합니다.
 
 제출본은 웹을 자동 축약하지 않는 별도 편집본입니다. 원자료의 수치나 조건이 바뀌면 제출본의 해당 표와 문장도 함께 검토해야 합니다. 실제 프로젝트 화면은 기존 프로젝트 gallery에서 가져옵니다. 각 사례에는 상세 웹 링크가 있습니다. 빌드가 이미지 디코딩, 페이지 수, 본문 경계 초과를 검사하며 자동 글자 축소나 내용 숨김은 사용하지 않습니다.
 

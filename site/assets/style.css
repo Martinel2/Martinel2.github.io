@@ -251,6 +251,7 @@ body:has(.project-dialog[open]){overflow:hidden}
 .profile-summary{font-size:16px;line-height:1.7;margin:18px 0}
 .pdf-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .pdf-buttons .button.pdf-button{flex:1;padding:0 14px}
+.engineering-profile .pdf-buttons .button.pdf-button{flex-basis:100%}
 .pdf-buttons .button.pdf-button[href^="resume.pdf"]{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
 .pdf-buttons .button.pdf-button[href^="resume.pdf"] img{filter:brightness(0) invert(1)}
 
