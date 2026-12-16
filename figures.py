@@ -51,7 +51,7 @@ LAYOUTS = {
     'choose-cancel': ('ask@70,1 x@260,0r- x@260,1r- check@260,2r*', '0.1 0.2 0=3'),
     'choose-profile': ('ask@70,1 x@260,0r- pause@260,1r- check@260,2r*', '0.1 0.2 0=3'),
     'fixed-search': ('search@95,0 link@285,0 list@475,0* docs@665,0 pause@190,1- doc@570,1-', '0>1 1=2 2>3'),
-    'skill-flow': ('user@60,0 ai@230,0 shield@400,0 db@570,0* user@60,1 route@190,1 doc@320,1 shield@450,1 ask@580,1 check@700,1* folder@320,2 x@700,2-',
+    'skill-flow': ('user@60,0 ai@233,0 shield@407,0 db@580,0* user@60,1 route@190,1 doc@320,1 shield@450,1 ask@580,1 check@700,1* folder@320,2 x@700,2-',
                    '0>1 1>2 2=3 3v.5:0 4>5 5>6 5>10 6>7 7>8 10>8 8=9:1 8>11:2'),
     'skill-version': ('user@76,0 web@228,0 docs@380,0 tag@532,0 check@684,0*', '0>1 1>2 2>3 3=4'),
     'skill-check': ('search@130,0 user@380,0 shield@630,0*', '0>1 1=2'),
@@ -148,7 +148,7 @@ def graph(panel):
     centers = []
     for (_, _, row, side, _), block in zip(nodes, blocks):
         own = [size(b) for n, b in zip(nodes, blocks) if n[2] == row and n[3]]
-        centers.append(tops[int(row)] + max(52, *own) / 2 if side else (tops[int(row)] + tops[int(row) + 1]) / 2 + 28 if row % 1 else tops[row] + (max(56, *own) / 2 if own else 28))
+        centers.append(tops[int(row)] + max(52, *own) / 2 if side else (tops[int(row)] + tops[int(row) + 1]) / 2 + 28 if row % 1 else tops[row] + (max(52, *own) / 2 if own else 28))
     marks, parts = [], []
     for (name, x, _, side, color), block, y in zip(nodes, blocks, centers):
         marks.append(icon(name, x, y, color))
@@ -160,8 +160,8 @@ def graph(panel):
             marks.append(text(tx, ty - 1, value, 13, GRAY, False, anchor))
             ty += 17
     half = lambda i: 38 if nodes[i][0] == 'ask' else 31
-    # 글이 오른쪽에 있는 노드에서 나가는 선은 글이 끝난 곳에서 시작한다.
-    out = lambda i: 46 + max(text_width(v, z) for lines_, z in zip(blocks[i], (15.5, 13.5)) for v in lines_) if nodes[i][3] else half(i)
+    # 글이 오른쪽에 있는 노드에서 나가는 선은 같은 열에서 가장 긴 글이 끝난 곳에 맞춰 시작한다.
+    out = lambda i: 46 + max(text_width(v, z) for n, b in zip(nodes, blocks) if n[3] and n[1] == nodes[i][1] for lines_, z in zip(b, (15.5, 13.5)) for v in lines_) if nodes[i][3] else half(i)
     below = lambda i: centers[i] + (35 if nodes[i][3] else 37 + size(blocks[i]))
     for link in links.split():
         a, way, style, b, label = re.fullmatch(r'(\d+)([vdu]?)([>=.])(\d+)(?::(\d+))?', link).groups()
@@ -184,7 +184,7 @@ def graph(panel):
         elif y1 == y2:
             points, at = [(x1 + toward * out(a), y1), (x2 - toward * half(b), y2)], ((x1 + half(a) + x2 - half(b)) / 2, y1 - 9, 'middle')
         else:
-            points, at = [(x1 + half(a), y1), (gutter, y1), (gutter, y2), (x2 - half(b), y2)], (gutter - 6, y2 + 5, 'end')
+            points, at = [(x1 + out(a), y1), (gutter, y1), (gutter, y2), (x2 - half(b), y2)], (gutter - 6, y2 + 5, 'end')
         color = BLUE if style == '=' else INK
         parts.insert(len(parts) if style == '=' else 0, line(points, color, 2 if style == '=' else 1.6, style == '.', True))
         if label:
@@ -268,9 +268,9 @@ def evidence(panel):
     (pool, how), (cut, _), (answer, _), (jev, limit), (enough, _), (yes, cited), (no, _) = panel['items']
     chosen, found, missing = panel['labels']
     rows = ''.join(f'<rect x="1" y="{54 + i * 19}" width="120" height="13" fill="{PALE if i < 7 else "#fff"}" stroke="{BLUE if i == 8 else SKY if i < 7 else LINE}" stroke-width="{2.2 if i == 8 else 1.4}"/>' for i in range(10))
-    return svg(272, panel.get('title', ''), text(0, 18, pool, 15, INK, True), text(0, 38, how, 13, GRAY), rows, line([(0, 185), (134, 185)], dash=True),
+    return svg(272, panel.get('title', ''), text(0, 18, pool, 15, INK, True), text(0, 38, how, 13, GRAY), rows, line([(0, 184), (134, 184)], dash=True),
                text(140, 190, cut, 13), lines(140, 217, answer, 90, 14, BLUE, True),
-               f'<path d="M130 80C230 80 255 128 300 136M130 136C220 136 250 138 300 141" fill="none" stroke="{LINE}" stroke-width="1.6"/><path d="M232 212C270 210 270 150 300 147" fill="none" stroke="{BLUE}" stroke-width="2" marker-end="url(#arrow-blue)"/>',
+               line([(130, 79.5), (256, 79.5), (256, 142)], LINE), line([(150 + max(text_width(v, 14) for v in wrap(answer, 90, 14)), 212.5), (256, 212.5), (256, 142), (300, 142)], BLUE, 2, arrow=True),
                f'<circle cx="342" cy="142" r="38" fill="#fff" stroke="{INK}" stroke-width="2.2"/>', text(342, 148, jev, 19, INK, True, 'middle'), lines(342, 204, limit, 120, anchor='middle'),
                line([(384, 142), (466, 142)], arrow=True), lines(425, 130, chosen, 90, anchor='middle'), icon('ask', 504, 142), lines(548, 147, enough, 110, 14, INK, True),
                line([(504, 108), (504, 50), (620, 50)], BLUE, 2, arrow=True), text(516, 40, found, 13, BLUE, True), icon('doc', 648, 50, BLUE), text(680, 48, yes, 15, BLUE, True), lines(680, 67, cited, 78),
@@ -280,13 +280,12 @@ def evidence(panel):
 def undo(panel):
     """작업은 왼쪽에서 오른쪽으로 쌓이고, 복구는 파란 선을 따라 거꾸로 간다."""
     start, *steps, cancel, wait, back = panel['items']
-    parts = [lines(0, 44, start[0], 62, 15, INK, True), line([(66, 39), (112, 39)], arrow=True)]
+    parts = [line([(596, 68), (596, 157), (25, 157), (25, 72)], BLUE, 2.2, arrow=True), lines(0, 44, start[0], 62, 15, INK, True), line([(66, 39), (112, 39)], arrow=True)]
     for i, (title, _) in enumerate(steps):
         x = 150 + i * 112
         parts += [icon('doc' if i else 'folder', x, 39), lines(x, 88, title, 104, 14, INK, True, 'middle'), line([(x + 28, 39), (x + 82, 39)], arrow=True),
                   line([(x, 114), (x, 142)], dash=True), f'<circle cx="{x}" cy="157" r="13" fill="#fff" stroke="{BLUE}" stroke-width="2"/>', text(x, 162, str(len(steps) - i), 14, BLUE, True, 'middle')]
-    route = ''.join(line([(a, 157), (b, 157)], BLUE, 2.2) for a, b in zip([25] + [163 + i * 112 for i in range(4)], [137 + i * 112 for i in range(4)] + [596]))
-    parts += [icon('x', 596, 39), line([(596, 68), (596, 157)], BLUE, 2.2), route, line([(25, 157), (25, 72)], BLUE, 2.2, arrow=True)]
+    parts.append(icon('x', 596, 39))
     y = 24
     for title, body in (cancel, wait, back):
         color = BLUE if title == back[0] else INK
