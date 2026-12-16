@@ -42,18 +42,6 @@ try {
       }));
       assert.ok(labelLayout,'Resume labels must be inline; portfolio labels must stay above the text');
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `Overflow: ${width} ${route}`);
-      for(const c of content.cases.filter(c=>route===`/portfolio/${c.id}.html`)){
-        for(const [step,fields] of Object.entries(c.stepVisuals??{})){
-          const panels=Object.values(fields).flat();
-          const rendered=await page.$$eval(`#${c.id}-step-${step} .step-visual`,els=>els.map(el=>({title:el.querySelector('h5').textContent,rows:[...el.querySelectorAll('tbody tr')].map(row=>[...row.cells].map(cell=>cell.textContent)),items:[...el.querySelectorAll('.visual-cards>div,.visual-flow>div')].map(item=>[item.querySelector('b').textContent,item.querySelector('span').textContent])})));
-          assert.deepEqual(rendered,panels.map(p=>({title:p.title,rows:p.rows??[],items:p.items??[]})));
-        }
-        for(const [step,comparison] of Object.entries(c.experimentComparisons??{})){
-          const selector=`#${c.id}-step-${step} .step-comparison`;
-          assert.deepEqual(await page.$$eval(`${selector} tbody tr`,rows=>rows.map(row=>[...row.cells].map(cell=>cell.textContent))),comparison.rows);
-          assert.equal(await page.$eval(`${selector} .comparison-note`,el=>el.textContent),comparison.note);
-        }
-      }
       const broken = await page.$$eval('a[href^="#"]', links => links.filter(a => !document.getElementById(decodeURIComponent(a.hash.slice(1)))).map(a => a.hash));
       assert.deepEqual(broken, []);
       assert.equal(await page.$('.activity-gallery'),null);
@@ -161,11 +149,9 @@ try {
         assert.equal(await page.$$eval('.case', els => els.length), 1);
         assert.equal(await page.$$eval('.experiment-timeline > li', els => els.length), (c.designSteps || c.experiments).length);
         assert.ok(await page.$$eval('.toc a[href^="#"]', links => links.length > 0 && links.every(a => document.getElementById(a.hash.slice(1)))));
-        await page.waitForFunction(() => document.documentElement.dataset.diagrams === 'ready', { timeout: 60000 });
-        assert.equal(await page.$$eval('.mermaid svg', els => els.length), 1);
+        assert.equal(await page.$$eval('.diagram .figure-scroll svg', els => els.length), 1);
         const fits = await page.$$eval('.project-figure img', imgs => imgs.every(img => img.getBoundingClientRect().height <= Math.min(innerHeight * 0.72, 640) + 1));
         assert.ok(fits, 'Pictures must fit on screen');
-        assert.equal(await page.$$eval('.case table', els => els.length), Object.keys(c.experimentComparisons??{}).length + Number(Boolean(c.comparison)) + [...Object.values(c.stepVisuals??{}).flatMap(fields=>Object.values(fields).flat()),...(c.resultVisuals??[])].filter(panel=>panel.kind==='table').length);
         const hasSteps = (c.designSteps || c.experiments).length > 0;
         const labels = await page.$$eval('.experiment-timeline li:first-child strong', els => els.map(el => el.textContent));
         if (c.designSteps) assert.deepEqual(labels, ['problem','judgment','implementation','verification'].flatMap((key,i)=>c.designSteps[0][key]?[['문제 상황','판단','구현','확인한 결과'][i]]:[]));
@@ -185,9 +171,6 @@ try {
         assert.ok(Math.abs(lineBreaks.line - lineBreaks.height) < 2, 'Enter must preserve a line break');
         assert.ok(Math.abs(lineBreaks.paragraph - 2 * lineBreaks.height) < 2, 'Blank line must preserve paragraph spacing');
         }
-        await page.$eval('.diagram details', el => { el.open = true; });
-        assert.ok(await page.$eval('.diagram-source', el => el.textContent.includes('flowchart TD')));
-        await page.$eval('.diagram details', el => { el.open = false; });
         if (width === 1440) {
           const target = `#${c.id}-result`;
           await page.click(`.toc a[href="${target}"]`);
@@ -232,14 +215,6 @@ try {
   assert.equal(await page.$$eval('.case-item:not(.project-card)', els => els.length), content.cases.length, 'Core content must not require JS');
   await page.goto(base+'/portfolio/fruition-agent.html');
   assert.ok((await page.$eval('body', el => el.textContent)).includes(content.cases.find(c => c.id === 'fruition-agent').summary.slice(0, 20)) && await page.$$eval('.case-part', els => els.length) === 4, 'A case page must not require JS');
-  const context = await browser.createBrowserContext();
-  const offline = await context.newPage();
-  await offline.setRequestInterception(true);
-  offline.on('request', req => req.url().includes('mermaid@') ? req.abort() : req.continue());
-  await offline.goto(base+'/portfolio/fruition-agent.html');
-  await offline.waitForFunction(() => document.documentElement.dataset.diagrams === 'fallback');
-  assert.ok(await offline.$eval('.mermaid', el => el.textContent.includes('flowchart TD')));
-  await context.close();
   // Exercise the real generated analytics tag without sending test visits to Google.
   const fixtureCode = `import build; print(build.page('Check', 'Check', '<article class="case" id="case-check"><h2>Test case</h2></article><a class="resume-download" href="resume.pdf" download="resume.pdf">Download</a>'))`;
   const renderFixture = id => execFileSync('python3', ['-c', fixtureCode], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, GA_MEASUREMENT_ID: id } });
@@ -279,7 +254,7 @@ try {
   assert.equal(events.filter(args => args[1] === 'resume_download').length, 1);
   await analyticsContext.close();
   assert.deepEqual(errors, []);
-  console.log('PASS: desktop/mobile (1440/390/320), Mermaid diagrams for all cases, project and activity images, full-size image links, Jev cases, blog links, anchors, reading index, PDF download, no-JS content, CDN fallback and isolated analytics integration.');
+  console.log('PASS: desktop/mobile (1440/390/320), diagrams for all cases, project and activity images, full-size image links, Jev cases, blog links, anchors, reading index, PDF download, no-JS content and isolated analytics integration.');
 } finally {
   await browser.close();
   await new Promise(resolve => server.close(resolve));

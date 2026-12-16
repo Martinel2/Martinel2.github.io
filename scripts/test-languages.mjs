@@ -30,8 +30,7 @@ try{
    if(!route.startsWith('portfolio/'))assert.ok(documents.length);assert.ok(documents.every(path=>path.startsWith('/en/')));
    if(route==='portfolio.html')assert.equal(await page.$$eval('.case-item:not(.project-card)',els=>els.length),caseCount);
    if(route.startsWith('portfolio/')){
-    await page.waitForFunction(()=>document.documentElement.dataset.diagrams==='ready');
-    assert.equal(await page.$$eval('.mermaid svg',els=>els.length),1);
+    assert.equal(await page.$$eval('.diagram .figure-scroll svg',els=>els.length),1);
    }
    if(route===''){
     await page.click('.home-actions a[href^="resume.pdf"]');

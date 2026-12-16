@@ -8,6 +8,8 @@ from html import escape
 from itertools import groupby
 from pathlib import Path
 
+from figures import WIDE, figure
+
 ROOT = Path(__file__).resolve().parent
 SITE = ROOT / "site"
 ASSETS = SITE / "assets"
@@ -186,26 +188,12 @@ def page(title, description, body, resume=False, path=None, body_class=''):
     return html
 
 
-def comparison_html(table, label):
-    selected = lambda i: ' class="selected-choice"' if i == table.get('selectedColumn') else ''
-    headers = ''.join(f'<th scope="col"{selected(i)}>{escape(v)}</th>' for i, v in enumerate(table['columns']))
-    rows = ''.join('<tr>' + ''.join(f'<td{selected(i)}>{escape(v)}</td>' for i, v in enumerate(row)) + '</tr>' for row in table['rows'])
-    return f'<div class="table-scroll comparison" tabindex="0" role="region" aria-label="{escape(label)}"><table><thead><tr>{headers}</tr></thead><tbody>{rows}</tbody></table></div><p class="comparison-note">{escape(table["note"])}</p>'
-
-
 def step_field(value, label, panels):
     body = f'<p><strong>{label}</strong> {escape(value)}</p>' if value else ''
     visuals = ''
     for panel in panels:
-        if panel['kind'] not in ('table', 'cards', 'flow'):
-            raise ValueError(f'Unknown visual type: {panel["kind"]}')
-        title = f'<h5>{escape(panel["title"])}</h5>'
-        if panel['kind'] == 'table':
-            content = comparison_html(panel, panel['title'])
-        else:
-            items = ''.join(f'<div><b>{escape(title)}</b><span>{escape(text)}</span></div>' for title, text in panel['items'])
-            content = f'<div class="visual-{panel["kind"]}">{items}</div>'
-        visuals += f'<section class="step-visual">{title}{content}</section>'
+        note = f'<p class="comparison-note">{escape(panel["note"])}</p>' if panel.get('note') else ''
+        visuals += f'<section class="step-visual{" wide" if panel["kind"] in WIDE else ""}"><h5>{escape(panel["title"])}</h5>{figure(panel)}{note}</section>'
     return body + (f'<div class="step-visuals">{visuals}</div>' if len(panels) > 1 else visuals)
 
 
@@ -218,8 +206,7 @@ def case_html(c, i, fold_steps=True):
         steps = ''.join(f'<li id="{escape(c["id"])}-step-{n}"><h4>' + escape(step['title']) + '</h4>' + ''.join(field(n, key, step[key], label) for key, label in [('problem', '문제 상황'), ('judgment', '판단'), ('implementation', '구현'), ('verification', '확인한 결과')]) + '</li>' for n, step in enumerate(c['designSteps'], 1))
         process = f'<ol class="experiment-timeline">{steps}</ol>'
     elif iterative:
-        comparisons = {int(n): '<div class="step-comparison">' + comparison_html(t, c['short']) + '</div>' for n, t in c.get('experimentComparisons', {}).items()}
-        steps = ''.join(f'<li id="{escape(c["id"])}-step-{n}"><h4>{escape(title)}</h4>' + field(n, 'problem', problem, '문제 상황') + field(n, 'observed', observed, '시도와 결과') + comparisons.get(n, '') + field(n, 'judgment', judgment, '판단') + '</li>' for n, (title, problem, observed, judgment) in enumerate(c['experiments'], 1))
+        steps = ''.join(f'<li id="{escape(c["id"])}-step-{n}"><h4>{escape(title)}</h4>' + field(n, 'problem', problem, '문제 상황') + field(n, 'observed', observed, '시도와 결과') + field(n, 'judgment', judgment, '판단') + '</li>' for n, (title, problem, observed, judgment) in enumerate(c['experiments'], 1))
         process = f'<ol class="experiment-timeline">{steps}</ol>'
     else:
         rows = ''.join('<tr>' + ''.join(f'<td>{escape(v)}</td>' for v in row) + '</tr>' for row in c['options'])
@@ -234,15 +221,12 @@ def case_html(c, i, fold_steps=True):
     glance = ''.join(f'<div><strong>{escape(value)}</strong><span>{escape(label)}</span></div>' for label, value, note in c['metrics'])
     links = ''.join(f'<a class="text-link" href="{escape(link["url"])}">{escape(link["label"])} ↗</a>' for link in c.get('links', []))
     source = f'<p class="source">근거: {escape(c["source"])}</p>' if c.get('source') else ''
-    comparison = ''
-    if 'comparison' in c:
-        comparison = comparison_html(c['comparison'], c['short'] + ' 결과 비교')
     return f'''<article class="case" id="{escape(c['id'])}" aria-labelledby="{escape(c['id'])}-title">
 <header class="case-header"><div class="case-kicker"><span>CASE {i:02d}</span><span>{escape(c['project'])} / {escape(c['category'])}</span></div><h2 id="{escape(c['id'])}-title">{escape(c['title'])}</h2><p class="case-summary">{escape(c['summary'])}</p>{f'<div class="case-glance">{glance}</div>' if glance else ''}<p class="case-meta">{escape(c['period'])}</p>{tags(c['tags'])}</header>
 <section class="case-part" id="{escape(c['id'])}-background"><h3><span>01</span> 배경</h3><p>{escape(c['problem'])}</p>{f'<div class="case-expected"><strong>해결하면 얻는 것</strong><p>{escape(c["expected"])}</p></div>' if c.get('expected') else ''}</section>
 <section class="case-part" id="{escape(c['id'])}-process"><h3><span>02</span> {section_title}</h3>{fold(process)}</section>
-<section class="case-part" id="{escape(c['id'])}-structure"><h3><span>03</span> {'개선한 처리 흐름' if iterative else '구현과 구조'}</h3>{implementation}{picture(c['image']) if 'image' in c else ''}<figure class="diagram"><figcaption><span>ARCHITECTURE</span><span>Mermaid diagram</span></figcaption><div class="diagram-scroll" tabindex="0" role="region" aria-label="{escape(c['short'])} 구조도"><pre class="mermaid">{escape(c['diagram'])}</pre></div><p class="diagram-caption">{escape(c['diagramCaption'])}</p><details><summary>Mermaid 원문 보기</summary><pre class="diagram-source">{escape(c['diagram'])}</pre></details></figure></section>
-<section class="case-part" id="{escape(c['id'])}-result"><h3><span>04</span> 결과와 배운 점</h3><h4>{escape(c['resultTitle'])}</h4>{f'<p>{escape(c["result"])}</p>' if c["result"] else ""}{result_visuals}{f'<div class="result-metrics">{metrics}</div>' if metrics and not result_visuals else ''}{comparison}{f'<div class="limits"><strong>결과의 범위와 트레이드오프</strong><p>{escape(c["tradeoff"])}</p></div>' if c["tradeoff"] else ""}{next_step}{source}{links}</section>
+<section class="case-part" id="{escape(c['id'])}-structure"><h3><span>03</span> {'개선한 처리 흐름' if iterative else '구현과 구조'}</h3>{implementation}{picture(c['image']) if 'image' in c else ''}<figure class="diagram">{figure({**c['diagram'], 'title': c['short'] + ' 구조도'})}<figcaption class="diagram-caption">{escape(c['diagramCaption'])}</figcaption></figure></section>
+<section class="case-part" id="{escape(c['id'])}-result"><h3><span>04</span> 결과와 배운 점</h3><h4>{escape(c['resultTitle'])}</h4>{f'<p>{escape(c["result"])}</p>' if c["result"] else ""}{result_visuals}{f'<div class="result-metrics">{metrics}</div>' if metrics and not result_visuals else ''}{f'<div class="limits"><strong>결과의 범위와 트레이드오프</strong><p>{escape(c["tradeoff"])}</p></div>' if c["tradeoff"] else ""}{next_step}{source}{links}</section>
 </article>'''
 
 
@@ -312,7 +296,7 @@ def portfolio():
 <div id="work" class="work-anchor"></div>
 <div class="work-layout"><aside class="toc"><div class="toc-inner"><p class="eyebrow">목차 <span>{len(DATA['cases']):02d}</span></p><p class="toc-guide">{escape(DATA['overview']['readingOrder'])}</p><nav aria-label="프로젝트 목차">{contents}</nav><div class="toc-foot pdf-buttons"><a class="button pdf-button" href="resume.pdf" target="_blank" rel="noopener"><img src="assets/icons/file-text.svg" alt="" width="18" height="18">이력서 PDF</a><a class="button pdf-button" href="portfolio.pdf" target="_blank" rel="noopener"><img src="assets/icons/briefcase.svg" alt="" width="18" height="18">포트폴리오 PDF</a></div></div></aside><div class="cases">@@SECTIONS@@</div></div>
 '''
-    description = '김재형의 AI 엔지니어링 포트폴리오. Fruition과 Pilltip의 문제, 기술 선택, Mermaid 구조도, 평가 결과를 소개합니다.'
+    description = '김재형의 AI 엔지니어링 포트폴리오. Fruition과 Pilltip의 문제, 기술 선택, 구조도, 평가 결과를 소개합니다.'
     fill = lambda sections, href: re.sub(r'@@CASE:([a-z0-9-]+)@@', lambda m: href(m[1]), body.replace('@@SECTIONS@@', ''.join(sections)))
     # Every case on one page feeds the PDF deck; visitors get an index and one page per case.
     (SITE / 'portfolio-print.html').write_text(page('포트폴리오', description, fill(project_sections, lambda cid: '#' + cid), path='portfolio-print.html'))

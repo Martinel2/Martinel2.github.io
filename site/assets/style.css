@@ -350,14 +350,8 @@ td{padding:14px 12px;border-top:1px solid var(--line);vertical-align:top;width:2
 td:first-child{font-weight:600;color:var(--text);width:23%}
 td:last-child{width:25%;color:var(--primary)}
 .diagram{margin:26px 0 0}
-.diagram figcaption{display:none}
-.diagram-scroll{overflow-x:auto;padding:8px 0}
-.mermaid{margin:0;font-size:13px;white-space:pre-wrap;color:var(--text)}
-.mermaid svg{display:block;margin:auto;max-width:100%;height:auto}
 .diagram-caption{font-size:15px;color:var(--muted);line-height:1.6;padding:12px 4px 0}
-.diagram details{margin:10px 4px 0;font-size:14px;color:var(--muted)}
 summary{cursor:pointer}
-.diagram-source{overflow:auto;white-space:pre;font-size:13px;max-height:300px}
 .result-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin:28px 0}
 .result-metrics>div{padding:0}
 .result-metrics span{display:block;font-size:15px;color:var(--muted)}
@@ -365,8 +359,6 @@ summary{cursor:pointer}
 .result-metrics small{font-size:14px;color:var(--muted)}
 .case-part>.next{font-size:17px;margin-top:18px}
 .case-part>.source{font-size:14px;color:var(--muted);margin-top:20px}
-.comparison{margin-top:24px}
-.case-part>.comparison-note{font-size:14px;color:var(--muted);margin-top:11px}
 .project-role{font-size:17px}
 .project-role strong{color:var(--primary);margin-right:8px}
 
@@ -411,7 +403,6 @@ summary{cursor:pointer}
   .project-head{padding:36px 20px 84px}
   .case-part>p,.case-part li{font-size:17px}
   .result-metrics{grid-template-columns:1fr}
-  .diagram-scroll .mermaid svg{min-width:380px}
   .resume-shell{margin:40px 20px}
   .cv-header,.cv-job{flex-direction:column;align-items:flex-start;gap:4px}.cv-job>span{margin-left:0}.cv-rows{grid-template-columns:1fr}.cv-rows dd{margin-bottom:6px}.cv-two{flex-direction:column;gap:0}.cv-extra p:first-child,.cv-edu p:first-child,.cv-line{flex-wrap:wrap;gap:2px 10px}.cv-extra p>span,.cv-edu p>span,.cv-line>span:last-child{margin-left:0}.cv-contacts{line-height:1.9}
   .project-dialog{padding:20px}
@@ -428,14 +419,13 @@ summary{cursor:pointer}
   body,.sky{background:white;color:#111}
   h1,h2,h3,h4,strong{color:#111}
   main,.header,footer{max-width:none;margin:0}
-  .header nav,.skip,.resume-download,footer,.toc,.language-switch,.pdf-buttons,.diagram details,.hills{display:none!important}
+  .header nav,.skip,.resume-download,footer,.toc,.language-switch,.pdf-buttons,.hills{display:none!important}
   .case{break-before:page}
   .case-part{break-inside:auto}
   .work-layout{display:block}
   .image-expand{display:none}
   .project-figure,.result-metrics,.limits,.diagram{break-inside:avoid}
-  .mermaid svg{max-height:95mm;width:auto;max-width:100%}
-  .table-scroll,.diagram-scroll{overflow:visible}
+  .table-scroll,.figure-scroll{overflow:visible}
 }
 
 /* ---------- Portfolio index: projects, each followed by its cases as entries ---------- */

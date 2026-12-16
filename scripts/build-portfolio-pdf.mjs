@@ -6,22 +6,14 @@ import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
 
 // Build a 16:9 slide deck from the rendered portfolio page, so wording, translations
-// and Mermaid diagrams stay identical to the site: cover, contents, then per project an
+// and figures stay identical to the site: cover, contents, then per project an
 // overview and screens, and per case an opener, process, diagram and result slides.
 export async function buildPortfolioPdf(browser, lang='ko') {
   const dir=lang==='en'?'site/en':'site';
   const en=lang==='en';
   const page=await browser.newPage();
   await page.setViewport({width:1280,height:720});
-  const warnings=[];page.on('console',m=>{if(m.type()==='warn'||m.type()==='error')warnings.push(m.text());});
-  // The diagrams load from a CDN, so retry a transient failure before giving up.
-  let diagrams;
-  for(let attempt=0;attempt<3&&diagrams!=='ready';attempt++){
-    await page.goto(pathToFileURL(resolve(dir,'portfolio-print.html')).href,{waitUntil:'load'});
-    await page.waitForFunction(()=>document.documentElement.dataset.diagrams,{timeout:30000});
-    diagrams=await page.evaluate(()=>document.documentElement.dataset.diagrams);
-  }
-  if(diagrams!=='ready')throw Error('Mermaid diagrams did not render for the portfolio PDF: '+warnings.join(' | '));
+  await page.goto(pathToFileURL(resolve(dir,'portfolio-print.html')).href,{waitUntil:'load'});
 
   const data=await page.evaluate(base=>{
     const text=(root,sel)=>root.querySelector(sel)?.textContent.trim()??'';
@@ -52,15 +44,14 @@ export async function buildPortfolioPdf(browser, lang='ko') {
           summary:text(el,'.case-summary'),meta:text(el,'.case-meta'),tags:[...el.querySelectorAll('.tags span')].map(s=>s.textContent.trim()),
           backgroundTitle:heading(parts[0]),background:text(parts[0],':scope>p'),expectedTitle:text(parts[0],'.case-expected strong'),expected:text(parts[0],'.case-expected p'),
           processTitle:heading(parts[1]),steps:[...parts[1].querySelectorAll('.experiment-timeline>li')].map(li=>({title:text(li,'h4'),
-            content:[...li.children].filter(el=>el.tagName!=='H4').map(el=>el.outerHTML).join('')})),
+            words:[...li.children].filter(el=>el.tagName==='P').map(el=>el.outerHTML).join(''),figures:[...li.children].filter(el=>!['H4','P'].includes(el.tagName)).map(el=>el.outerHTML).join('')})),
           processTable:parts[1].querySelector('table')?.outerHTML??'',
-          diagramTitle:heading(parts[2]),svg:parts[2].querySelector('.mermaid svg')?.outerHTML??'',diagramCaption:text(parts[2],'.diagram-caption'),
-          image:parts[2].querySelector('.project-figure img')?.src??'',
+          diagramTitle:heading(parts[2]),figure:parts[2].querySelector('.figure-scroll').outerHTML,diagramCaption:text(parts[2],'.diagram-caption'),
+          image:parts[2].querySelector('.project-figure img')?.src??'',imageCaption:text(parts[2],'.project-figure figcaption'),
           resultHeading:heading(result),resultTitle:text(result,'h4'),result:[...result.querySelectorAll(':scope>p:not(.next):not(.source)')].map(p=>p.textContent.trim()),
           stats:[...el.querySelectorAll('.case-glance>div')].map(d=>[text(d,'span'),text(d,'strong')]),
-          resultVisuals:result.querySelector('.result-visuals')?.outerHTML??'',
+          resultVisuals:[...result.querySelectorAll('.result-visuals .step-visual')].map(el=>({html:el.outerHTML,wide:el.matches('.wide')})),
           metrics:[...result.querySelectorAll('.result-metrics>div')].map(d=>[text(d,'span'),text(d,'strong'),text(d,'small')]),
-          comparison:result.querySelector(':scope>.comparison table')?.outerHTML??'',
           limitsTitle:text(result,'.limits strong'),limits:text(result,'.limits p'),links:[...result.querySelectorAll(':scope>.text-link')].map(link)});
       }
     }
@@ -119,26 +110,22 @@ export async function buildPortfolioPdf(browser, lang='ko') {
       <div class="right"><div class="background"><span>${esc(it.backgroundTitle)}</span><p>${esc(it.background)}</p></div>${it.expected?`<div class="background expected"><span>${esc(it.expectedTitle)}</span><p>${esc(it.expected)}</p></div>`:''}
       ${stats.length?`<div class="stat">${stats.map(([l,v])=>`<div><small>${esc(l)}</small><strong>${esc(v)}</strong></div>`).join('')}</div>`:''}</div>`,`case-${caseNo}`));
     if(it.steps.length)slides.push(slide('process',section,`${head()}<h2 class="slide-title">${esc(it.processTitle)}</h2>
-      <div class="steps">${it.steps.map((s,i)=>`<article class="step"><h4><b>${i+1}</b><span>${esc(s.title)}</span></h4>${s.content}</article>`).join('')}</div>`));
+      <div class="steps">${it.steps.map((s,i)=>`<article class="step${s.figures?' drawn':''}"><h4><b>${i+1}</b><span>${esc(s.title)}</span></h4>${s.figures?`<div class="words">${s.words}</div><div class="figures">${s.figures}</div>`:s.words}</article>`).join('')}</div>`));
     else if(it.processTable)slides.push(slide('process result',section,`${head()}<h2 class="slide-title">${esc(it.processTitle)}</h2>${it.processTable}`));
     const metricCards=it.metrics.map(([l,v,n])=>`<div><small>${esc(l)}</small><strong>${esc(v)}</strong><em>${esc(n)}</em></div>`).join('');
     const longResult=it.result.join('\n').split('\n').length>7;
-    // Keep long result lists on their own slide instead of squeezing them beside the diagram.
-    if(it.svg&&!it.image&&!longResult){
-      slides.push(slide('analysis fit'+(it.resultVisuals?' visual-result':''),section,`${head(`${it.diagramTitle} | ${it.resultHeading}`)}
-        <div class="row"><div class="chart">${it.svg}</div><div class="summary"><h3>${esc(it.resultTitle)}</h3>
-        ${metricCards?`<div class="metrics">${metricCards}</div>`:''}${it.result.map(p=>`<p>${esc(p)}</p>`).join('')}${it.resultVisuals}${it.comparison}
-        ${it.limits?`<div class="limits"><strong>${esc(it.limitsTitle)}</strong><p>${esc(it.limits)}</p></div>`:''}${it.links.length?`<div class="links">${links(it.links)}</div>`:''}</div></div>`));
-      continue;
-    }
-    if(it.svg)slides.push(slide('diagram',section,`${head()}<h2 class="slide-title">${esc(it.diagramTitle)}</h2>
-      <div class="row"><div class="chart">${it.svg}</div><div class="side">${it.image?`<img src="${esc(it.image)}">`:''}<p${it.image?' class="caption"':''}>${esc(it.diagramCaption)}</p></div></div>`));
+    slides.push(slide('diagram',section,`${head()}<h2 class="slide-title">${esc(it.diagramTitle)}</h2>
+      <div class="row"><div class="chart">${it.figure}</div></div><p class="caption">${esc(it.diagramCaption)}</p>`));
+    if(it.image)slides.push(slide('gallery tall',section,`${head()}<div class="row"><img src="${esc(it.image)}"><p class="caption">${esc(it.imageCaption)}</p></div>`));
     const limits=it.limits?`<div class="limits"><strong>${esc(it.limitsTitle)}</strong><p>${esc(it.limits)}</p></div>`:'';
-    slides.push(slide('result'+(it.resultVisuals?' visual-result':''),section,`${head(it.resultHeading)}
-      <div class="row" style="margin-top:10px"><div class="left"><h3>${esc(it.resultTitle)}</h3>${it.result.map(p=>`<p>${esc(p)}</p>`).join('')}${it.resultVisuals}${it.comparison}
-      ${longResult?'':limits}${!longResult&&it.links.length?`<div class="links">${links(it.links)}</div>`:''}</div>
-      ${it.metrics.length?`<div class="metrics">${metricCards}</div>`:''}</div>
-      ${longResult?limits:''}${longResult&&it.links.length?`<div class="links">${links(it.links)}</div>`:''}`));
+    const closing=limits+(it.links.length?`<div class="links">${links(it.links)}</div>`:'');
+    // 좁은 막대 두 개는 나란히 놓고, 폭이 필요한 그림은 한 장씩 쓴다.
+    const visuals=it.resultVisuals, groups=visuals.some(v=>v.wide)?visuals.map(v=>[v]):visuals.length?[visuals]:[];
+    if(!groups.length)slides.push(slide('result',section,`${head(it.resultHeading)}
+      <div class="row" style="margin-top:10px"><div class="left"><h3>${esc(it.resultTitle)}</h3>${it.result.map(p=>`<p>${esc(p)}</p>`).join('')}${longResult?'':closing}</div>
+      ${metricCards?`<div class="metrics">${metricCards}</div>`:''}</div>${longResult?closing:''}`));
+    groups.forEach((group,i)=>slides.push(slide('result visual-result fit',section,`${head(it.resultHeading)}<h3>${esc(it.resultTitle)}${i?` (${L.continued})`:''}</h3>
+      ${i?'':it.result.map(p=>`<p>${esc(p)}</p>`).join('')}<div class="step-visuals${group.length===1?' one':''}">${group.map(v=>v.html).join('')}</div>${i===groups.length-1?closing:''}`)));
   }
   const css=await readFile('templates/portfolio-deck.css','utf8')+'\n'+await readFile('site/assets/portfolio-visuals.css','utf8');
   const baseHref=pathToFileURL(resolve(dir)+'/').href;
@@ -157,11 +144,16 @@ export async function buildPortfolioPdf(browser, lang='ko') {
       const next=()=>{const n=s.cloneNode(true);n.classList.remove('dense','denser');n.querySelector('.slide-title').textContent=s.querySelector('.slide-title').textContent+` (${label})`;
         g=n.querySelector('.steps');g.replaceChildren();cur.after(n);cur=n;};
       for(const card of cards){
-        if(g.children.length===2)next();
+        // 그림이 있는 단계는 그림을 크게 보여주려고 한 장을 혼자 쓴다.
+        if(g.children.length===2||g.children.length&&(card.matches('.drawn')||g.querySelector('.drawn')))next();
         g.append(card);g.style.setProperty('--cols',g.children.length);
         if(!fits(cur)&&g.children.length>1){card.remove();g.style.setProperty('--cols',g.children.length);next();g.append(card);g.style.setProperty('--cols',1);}
-        if(!fits(cur))cur.classList.add('dense');
-        if(!fits(cur))cur.classList.add('denser');
+        // 그림이 여러 개라 넘치면 글자를 줄이지 않고 마지막 그림부터 다음 장으로 넘긴다.
+        const first=cur,moved=[];
+        while(!fits(first)&&card.querySelectorAll('.step-visual').length>1){const last=[...card.querySelectorAll('.step-visual')].at(-1);moved.unshift(last);last.remove();}
+        if(!fits(first))first.classList.add('dense');
+        if(!fits(first))first.classList.add('denser');
+        if(moved.length){const rest=card.cloneNode(true);rest.classList.add('solo');rest.querySelector('.words').remove();rest.querySelector('.figures').replaceChildren(...moved);next();g.append(rest);g.style.setProperty('--cols',1);}
       }
     }
     // Page numbers go in first: they take width in the contents entries.

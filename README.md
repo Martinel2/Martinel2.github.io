@@ -2,10 +2,11 @@
 
 GitHub Pages용 정적 사이트. 공개 사이트: https://Martinel2.github.io/
 
-- `site/index.html`: 포트폴리오, 목차, 아홉 가지 사례와 Mermaid 구조도
+- `site/index.html`: 포트폴리오, 목차, 아홉 가지 사례와 구조도
 - `site/resume.html`: 이력서, 브라우저 인쇄를 통한 PDF 저장
-- `content.json`: 프로젝트별 본문과 Mermaid 원문
+- `content.json`: 프로젝트별 본문과 도식에 들어가는 글, 수치
 - `build.py`: 본문을 HTML로 생성. Python 표준 라이브러리만 사용
+- `figures.py`: `content.json`의 글과 수치로 막대, 꺾은선, 흐름 도식을 생성. 아이콘과 노드 배치(`LAYOUTS`)는 국문과 영문이 함께 사용
 - `site/assets/`: 스타일과 작은 UI 스크립트
 - `site/assets/projects/`: 발표 자료에서 추출한 제품 화면과 데이터 처리 산출물 (원본 크기 링크 제공)
 
@@ -17,13 +18,13 @@ python3 -m http.server 4173 --directory site
 # http://localhost:4173
 ```
 
-본문은 JavaScript 없이도 읽을 수 있습니다. Mermaid 11.12.0과 Pretendard 1.3.9는 고정 버전 CDN을 사용합니다. CDN 연결 실패 시 시스템 글꼴과 다이어그램 원문이 표시됩니다.
+본문은 JavaScript 없이도 읽을 수 있습니다. 도식은 빌드할 때 HTML과 SVG로 들어갑니다. Pretendard 1.3.9는 고정 버전 CDN을 사용하며, 연결 실패 시 시스템 글꼴로 표시됩니다.
 
 ## 수정과 확인
 
 내용은 `content.json`에서 수정한 후 빌드합니다. `overview`는 첫 화면 소개, `projects`는 프로젝트 소개, `cases`는 상세 경험, `resume`는 이력서, `writings`는 블로그 링크입니다. 이력서는 당근 지원용 이력서와 같은 사례형 구성(프로젝트별 사례와 `[라벨, 내용]` 줄, 그 밖의 활동, 기술, 학력, 자격증, 수상)이며 HTML은 `build.py`의 `resume_parts`가 만듭니다. 로컬에서 수정할 때는 생성된 HTML도 함께 커밋합니다.
 
-브라우저 편집은 [관리자 페이지](https://jaehyeong-velog-regions.velog-analytics.workers.dev/admin/)에서 합니다. 기존 통계 화면과 같은 관리자 계정으로 로그인합니다. 문장 수정 → 변경 확인 → 저장·배포 순서이며, 저장은 GitHub `content.json` 갱신과 Pages 자동 배포로 이어집니다. 토큰 최초 연결 방법은 `velog-analytics/README.md`를 참고하세요. 현재는 기존 항목의 문장·링크·Mermaid·사진 설명을 편집하며 항목 추가/삭제와 이미지 업로드는 지원하지 않습니다.
+브라우저 편집은 [관리자 페이지](https://jaehyeong-velog-regions.velog-analytics.workers.dev/admin/)에서 합니다. 기존 통계 화면과 같은 관리자 계정으로 로그인합니다. 문장 수정 → 변경 확인 → 저장·배포 순서이며, 저장은 GitHub `content.json` 갱신과 Pages 자동 배포로 이어집니다. 토큰 최초 연결 방법은 `velog-analytics/README.md`를 참고하세요. 현재는 기존 항목의 문장·링크·도식의 글·사진 설명을 편집하며 항목 추가/삭제와 이미지 업로드는 지원하지 않습니다.
 
 ```sh
 npm ci
@@ -32,7 +33,7 @@ npm run build
 npm test
 ```
 
-테스트는 임시 HTTP 서버를 시작해 데스크톱·모바일 레이아웃, 이미지 로딩·확대 링크, Jev 사례, 블로그 링크, Mermaid, 목차, 인쇄 버튼, JavaScript 비활성화와 CDN 실패를 확인합니다. `artifacts/`에 화면과 인쇄 PDF가 남습니다.
+테스트는 임시 HTTP 서버를 시작해 데스크톱·모바일 레이아웃, 이미지 로딩·확대 링크, Jev 사례, 블로그 링크, 도식, 목차, 인쇄 버튼, JavaScript 비활성화를 확인합니다. `artifacts/`에 화면과 인쇄 PDF가 남습니다.
 
 ## 배포
 
@@ -73,7 +74,7 @@ GitHub 저장소 `Martinel2/Martinel2.github.io`의 Settings → Pages → Sourc
 - Rhwp: PR #1213은 병합, #1351은 제출로 구분했습니다. 확인 기준 2026-09-22.
 - Pilltip 검색 응답은 최대 5~7초 → 평균 0.8초가 맞습니다(0.8ms 아님, 2026-10-07 본인 확인). 총 PR 병합 횟수 등 자료 간 해석이 다른 수치는 대표 성과에서 제외했습니다.
 - 이력서 사례의 라벨은 당근 이력서와 같은 `문제`·`판단`·`선택`·`결과`·`결정`(영문 `Problem`·`Judgment`·`Choice`·`Result`·`Decision`)을 씁니다.
-- Mermaid는 기존 자료의 처리 흐름을 설명하기 위해 작성했습니다. 개념도인 경우 본문에 표시했습니다.
+- 도식은 기존 자료의 처리 흐름을 설명하기 위해 작성했습니다. 개념도인 경우 본문에 표시했습니다.
 - 전화번호, 주소, 증명서, 지원 회사별 지원동기와 근거 파일 경로는 저장소에 넣지 않습니다. 지원동기와 근거 기록은 `local/`에서만 관리합니다.
 
 ## 이미지와 블로그 출처
@@ -87,9 +88,8 @@ GitHub 저장소 `Martinel2/Martinel2.github.io`의 Settings → Pages → Sourc
 
 ## 참고한 사이트
 
-- [강동호 포트폴리오](https://resume.dongholab.com/portfolio/ko/): 이력서·포트폴리오 분리, 엔지니어링 프로필, 고정 목차, Mermaid
+- [강동호 포트폴리오](https://resume.dongholab.com/portfolio/ko/): 이력서·포트폴리오 분리, 엔지니어링 프로필, 고정 목차, 구조도
 - [이정현 포트폴리오](https://jhyungit.github.io/): 문제와 해결 접근, 선택 이유와 결과를 연결하는 설명 방식
-- [Mermaid 사용 안내](https://mermaid.js.org/config/usage.html)
 - [GitHub Pages 안내](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site)
 
 레퍼런스의 코드·이미지·개인 경력은 복제하지 않았습니다.
@@ -120,7 +120,7 @@ GitHub 저장소 `Martinel2/Martinel2.github.io`의 Settings → Pages → Sourc
 
 ## 포트폴리오의 큰 틀
 
-상단 개요(제목·소개·세 가지 주요 경험의 개조식 목록)와 간결한 개발자 프로필 → 목차 → 프로젝트 소개 및 개별 사례 순서입니다. 별도의 광고형 히어로·대표 성과 카드·제품 갤러리는 두지 않습니다. 참고 화면은 각 프로젝트 소개에서 담당 범위 설명과 함께 바로 보여주며, 상세 사례는 문제 → 대안·선택 이유 → 구현·Mermaid → 결과 순서를 유지합니다.
+상단 개요(제목·소개·세 가지 주요 경험의 개조식 목록)와 간결한 개발자 프로필 → 목차 → 프로젝트 소개 및 개별 사례 순서입니다. 별도의 광고형 히어로·대표 성과 카드·제품 갤러리는 두지 않습니다. 참고 화면은 각 프로젝트 소개에서 담당 범위 설명과 함께 바로 보여주며, 상세 사례는 문제 → 대안·선택 이유 → 구현·구조도 → 결과 순서를 유지합니다.
 
 - 공개 본문에서는 내부 평가 자료의 이름·개수만 제시하지 않습니다. 검색 사례는 질문의 맥락 손실 → 입력·순위 계산 변경 → 정답을 먼저 찾은 질문 수로 설명하며, 원본 평가 세부사항은 근거 기록으로만 보존합니다. 사용자가 삭제한 내부 용어를 근거 보강 목적으로 다시 본문에 넣지 않습니다.
 

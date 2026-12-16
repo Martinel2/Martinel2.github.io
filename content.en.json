@@ -18,7 +18,44 @@
       ],
       "problem": "Hybrid search missed needed evidence or attached evidence to unanswerable questions. Because accurate information was central to the service, I inspected each stage and found that correct evidence was present among candidates but missed the top 8 for 76 of 90 questions. The pipeline needed to select relevant evidence and recognize when none existed.",
       "expected": "If the evidence is wrong, the whole answer cannot be trusted, and users who lose trust do not come back. Giving the needed information with accurate evidence is the core of this product, so accuracy has to be high for users to trust it, keep using it and pay again.",
-      "diagram": "flowchart TD\n Q[User question] --> S[Collect semantic and keyword search candidates]\n S --> C[Top 200 candidates]\n C --> J[Jev selects evidence in up to 8 parallel batches]\n J --> E{Sufficient evidence?}\n E -->|Yes| A[Pass selected evidence to answer generation]\n E -->|No| N[No evidence]\n",
+      "diagram": {
+        "kind": "evidence",
+        "items": [
+          [
+            "Top 200 candidates",
+            "Semantic + keyword search"
+          ],
+          [
+            "Top-8",
+            ""
+          ],
+          [
+            "Right evidence",
+            ""
+          ],
+          [
+            "Jev",
+            "Up to 8 parallel batches"
+          ],
+          [
+            "Enough?",
+            ""
+          ],
+          [
+            "Answer",
+            "Uses selected evidence"
+          ],
+          [
+            "No evidence",
+            ""
+          ]
+        ],
+        "labels": [
+          "Selects",
+          "Yes",
+          "No"
+        ]
+      },
       "diagramCaption": "The evidence selection structure in production. Reference answers are not fed into retrieval or the model; they are used only to evaluate selections.",
       "resultTitle": "Accuracy gains and latency / cost tradeoffs",
       "result": "",
@@ -84,43 +121,11 @@
           "The new evidence reversed my earlier decision not to reduce candidates further. In routing with few choices, Jev and LLM accuracy was similar (91.8%, 92.2%); the advantage was latency, 3.42s → 0.51s."
         ]
       ],
-      "experimentComparisons": {
-        "4": {
-          "columns": [
-            "Parallel batches",
-            "Median selection time",
-            "Evidence sufficient"
-          ],
-          "rows": [
-            [
-              "4",
-              "2.066 s",
-              "37 / 42"
-            ],
-            [
-              "6",
-              "1.165 s",
-              "38 / 42"
-            ],
-            [
-              "8",
-              "0.945 s",
-              "36 / 42"
-            ],
-            [
-              "10",
-              "0.886 s",
-              "37 / 42"
-            ]
-          ],
-          "note": "Evidence sufficiency was graded on the 42 questions whose selections changed; the differences were small."
-        }
-      },
       "stepVisuals": {
         "1": {
           "observed": [
             {
-              "kind": "table",
+              "kind": "bars",
               "title": "Request routing comparison",
               "columns": [
                 "Measure",
@@ -153,19 +158,24 @@
           ],
           "judgment": [
             {
-              "kind": "cards",
               "title": "Alternatives for evidence selection",
+              "kind": "graph",
+              "layout": "choose-selector",
               "items": [
                 [
-                  "GPT selection · deferred",
+                  "How to select evidence",
+                  ""
+                ],
+                [
+                  "GPT selection, deferred",
                   "About 2.5× the cost on identical choices; latency made hundreds of checks expensive."
                 ],
                 [
-                  "Search weights · limited",
+                  "Search weights, limited",
                   "Hybrid-weight and RRF tuning produced similar scores."
                 ],
                 [
-                  "Jev selection · chosen",
+                  "Jev selection, chosen",
                   "One weight could not distinguish Korean expressions across domains; judge each candidate’s relevance."
                 ]
               ]
@@ -175,7 +185,7 @@
         "2": {
           "observed": [
             {
-              "kind": "table",
+              "kind": "bars",
               "title": "Full-corpus inspection: quality and latency",
               "columns": [
                 "Metric",
@@ -201,7 +211,7 @@
         "3": {
           "observed": [
             {
-              "kind": "table",
+              "kind": "bars",
               "title": "Quality and latency on identical candidates",
               "columns": [
                 "Metric",
@@ -227,53 +237,34 @@
         "5": {
           "observed": [
             {
-              "kind": "table",
+              "kind": "bars",
               "title": "Reference retention by candidate count",
               "columns": [
                 "Candidates / measure",
                 "BGE-M3",
-                "Blend",
-                "RRF",
-                "Alternating union"
+                "Blend"
               ],
               "rows": [
                 [
-                  "100 candidates: all citations retained",
+                  "100 candidates",
                   "74/80",
-                  "63/80",
-                  "63/80",
-                  "65/80"
+                  "63/80"
                 ],
                 [
-                  "300+ candidates: all citations retained",
+                  "300+ candidates",
                   "79/80",
-                  "78/80",
-                  "—",
-                  "—"
-                ],
-                [
-                  "MRR@500",
-                  "0.1811",
-                  "0.1245",
-                  "—",
-                  "—"
-                ],
-                [
-                  "Median citation rank",
-                  "19",
-                  "40",
-                  "—",
-                  "—"
+                  "78/80"
                 ]
               ],
-              "note": "97 citation groups / 80 answerable questions, evaluated from saved scores. Blend: embedding 0.75 + normalized BM25 0.25. —: not reported in this comparison."
+              "note": "97 citation groups / 80 answerable questions, evaluated from saved scores. Bars count questions with all citations retained. Blend: embedding 0.75 + normalized BM25 0.25. At 100 candidates, RRF kept 63/80 and alternating union 65/80. BGE-M3 vs blend: MRR@500 0.1811 vs 0.1245, median citation rank 19 vs 40.",
+              "selected": 0
             }
           ]
         },
         "6": {
           "observed": [
             {
-              "kind": "table",
+              "kind": "bars",
               "title": "① Real-document evaluation: Jev off → on",
               "columns": [
                 "Metric",
@@ -295,7 +286,7 @@
               "note": "11 public documents; 100 questions authored by me and reviewed with the team × 3 runs. gpt-6-luna used consistently for execution and grading."
             },
             {
-              "kind": "table",
+              "kind": "batches",
               "title": "② Fixing duplicate request-size counting",
               "columns": [
                 "Metric",
@@ -322,40 +313,81 @@
               "note": "Separate 20-question set × 3 runs. Fixed unnecessary fragmentation of candidate batches."
             },
             {
-              "kind": "table",
+              "kind": "trend",
               "title": "③ Choosing the candidate count",
               "columns": [
                 "Candidates",
-                "300",
-                "200 · chosen",
-                "150",
-                "100"
+                "Reference-citation recall",
+                "Evidence sufficiency"
               ],
               "rows": [
                 [
-                  "Evidence sufficiency",
-                  "95.0%",
-                  "95.4%",
-                  "95.0%",
+                  "300",
+                  "0.873",
                   "95.0%"
                 ],
                 [
-                  "Reference-citation recall",
-                  "0.873",
+                  "200",
                   "0.868",
+                  "95.4%"
+                ],
+                [
+                  "150",
                   "0.849",
-                  "0.808"
+                  "95.0%"
+                ],
+                [
+                  "100",
+                  "0.808",
+                  "95.0%"
                 ]
               ],
               "note": "Chose 200 to retain recall and reduce candidate-proportional cost by about one third.",
-              "selectedColumn": 2
+              "selected": 1
+            }
+          ]
+        },
+        "4": {
+          "observed": [
+            {
+              "kind": "trend",
+              "title": "Selection time by parallel batches",
+              "columns": [
+                "Parallel batches",
+                "Median selection time",
+                "Evidence sufficient"
+              ],
+              "rows": [
+                [
+                  "4",
+                  "2.066 s",
+                  "37 / 42"
+                ],
+                [
+                  "6",
+                  "1.165 s",
+                  "38 / 42"
+                ],
+                [
+                  "8",
+                  "0.945 s",
+                  "36 / 42"
+                ],
+                [
+                  "10",
+                  "0.886 s",
+                  "37 / 42"
+                ]
+              ],
+              "selected": 2,
+              "note": "Evidence sufficiency was graded on the 42 questions whose selections changed; the differences were small."
             }
           ]
         }
       },
       "resultVisuals": [
         {
-          "kind": "table",
+          "kind": "bars",
           "title": "Same questions and answer model",
           "columns": [
             "Metric",
@@ -364,37 +396,37 @@
           ],
           "rows": [
             [
-              "Accuracy · Jev off/on",
-              "71.7% · 215/300",
-              "93.0% · 279/300"
+              "Accuracy, Jev off/on",
+              "71.7% (215/300)",
+              "93.0% (279/300)"
             ],
             [
-              "Evidence sufficiency · off/on",
-              "70.0% · 168/240",
-              "95.4% · 229/240"
+              "Evidence sufficiency, off/on",
+              "70.0% (168/240)",
+              "95.4% (229/240)"
             ],
             [
-              "Wrong answers · plain/Wiki",
-              "7.3% · 22/300",
-              "1.0% · 3/300"
+              "Wrong answers, plain/Wiki",
+              "7.3% (22/300)",
+              "1.0% (3/300)"
             ],
             [
-              "Unsupported claims · plain/Wiki",
+              "Unsupported claims, plain/Wiki",
               "4.9%",
               "1.9%"
             ],
             [
-              "Mean E2E · plain/Wiki",
+              "Mean E2E, plain/Wiki",
               "4.3 s",
               "5.5 s"
             ],
             [
-              "Correct refusals · plain/Wiki",
+              "Correct refusals, plain/Wiki",
               "60/60",
               "57/60"
             ],
             [
-              "Cost / 1,000 · Jev off/on",
+              "Cost / 1,000, Jev off/on",
               "$0.19–0.35",
               "~$2.7"
             ]
@@ -402,31 +434,35 @@
           "note": "100 questions I wrote and reviewed with my team × 3 runs. Evidence sufficiency: answerable from selected evidence alone. Cost estimated from actual tokens and prices."
         },
         {
-          "kind": "table",
           "title": "Architecture and limits",
-          "columns": [
-            "Area",
-            "Decision / scope"
-          ],
-          "rows": [
+          "kind": "graph",
+          "layout": "fixed-search",
+          "items": [
             [
-              "Fixed flow",
-              "Semantic/keyword search + Wiki traversal; separate answers, evidence, related pages and paths"
+              "Semantic and keyword search",
+              ""
+            ],
+            [
+              "Wiki graph traversal",
+              ""
+            ],
+            [
+              "Final selection",
+              "Separate from retrieval, so it can be replaced"
+            ],
+            [
+              "Separate outputs",
+              "Answers, evidence, related pages and paths"
             ],
             [
               "Query Agent deferred",
               "Cost and hallucination risk; adopt when replanning is needed. Fewer calls and easier failure tracing for now"
             ],
             [
-              "Replaceable selector",
-              "Retrieval and final selection remain separate"
-            ],
-            [
               "Earlier adoption",
               "9 papers; coverage 66.25% → 91.25%. Different questions and grading: not directly comparable"
             ]
-          ],
-          "note": ""
+          ]
         }
       ]
     },
@@ -451,7 +487,65 @@
       ],
       "problem": "Users repeated different tasks, so I could not build every feature in advance, and format or scope checks alone could not catch missing requirements or awkward wording in AI edits. Inconsistent results made the service inconvenient and harder to trust. Because users prepaid API costs, I judged that an unreliable experience could keep them from paying again.",
       "expected": "Users who feel their prepaid costs are wasted on rework from unstable AI edits hesitate to pay again. Results must be stable and documents must not change before approval for users to trust repeated tasks to the service and keep using it.",
-      "diagram": "flowchart TD\n U[User describes a recurring task] --> S[Draft Skill, mask personal data and check prompt injection]\n S --> P[User review and recheck on publication]\n P --> K[Store reusable instructions]\n Q[User requests document work] --> R[Router selects task and conditions]\n K -. Reuse when needed .-> R\n R --> E[Edit while preserving goal and scope]\n R --> F[Plan folder organization and compare with request]\n E --> V[Check format, edit scope, personal data and injection]\n V --> D[Show validated changes and diff]\n F --> D\n D --> A{User approval}\n A -->|Approve| W[Apply edits or organize folders]\n A -->|Cancel| N[Keep originals]",
+      "diagram": {
+        "kind": "graph",
+        "layout": "skill-flow",
+        "items": [
+          [
+            "Recurring task",
+            "User describes it"
+          ],
+          [
+            "Skill draft",
+            "Written by AI"
+          ],
+          [
+            "Input checks",
+            "Personal data masking, prompt injection"
+          ],
+          [
+            "Saved instructions",
+            "User review, recheck on publication"
+          ],
+          [
+            "Document request",
+            ""
+          ],
+          [
+            "Router",
+            "Selects task and conditions"
+          ],
+          [
+            "Edit",
+            "Keeps goal and scope"
+          ],
+          [
+            "Check draft",
+            "Format, scope, personal data, injection"
+          ],
+          [
+            "User approval",
+            "Shows the diff"
+          ],
+          [
+            "Apply change",
+            ""
+          ],
+          [
+            "Folder plan",
+            "Compared with the request"
+          ],
+          [
+            "Keep original",
+            ""
+          ]
+        ],
+        "labels": [
+          "Reused when needed",
+          "Yes",
+          "Cancel"
+        ]
+      },
       "diagramCaption": "User-defined instructions and the document workflow that uses them. Executors do not reclassify the task; they validate proposed changes and apply them after user approval.",
       "resultTitle": "Approval boundary, corrected evaluation and bounded rewrites",
       "result": "",
@@ -522,7 +616,7 @@
         "4": {
           "verification": [
             {
-              "kind": "table",
+              "kind": "rank",
               "title": "Input size by document length",
               "columns": [
                 "Document",
@@ -548,7 +642,7 @@
         "6": {
           "verification": [
             {
-              "kind": "table",
+              "kind": "bars",
               "title": "Before and after evaluator correction",
               "columns": [
                 "Metric",
@@ -558,8 +652,8 @@
               "rows": [
                 [
                   "Successful edits",
-                  "77/90 · 85.6%",
-                  "80/90 · 88.9%"
+                  "77/90 (85.6%)",
+                  "80/90 (88.9%)"
                 ],
                 [
                   "Final failures after internal pass",
@@ -570,19 +664,27 @@
               "note": "gpt-6-luna, 30 edit requests × 3 runs."
             },
             {
-              "kind": "table",
+              "kind": "rank",
               "title": "Results by scope and remaining weakness",
               "columns": [
-                "Selection",
-                "Whole document",
-                "Append",
-                "Current section"
+                "Scope",
+                "Successful edits"
               ],
               "rows": [
                 [
-                  "18/18",
-                  "17/18",
-                  "16/18",
+                  "Selection",
+                  "18/18"
+                ],
+                [
+                  "Whole document",
+                  "17/18"
+                ],
+                [
+                  "Append",
+                  "16/18"
+                ],
+                [
+                  "Current section",
                   "29/36"
                 ]
               ],
@@ -593,39 +695,40 @@
         "1": {
           "implementation": [
             {
-              "kind": "table",
               "title": "From authoring to version retention",
-              "columns": [
-                "Stage / concern",
-                "Behavior / evidence"
-              ],
-              "rows": [
+              "kind": "graph",
+              "layout": "skill-version",
+              "items": [
                 [
-                  "Define",
-                  "The AI turns a natural-language request into a reusable Skill written in Markdown."
+                  "Request",
+                  "Natural language, turned into a Markdown Skill"
                 ],
                 [
-                  "Publish",
-                  "When the user reviews, edits and publishes the draft, the Skill and its version are saved."
+                  "Review, publish",
+                  "User edits the draft; Skill and version are saved"
                 ],
                 [
-                  "Version",
-                  "Published Skills are never overwritten; each is appended as an immutable version, with a separate pointer to the version to run."
+                  "New version",
+                  "Immutable, never overwritten"
                 ],
                 [
-                  "Effect",
-                  "This makes it traceable which run used which version, and the previous definition remains if a new version breaks."
+                  "Run pointer",
+                  "Kept separately from versions"
+                ],
+                [
+                  "Old one kept",
+                  "Each run is traceable to its version, even if a new one breaks"
                 ]
-              ],
-              "note": ""
+              ]
             }
           ]
         },
         "2": {
           "implementation": [
             {
-              "kind": "flow",
               "title": "Input checks → user correction → publish checks",
+              "kind": "graph",
+              "layout": "skill-check",
               "items": [
                 [
                   "1. Input and references",
@@ -644,16 +747,13 @@
           ],
           "verification": [
             {
-              "kind": "table",
               "title": "Validation scope and observed behavior",
-              "columns": [
-                "Stage / concern",
-                "Behavior / evidence"
-              ],
-              "rows": [
+              "kind": "graph",
+              "layout": "skill-tests",
+              "items": [
                 [
                   "Coverage",
-                  "25 risky phrases / six categories, plus personal data and credentials"
+                  "25 risky phrases in six categories, plus personal data and credentials"
                 ],
                 [
                   "Before calls",
@@ -661,37 +761,37 @@
                 ],
                 [
                   "Source match",
-                  "Verified flagged phrase positions against the original"
+                  "Flagged positions verified against the original"
+                ],
+                [
+                  "User choice",
+                  "Shows source and location → manual edit or regeneration"
                 ],
                 [
                   "Publish",
                   "Blocked a newly added email without saving"
-                ],
-                [
-                  "User choice",
-                  "Show source and flagged location → manual edit or regeneration"
                 ]
-              ],
-              "note": ""
+              ]
             }
           ]
         },
         "5": {
           "implementation": [
             {
-              "kind": "table",
               "title": "Tracing boundaries and data protection",
-              "columns": [
-                "Stage / concern",
-                "Behavior / evidence"
-              ],
-              "rows": [
+              "kind": "graph",
+              "layout": "trace",
+              "items": [
                 [
-                  "Quality trace",
-                  "LangGraph nodes: generate → evaluate → retry"
+                  "Agent run",
+                  "LangGraph nodes"
                 ],
                 [
-                  "Missing key",
+                  "Quality trace",
+                  "generate → evaluate → retry"
+                ],
+                [
+                  "Missing LangSmith key",
                   "Continue execution, skip tracing; avoid warnings and needless network retries"
                 ],
                 [
@@ -699,23 +799,22 @@
                   "Disable Agent tracing; exclude raw tool results from saved state"
                 ],
                 [
-                  "Retention",
-                  "Delete saved state before run records"
-                ],
-                [
                   "Log protection",
                   "Mask numeric personal data before writing prompt logs"
+                ],
+                [
+                  "Retention",
+                  "Delete saved state before run records"
                 ]
-              ],
-              "note": ""
+              ]
             }
           ]
         }
       },
       "resultVisuals": [
         {
-          "kind": "table",
-          "title": "Development regression · 19 request types / 114 fixed drafts",
+          "kind": "rank",
+          "title": "Development regression, 19 request types / 114 fixed drafts",
           "columns": [
             "Implementation",
             "Passed drafts",
@@ -738,34 +837,39 @@
               "91.2%"
             ]
           ],
-          "note": "Fixed-draft replay, not a new end-to-end run. Corrected validation rules and retry input. —: rate not separately reported."
+          "note": "Fixed-draft replay, not a new end-to-end run. Corrected validation rules and retry input. —: rate not separately reported.",
+          "selected": 2
         },
         {
-          "kind": "table",
           "title": "Execution controls and latency",
-          "columns": [
-            "Control",
-            "Evidence / decision"
-          ],
-          "rows": [
+          "kind": "graph",
+          "layout": "control",
+          "items": [
             [
-              "Approval",
-              "Implemented user-defined work and approval; verified no document changes before approval"
+              "Draft",
+              "Separate generation and evaluation prompts"
             ],
             [
               "Semantic checks",
-              "Separate request coverage from meaning preservation; rewrite at most once with failure reasons"
+              "Request coverage and meaning preservation, separately"
             ],
             [
-              "False rejections",
-              "Separate generation/evaluation prompts; return no draft if the rewrite fails"
+              "Rewrite",
+              "At most once, with failure reasons"
+            ],
+            [
+              "User approval",
+              "Implemented user-defined work and approval; verified no document changes before approval"
             ],
             [
               "Normalized mean time",
               "11.11 s → 18.92 s; accepted latency while bounding rewrites"
+            ],
+            [
+              "No draft returned",
+              "If the rewrite also fails"
             ]
-          ],
-          "note": ""
+          ]
         }
       ]
     },
@@ -811,7 +915,60 @@
           "verification": "Confirmed natural OAuth token refresh in both clients. After disconnecting Codex, its next real access was blocked with HTTP 403 while Claude’s connection stayed active. An edit proposal using an older body revision was rejected with SOURCE_CHANGED."
         }
       ],
-      "diagram": "flowchart TD\n C[Codex or Claude Code] --> O[OAuth connection and current permissions]\n O --> R[Search and read documents and Wiki]\n R --> P[External AI submits a proposal]\n P --> V[Validate scope and source version]\n V --> W[Review changes and quote in web app]\n W --> A{User approval}\n A -->|Approve| X[Recheck permissions and conflicts]\n A -->|Reject| N[Keep existing data]\n X --> S[Save through existing services with receipt]\n S --> Q[Reread changed source through MCP]",
+      "diagram": {
+        "kind": "graph",
+        "layout": "mcp-flow",
+        "items": [
+          [
+            "External AI",
+            "Codex or Claude Code"
+          ],
+          [
+            "OAuth",
+            "Checks current permissions"
+          ],
+          [
+            "Search and read",
+            "Documents and Wiki"
+          ],
+          [
+            "Proposal",
+            "Submitted by external AI"
+          ],
+          [
+            "Server checks",
+            "Scope and source version"
+          ],
+          [
+            "Web review",
+            "Changes and quote"
+          ],
+          [
+            "User approval",
+            ""
+          ],
+          [
+            "Recheck",
+            "Permissions and conflicts"
+          ],
+          [
+            "Save",
+            "Existing services, with receipt"
+          ],
+          [
+            "Reread source",
+            "Through MCP"
+          ],
+          [
+            "Keep existing data",
+            ""
+          ]
+        ],
+        "labels": [
+          "Approve",
+          "Reject"
+        ]
+      },
       "diagramCaption": "MCP submits proposals; the user approves in Fruition’s web app. Existing services apply the change, and a subsequent read confirms the stored result.",
       "resultTitle": "Real-client approval, editing, rereads and production scope",
       "result": "",
@@ -850,8 +1007,9 @@
         "2": {
           "implementation": [
             {
-              "kind": "flow",
               "title": "Boundaries from proposal to storage",
+              "kind": "graph",
+              "layout": "mcp-save",
               "items": [
                 [
                   "1. Freeze approval scope",
@@ -872,13 +1030,10 @@
       },
       "resultVisuals": [
         {
-          "kind": "table",
-          "title": "Core-flow checks · synthetic accounts and documents",
-          "columns": [
-            "Target",
-            "Observed result"
-          ],
-          "rows": [
+          "title": "Core-flow checks, synthetic accounts and documents",
+          "kind": "graph",
+          "layout": "mcp-test",
+          "items": [
             [
               "Codex",
               "Body revision 1 → 2"
@@ -899,17 +1054,13 @@
               "Additional tests",
               "39 passed = 33 PostgreSQL integration + 6 unit/contract"
             ]
-          ],
-          "note": ""
+          ]
         },
         {
-          "kind": "table",
           "title": "Production and remaining constraints",
-          "columns": [
-            "Area",
-            "Scope"
-          ],
-          "rows": [
+          "kind": "graph",
+          "layout": "mcp-live",
+          "items": [
             [
               "Deployment",
               "2026-11-10 on main; 31 tools, including PDF conversion, Skills, meeting notes and uploads"
@@ -919,15 +1070,19 @@
               "Confirmed all tools with Codex and Claude Code"
             ],
             [
-              "Wiki refresh",
-              "No automatic update on source edits; flag for re-ingestion, then apply changed blocks only"
+              "Source edited",
+              "No automatic Wiki update"
             ],
             [
-              "Prices",
-              "Test quotes differ from production prices"
+              "Flagged for re-ingestion",
+              ""
+            ],
+            [
+              "Re-ingestion",
+              "Applies changed blocks only"
             ]
           ],
-          "note": ""
+          "note": "Test quotes differ from production prices."
         }
       ]
     },
@@ -948,7 +1103,44 @@
       ],
       "problem": "An AI task runs across several stores and cannot be wrapped in one long transaction, so I had to decide what a cancellation should undo and how far it should reach.",
       "expected": "If AI changes remain after a user cancels, their data is damaged, which leads to churn and support requests. Reliable undo lets users hand even large tasks to AI with confidence, which grows credit usage.",
-      "diagram": "flowchart TD\n A[User cancels] --> B[Persist cancellation first, block later writes]\n B --> C[Wait for the running handler to finish]\n C --> D[Derive reverse actions from the run record, no model call]\n D --> E[Undo children first, in reverse]\n E --> F{Current values and references unchanged}\n F -->|Yes| G[Atomic recovery, body saved as a new revision]\n F -->|No| H[Leave as rollback_failed for retry]\n G --> I{Full recovery confirmed}\n I -->|Yes| J[cancelled]\n I -->|No| H",
+      "diagram": {
+        "kind": "graph",
+        "layout": "undo-flow",
+        "items": [
+          [
+            "Cancel request",
+            "Block later writes, wait for the handler"
+          ],
+          [
+            "Run record",
+            "Derives reverse actions, no model call"
+          ],
+          [
+            "Unchanged?",
+            "Current values and references"
+          ],
+          [
+            "Undo in reverse",
+            "Children first, body as a new revision"
+          ],
+          [
+            "Fully recovered?",
+            ""
+          ],
+          [
+            "Done",
+            "cancelled"
+          ],
+          [
+            "Retry",
+            "Left as rollback_failed"
+          ]
+        ],
+        "labels": [
+          "Yes",
+          "No"
+        ]
+      },
       "diagramCaption": "Cancellation is persisted first to block later writes, then reverse actions derived from the run record undo children first. Cancellation is only final once full recovery is confirmed; otherwise it stays retryable.",
       "resultTitle": "Undo cancelled work while preserving other contributions",
       "result": "",
@@ -998,19 +1190,24 @@
         "1": {
           "judgment": [
             {
-              "kind": "cards",
               "title": "Cancellation alternatives",
+              "kind": "graph",
+              "layout": "choose-cancel",
               "items": [
                 [
-                  "Reverse model action · rejected",
+                  "How to cancel",
+                  ""
+                ],
+                [
+                  "Reverse model action, rejected",
                   "Cannot guarantee original values, approval scope or idempotency"
                 ],
                 [
-                  "One long transaction · rejected",
+                  "One long transaction, rejected",
                   "Cannot span long model, HTTP and object-storage operations reliably"
                 ],
                 [
-                  "Recorded inverse actions · chosen",
+                  "Recorded inverse actions, chosen",
                   "Recover committed changes using execution records"
                 ]
               ]
@@ -1018,17 +1215,10 @@
           ],
           "implementation": [
             {
-              "kind": "table",
               "title": "Recovery responsibilities and records",
-              "columns": [
-                "Stage / concern",
-                "Behavior / evidence"
-              ],
-              "rows": [
-                [
-                  "Responsibility",
-                  "AI service: derive inverse actions; backend: atomic recovery"
-                ],
+              "kind": "graph",
+              "layout": "records",
+              "items": [
                 [
                   "Agent tools",
                   "Pre-change snapshot, approval-bound inverse arguments, idempotency key"
@@ -1039,119 +1229,159 @@
                 ],
                 [
                   "Object storage",
-                  "Retain original and planned result before writing"
+                  "Retains original and planned result before writing"
+                ],
+                [
+                  "AI service",
+                  "Derives inverse actions"
+                ],
+                [
+                  "backend",
+                  "Atomic recovery"
                 ]
-              ],
-              "note": ""
+              ]
             }
           ]
         },
         "2": {
           "judgment": [
             {
-              "kind": "flow",
               "title": "Cancellation and recovery order",
+              "kind": "undo",
               "items": [
                 [
-                  "1. Persist cancellation",
-                  "Block subsequent writes"
+                  "Before",
+                  ""
                 ],
                 [
-                  "2. Wait for active work",
-                  "Begin recovery after handlers finish"
+                  "Folder change",
+                  ""
                 ],
                 [
-                  "3. Undo children first",
-                  "Reverse child changes before their parents"
+                  "Doc edit",
+                  ""
+                ],
+                [
+                  "Doc move",
+                  ""
+                ],
+                [
+                  "Doc edit",
+                  ""
+                ],
+                [
+                  "1. Save cancellation",
+                  "Block later writes"
+                ],
+                [
+                  "2. Wait",
+                  "Until handlers finish"
+                ],
+                [
+                  "3. Undo in reverse",
+                  "Children before parents"
                 ]
-              ]
+              ],
+              "note": "Concept drawing of the order of changes."
             }
           ],
           "verification": [
             {
-              "kind": "table",
               "title": "Recovery checks under interruption and conflict",
-              "columns": [
-                "Stage / concern",
-                "Behavior / evidence"
-              ],
-              "rows": [
+              "kind": "graph",
+              "layout": "undo-tests",
+              "items": [
                 [
                   "Cancellation",
-                  "Reject later writes; wait for handler; restore children first"
+                  ""
                 ],
                 [
-                  "Process / revision",
-                  "After force-kill, wait on the same lock and finish; reject stale revision overwrites"
+                  "Later writes rejected",
+                  "Wait for handler; restore children first"
                 ],
                 [
-                  "Concurrent changes",
-                  "Preserve later user changes; stay retryable; re-cancel after conflict clears"
+                  "Force-kill",
+                  ""
+                ],
+                [
+                  "Recovery finished",
+                  "After waiting on the same lock"
+                ],
+                [
+                  "Stale revision",
+                  ""
+                ],
+                [
+                  "Overwrite rejected",
+                  "Late events cannot replace the restored body"
+                ],
+                [
+                  "Concurrent user changes",
+                  ""
+                ],
+                [
+                  "Re-cancelled",
+                  "Later changes preserved; stays retryable until the conflict clears"
                 ]
-              ],
-              "note": ""
+              ]
             }
           ]
         }
       },
       "resultVisuals": [
         {
-          "kind": "table",
           "title": "Recovery boundaries and real-environment checks",
-          "columns": [
-            "Area",
-            "Evidence / behavior"
-          ],
-          "rows": [
+          "kind": "graph",
+          "layout": "undo-result",
+          "items": [
+            [
+              "Run record",
+              "Recorded inverse actions only; no model calls"
+            ],
+            [
+              "Compare",
+              "Current values and later references"
+            ],
             [
               "3 stores",
               "Core DB, AI DB and object storage"
             ],
             [
-              "Restored / retained",
+              "Cancel confirmed",
+              "After full recovery; otherwise stays retryable"
+            ],
+            [
+              "Restored and retained",
               "Restore content, names, parents and order; retain version, audit and idempotency records"
             ],
             [
-              "Execution",
-              "Recorded inverse actions only; no model calls"
-            ],
-            [
-              "Conflict / completion",
-              "Check current values and later references; confirm full recovery or keep retryable"
-            ],
-            [
               "Real environment",
-              "Gemini/Kafka/PostgreSQL/Redis: no changes before approval. Cancel final move → 8 inverse actions restore 2 folders and 6 documents"
+              "Gemini, Kafka, PostgreSQL, Redis. No changes before approval. Cancel final move → 8 inverse actions restore 2 folders and 6 documents"
             ]
-          ],
-          "note": ""
+          ]
         },
         {
-          "kind": "table",
           "title": "Limits and operating costs",
-          "columns": [
-            "Area",
-            "Scope / cost"
-          ],
-          "rows": [
+          "kind": "graph",
+          "layout": "undo-limits",
+          "items": [
             [
               "Success rate",
               "Design and unit-level verification; no production-traffic recovery rate measured"
             ],
             [
-              "Storage",
+              "Storage grows",
               "Preserve per-source contributions from ingest onward"
             ],
             [
-              "Reassembly",
-              "Rebuild pages when no snapshot exists for the remaining contribution combination"
+              "Page rebuild",
+              "When no snapshot exists for the remaining contribution combination"
             ],
             [
-              "Deployment",
-              "Drain runs and queues because older tasks lack snapshots"
+              "Drain before deploy",
+              "Older runs and queued tasks lack snapshots"
             ]
-          ],
-          "note": ""
+          ]
         }
       ]
     },
@@ -1172,7 +1402,52 @@
       ],
       "problem": "Graduate students, our core users, mostly work with papers distributed as PDFs. I tried open-source tools that convert PDFs to Markdown so they could be used as knowledge, but table row/column relationships and equations came out broken.",
       "expected": "If PDF restoration is poor and key figures go missing, the document can't fully enter the Wiki and users get a lower-quality service. I thought that could make users leave.",
-      "diagram": "flowchart TD\n A[Original PDF] --> B[Separate text, tables, equations and figures]\n B --> C[Preserve text context and position]\n B --> D[AI reads original table and equation regions]\n B --> E[Preserve original figures]\n C --> F[Reassemble in original order]\n D --> F\n E --> F\n F --> G{Check markers and missing content}\n G -->|Pass| H[Converted document]\n G -->|Mismatch| I[Keep original content for that region]",
+      "diagram": {
+        "kind": "graph",
+        "layout": "pdf-flow",
+        "items": [
+          [
+            "Original PDF",
+            ""
+          ],
+          [
+            "Separate",
+            "Text, tables, equations, figures"
+          ],
+          [
+            "Text",
+            "Keeps context\nand position"
+          ],
+          [
+            "Tables, equations",
+            "AI reads the original region"
+          ],
+          [
+            "Figures",
+            "Kept as original"
+          ],
+          [
+            "Reassemble",
+            "In original order"
+          ],
+          [
+            "Check",
+            "Markers and missing content"
+          ],
+          [
+            "Converted document",
+            ""
+          ],
+          [
+            "Keep original for that region",
+            ""
+          ]
+        ],
+        "labels": [
+          "Pass",
+          "No match"
+        ]
+      },
       "diagramCaption": "A conceptual view of processing by content type and reassembling at the original positions. This is the current design; experiments did not all use the same path.",
       "resultTitle": "Restoration by element and evaluation scope",
       "result": "",
@@ -1234,23 +1509,33 @@
         "1": {
           "observed": [
             {
-              "kind": "table",
               "title": "Selective repair and OCR-check limits",
-              "columns": [
-                "Experiment",
-                "Improvement",
-                "Remaining errors / cost"
-              ],
-              "rows": [
+              "kind": "graph",
+              "layout": "pdf-trials",
+              "items": [
                 [
                   "Selective repair",
-                  "85/96 passed; ~42% less sLLM time",
-                  "107 errors/omissions outside repairs"
+                  ""
+                ],
+                [
+                  "85/96 passed",
+                  "~42% less sLLM time"
+                ],
+                [
+                  "107 errors left",
+                  "Errors/omissions outside repairs"
                 ],
                 [
                   "Separate OCR check",
-                  "Pass rate 80.00% → 97.53%",
-                  "50 false positives; ~12m 35s"
+                  ""
+                ],
+                [
+                  "97.53% pass rate",
+                  "Up from 80.00%"
+                ],
+                [
+                  "50 false positives",
+                  "~12m 35s"
                 ]
               ],
               "note": "Extracted structure with Docling and repaired with local Qwen. Vision for tables and text models for equations outperformed applying both models."
@@ -1260,15 +1545,19 @@
         "2": {
           "observed": [
             {
-              "kind": "table",
+              "kind": "rank",
               "title": "Full-page conversion evaluation",
               "columns": [
-                "Content preservation",
-                "Table/equation values and structure"
+                "Metric",
+                "Pass rate"
               ],
               "rows": [
                 [
-                  "91.92%",
+                  "Content preservation",
+                  "91.92%"
+                ],
+                [
+                  "Table/equation values and structure",
                   "58.84%"
                 ]
               ],
@@ -1279,8 +1568,8 @@
         "3": {
           "observed": [
             {
-              "kind": "table",
-              "title": "Text extraction · different processing scopes",
+              "kind": "rank",
+              "title": "Text extraction, different processing scopes",
               "columns": [
                 "Tool",
                 "Recorded time",
@@ -1305,21 +1594,31 @@
         "4": {
           "observed": [
             {
-              "kind": "table",
+              "kind": "rank",
               "title": "Restoration by document element",
               "columns": [
-                "Headings",
-                "Body",
-                "Table cells",
-                "Equations",
-                "Images"
+                "Element",
+                "Restoration rate"
               ],
               "rows": [
                 [
-                  "97.6%",
-                  "96.1%",
-                  "99.3%",
-                  "100%",
+                  "Headings",
+                  "97.6%"
+                ],
+                [
+                  "Body",
+                  "96.1%"
+                ],
+                [
+                  "Table cells",
+                  "99.3%"
+                ],
+                [
+                  "Equations",
+                  "100%"
+                ],
+                [
+                  "Images",
                   "91.3%"
                 ]
               ],
@@ -1330,8 +1629,8 @@
       },
       "resultVisuals": [
         {
-          "kind": "table",
-          "title": "By type · 15 PDFs / 111 pages × 3 runs",
+          "kind": "bars",
+          "title": "By type, 15 PDFs / 111 pages × 3 runs",
           "columns": [
             "Element",
             "All 15",
@@ -1367,8 +1666,8 @@
           "note": "Statutes, policies, papers, scans and mixed layouts; every source element counted. One numeric misread in 12,675 cells. Claude wrote references and graded; no human review. —: not reported separately."
         },
         {
-          "kind": "table",
-          "title": "Separate adoption study · 4 PDFs / 30 pages / 445 units",
+          "kind": "bars",
+          "title": "Separate adoption study, 4 PDFs / 30 pages / 445 units",
           "columns": [
             "Criterion",
             "Docling",
@@ -1406,7 +1705,44 @@
       ],
       "problem": "Sequential processing left later documents waiting for external AI responses, but adding workers also increased API calls and memory. I distributed work asynchronously through Kafka for replay and per-key ordering, with ID-based deduplication. Since each stage had a different bottleneck and concurrency could make it slower, I needed separate scaling rules based on timing and resource use.",
       "expected": "There was concern that if Wiki generation is slow, users cannot use uploaded documents right away and may leave before seeing value on first use. I thought that cutting the wait would let documents be used for search and questions right after upload.",
-      "diagram": "flowchart TD\n A[Document processing request] --> K[Kafka distributes document jobs]\n K --> W[Multiple workers with per-worker request limits]\n W --> L[Lock writes within the same workspace]\n V[Embedding generation] --> G[Check contention on a shared GPU]\n L --> D[Check time, memory and content preservation]\n G --> D\n D --> R[Choose scaling policy per stage]",
+      "diagram": {
+        "kind": "graph",
+        "layout": "ingest-flow",
+        "items": [
+          [
+            "Document request",
+            ""
+          ],
+          [
+            "Kafka",
+            "Distributes document jobs"
+          ],
+          [
+            "Workers",
+            "Request limit per worker"
+          ],
+          [
+            "Write lock",
+            "Within a workspace"
+          ],
+          [
+            "Check together",
+            "Time, memory, content kept"
+          ],
+          [
+            "Scaling policy",
+            "Per stage"
+          ],
+          [
+            "Embedding",
+            ""
+          ],
+          [
+            "Contention",
+            "On a shared GPU"
+          ]
+        ]
+      },
       "diagramCaption": "Evaluated scaling separately for Wiki generation and embedding generation.",
       "resultTitle": "Scale workers for waits; handle device contention separately",
       "result": "",
@@ -1431,8 +1767,8 @@
       "experiments": [],
       "resultVisuals": [
         {
-          "kind": "table",
-          "title": "Same 4 documents · one run per condition",
+          "kind": "bars",
+          "title": "Same 4 documents, one run per condition",
           "columns": [
             "Metric",
             "1 worker",
@@ -1458,35 +1794,51 @@
           "note": "4 documents / 8 calls. Not E2E including storage and post-processing. Fully preserved facts / 16: 10/14/11 with 1/2/4 workers. Small sample does not establish equal quality."
         },
         {
-          "kind": "table",
           "title": "Scaling decision and queue replay",
-          "columns": [
-            "Area",
-            "Result / decision"
-          ],
-          "rows": [
+          "kind": "graph",
+          "layout": "ingest-tests",
+          "items": [
             [
               "Requests per worker",
-              "2 → 4 requests slowed processing to 95.92 s"
+              "2 → 4 concurrent requests"
+            ],
+            [
+              "Slowed to 95.92 s",
+              ""
             ],
             [
               "Embedding on one GPU",
-              "1 → 2 jobs increased time per job from ~9.5 s to 19–21 s"
+              "1 → 2 parallel jobs"
+            ],
+            [
+              "Slowed to 19–21 s per job",
+              "From ~9.5 s"
             ],
             [
               "Decision",
-              "External waits and device contention require different scaling rules"
+              "External waits and device contention differ"
+            ],
+            [
+              "Separate scaling rules",
+              ""
             ],
             [
               "Queue replay",
-              "100 documents × 3 conditions = 300 runs with saved AI responses; 0 omissions/failures"
+              "100 documents × 3 conditions = 300 runs with saved AI responses"
+            ],
+            [
+              "0 omissions or failures",
+              ""
             ],
             [
               "Selected",
-              "Up to 4 analysis workers; judged MSA placement on EKS could accommodate memory growth"
+              "Judged MSA placement on EKS could accommodate memory growth"
+            ],
+            [
+              "Up to 4 analysis workers",
+              ""
             ]
-          ],
-          "note": ""
+          ]
         }
       ]
     },
@@ -1507,7 +1859,48 @@
       ],
       "problem": "While checking model retirement, I found features running hardcoded models instead of the user’s selection; searching for similar issues expanded the changes to 5 repositories. Agents could report nonexistent problems or implement only part of the plan, so their output needed review. Decisions changed in conversation were also missing from the original issues, leaving implementation and review with different criteria.",
       "expected": "Keep cross-service changes aligned with agreed behavior, while preventing incomplete work and false review findings from turning into further rework.",
-      "diagram": "flowchart TD\n H[Human defines scope and chooses trade-offs] --> D[Record decisions in plans and issues]\n D --> I[Agents implement per repository]\n I --> R[Fresh session reviews against decisions]\n R --> E{Finding supported by code evidence}\n E -->|Yes| F[Fix within agreed scope and recheck]\n E -->|No| Q[Recheck or withdraw finding]\n F --> M[Review and repository-owner merge decision]\n Q --> R",
+      "diagram": {
+        "kind": "graph",
+        "layout": "loop-flow",
+        "items": [
+          [
+            "I decide",
+            "Scope and trade-offs"
+          ],
+          [
+            "Decision record",
+            "Plans and issues"
+          ],
+          [
+            "Agents build",
+            "Per repository"
+          ],
+          [
+            "Review",
+            "Fresh session, against decisions"
+          ],
+          [
+            "Evidence?",
+            "Found in code"
+          ],
+          [
+            "Fix and recheck",
+            "Within agreed scope"
+          ],
+          [
+            "Recheck finding",
+            "Or withdraw it"
+          ],
+          [
+            "Merge decision",
+            "Repository owner"
+          ]
+        ],
+        "labels": [
+          "Yes",
+          "No"
+        ]
+      },
       "diagramCaption": "October workflow: a fresh review session checks decisions, and findings need file and line evidence before changes are made.",
       "resultTitle": "Separate output volume from actual completion",
       "result": "",
@@ -1567,23 +1960,25 @@
         "3": {
           "observed": [
             {
-              "kind": "table",
               "title": "Review claims versus evidence",
-              "columns": [
-                "Item",
-                "Claim / state",
-                "Evidence and action"
-              ],
-              "rows": [
+              "kind": "graph",
+              "layout": "loop-claims",
+              "items": [
                 [
                   "Log retention",
-                  "Reviewer claimed ~60 days",
-                  "S3 version rule: ~31 days → require file/line evidence"
+                  "Reviewer claimed ~60 days"
+                ],
+                [
+                  "Actually ~31 days",
+                  "Checked the S3 version rule → require file/line evidence"
                 ],
                 [
                   "Closed issues",
-                  "31 marked closed",
-                  "Reopened 7 unfinished issues and listed remaining work"
+                  "31 marked closed"
+                ],
+                [
+                  "Reopened 7 unfinished",
+                  "Listed remaining work"
                 ]
               ],
               "note": "Checked the claims themselves to finish the agreed requirements."
@@ -1593,54 +1988,63 @@
       },
       "resultVisuals": [
         {
-          "kind": "table",
-          "title": "October · 5 repositories / Oct 10 night–12 (2 days)",
-          "columns": [
-            "Measure",
-            "Observed result"
-          ],
-          "rows": [
+          "title": "October, 5 repositories / Oct 10 night–12 (2 days)",
+          "kind": "graph",
+          "layout": "loop-result",
+          "items": [
             [
               "Created",
-              "78 PRs · 43 issues"
+              "78 PRs, 43 issues"
             ],
             [
-              "Plan alignment",
-              "Initially 21/42 → later 43/45"
+              "Initial plan alignment",
+              "21/42"
+            ],
+            [
+              "Later plan alignment",
+              "43/45"
             ],
             [
               "Closed issues",
-              "7 incomplete / 31 → reopen original issues and update checklists"
+              "31"
+            ],
+            [
+              "Found incomplete",
+              "7"
+            ],
+            [
+              "Original issues reopened",
+              "Checklists updated"
             ]
           ],
           "note": "From my retrospective. Three added PRs changed the denominator: not a controlled improvement rate. PR creation is not merged/deployed output; alignment is not a defect-free guarantee."
         },
         {
-          "kind": "table",
           "title": "My role and separate work",
-          "columns": [
-            "Area",
-            "Scope"
-          ],
-          "rows": [
+          "kind": "graph",
+          "layout": "loop-role",
+          "items": [
             [
-              "Role",
-              "Agents wrote code; I owned planning, review criteria, design and scope"
+              "Me",
+              "Planning, review criteria, design and scope"
+            ],
+            [
+              "Agents",
+              "Wrote code"
             ],
             [
               "October integration",
               "AI repo to dev after review; other owners decided their merges"
             ],
             [
-              "Separate August MSA",
-              "16 PRs merged in 5 days; 13 required pre-merge fixes applied"
-            ],
-            [
               "Scope control",
               "Defer desktop OAuth and other expansion to separate issues; finish agreed changes"
+            ],
+            [
+              "Separate August MSA",
+              "16 PRs merged in 5 days; 13 required pre-merge fixes applied"
             ]
-          ],
-          "note": ""
+          ]
         }
       ]
     },
@@ -1660,7 +2064,40 @@
       ],
       "problem": "Rewriting about 44,000 drug records (about 1GB) as-is was estimated to cost about $200 in API calls. I needed a way to explain every drug within budget without cutting the number of drugs covered.",
       "expected": "I judged that if conversion cost exceeded the budget, we would have to cut the drugs we explain and narrow the service. Lowering the cost per conversion, I thought, would let the same budget cover every drug.",
-      "diagram": "flowchart TD\n A[Original drug text: about 1GB] --> B[Split into sentence blocks]\n B --> M[Keep drug ID to block ID mappings]\n B --> C[Merge exact duplicate sentences]\n C --> G[Convert unique sentences with GPT Batch API]\n G --> R[Map converted text back to each drug]\n M --> R\n C -.-> S[2026 PySpark reproduction, measured ending normalization and MinHashLSH]",
+      "diagram": {
+        "kind": "graph",
+        "layout": "drug-flow",
+        "items": [
+          [
+            "Drug text",
+            "About 1GB"
+          ],
+          [
+            "Split into blocks",
+            ""
+          ],
+          [
+            "Keep links",
+            "Drug ID to block ID"
+          ],
+          [
+            "Merge duplicates",
+            "Exact matches"
+          ],
+          [
+            "Convert unique",
+            "GPT Batch API"
+          ],
+          [
+            "Map back",
+            "To each drug"
+          ],
+          [
+            "2026 PySpark reproduction",
+            "Measured ending normalization and MinHashLSH"
+          ]
+        ]
+      },
       "diagramCaption": "Converted each repeated sentence once and kept per-drug mappings to attach results. In 2026 the same process was reproduced in PySpark and measured.",
       "resultTitle": "Costs and cleanup: original work versus separate reproduction",
       "result": "",
@@ -1714,51 +2151,56 @@
         "2": {
           "observed": [
             {
-              "kind": "table",
+              "kind": "rank",
               "title": "Original-data estimate and actual spend",
               "columns": [
-                "Estimate for full original text",
-                "Actual deduplication + Batch spend"
+                "Item",
+                "Cost"
               ],
               "rows": [
                 [
-                  "About $200",
+                  "Estimate for full original text",
+                  "About $200"
+                ],
+                [
+                  "Actual deduplication + Batch spend",
                   "$11.18"
                 ]
               ],
-              "note": "Comparison of a prior estimate with actual spend, not a controlled before/after cost measurement."
+              "note": "Comparison of a prior estimate with actual spend, not a controlled before/after cost measurement.",
+              "selected": 1
             }
           ]
         },
         "3": {
           "observed": [
             {
-              "kind": "table",
               "title": "Collection, cleanup and similarity checks",
-              "columns": [
-                "Stage / concern",
-                "Behavior / evidence"
-              ],
-              "rows": [
+              "kind": "graph",
+              "layout": "drug-steps",
+              "items": [
                 [
-                  "Collect / normalize",
-                  "Re-collected 42,714 products from the MFDS public API, split them into 3,299,602 blocks following the XML structure, and reproduced normalization and exact deduplication in PySpark."
-                ],
-                [
-                  "Similarity / thresholds",
-                  "Then applied an ending-normalization dictionary and MinHashLSH (character 3-grams, Jaccard distance), comparing reduction and merged samples at thresholds 0.1, 0.2 and 0.3."
+                  "Collect",
+                  "Re-collected 42,714 products from the MFDS public API, split into 3,299,602 blocks by XML structure"
                 ],
                 [
                   "Parallel processing",
-                  "PySpark split about 3.24 million blocks across cores and can scale to a cluster as data grows."
+                  "Normalization and exact deduplication in PySpark: about 3.24 million blocks across cores, can scale to a cluster"
+                ],
+                [
+                  "Similarity",
+                  "Ending-normalization dictionary and MinHashLSH (character 3-grams, Jaccard distance)"
+                ],
+                [
+                  "Thresholds",
+                  "Compared reduction and merged samples at 0.1, 0.2 and 0.3"
                 ]
-              ],
-              "note": ""
+              ]
             }
           ],
           "judgment": [
             {
-              "kind": "table",
+              "kind": "rank",
               "title": "Choosing a similarity-merging threshold",
               "columns": [
                 "Threshold",
@@ -1782,50 +2224,43 @@
                   "Chosen with checks for matching numbers and conditions"
                 ]
               ],
-              "note": "Content preservation took priority because incorrect merges could convey wrong warnings. —: reduction not reported."
+              "note": "Content preservation took priority because incorrect merges could convey wrong warnings. —: reduction not reported.",
+              "selected": 2
             }
           ]
         }
       },
       "resultVisuals": [
         {
-          "kind": "table",
-          "title": "2025 · original conversion",
+          "kind": "bars",
+          "title": "2025, original conversion",
           "columns": [
             "Measure",
-            "Result"
+            "Estimate or original",
+            "Actual spend or after merging"
           ],
           "rows": [
             [
               "API cost",
-              "~$200 estimated for raw input / $11.18 actually spent"
+              "~$200",
+              "$11.18"
             ],
             [
               "Sentence-block deduplication",
-              "~1 GB → 326 MB"
-            ],
-            [
-              "Coverage",
-              "Reuse unique-sentence conversions without reducing drug coverage"
+              "~1 GB",
+              "326 MB"
             ]
           ],
-          "note": "Estimated cost versus actual spend; different data from the reproduction below."
+          "note": "Estimated cost versus actual spend; different data from the reproduction below. Unique-sentence conversions were reused without reducing drug coverage."
         },
         {
-          "kind": "table",
-          "title": "2026 · PySpark reproduction",
-          "columns": [
-            "Stage",
-            "Result"
-          ],
-          "rows": [
+          "title": "2026, PySpark reproduction",
+          "kind": "graph",
+          "layout": "drug-result",
+          "items": [
             [
               "Exact deduplication",
-              "744 MB → 44.1 MB (−94.1%)"
-            ],
-            [
-              "Unique blocks",
-              "3,236,626 → 176,648"
+              "744 MB → 44.1 MB (−94.1%). Unique blocks 3,236,626 → 176,648"
             ],
             [
               "Ending normalization",
@@ -1856,7 +2291,40 @@
       ],
       "problem": "The first chatbot covered only drugs. While running our booth at K-ICT WEEK in Busan 2025, a visitor asked whether it could also check conflicts with supplements taken alongside medication. Public supplement data, however, centred on raw ingredients, was fragmented, and named the same ingredient in different ways.\n\nUsers describe symptoms in different words from drug indications, so keyword search could not match symptoms to drugs. Personalization also needed pregnancy status, current medications and underlying conditions, but sending that health profile to an external LLM as-is would make it hard to control where sensitive data goes.",
       "expected": "I judged that sending health information to external AI brings leak risk and regulatory burden, while not sending it loses personalisation, the core feature. Handling the decision internally, I thought, could protect both.",
-      "diagram": "flowchart TD\n S[Natural-language symptoms] --> V[Weaviate: semantic search of indications]\n P[Pregnancy, medications and underlying conditions] --> T[Internal tool: profile decisions]\n V --> R[Personalized information]\n T --> R\n B[External LLM input boundary] -.-> X[Exclude these profile fields]\n classDef accent fill:#e5edff,stroke:#4164c8,color:#142b60;\n class T,B,X accent;",
+      "diagram": {
+        "kind": "graph",
+        "layout": "profile-flow",
+        "items": [
+          [
+            "Symptoms in natural language",
+            ""
+          ],
+          [
+            "Weaviate",
+            "Semantic search of indications"
+          ],
+          [
+            "Personalized information",
+            ""
+          ],
+          [
+            "Profile",
+            "Pregnancy, medications, underlying conditions"
+          ],
+          [
+            "Internal tool",
+            "Profile decisions"
+          ],
+          [
+            "External LLM input boundary",
+            ""
+          ],
+          [
+            "Exclude these profile fields",
+            ""
+          ]
+        ]
+      },
       "diagramCaption": "A conceptual view of responsibilities and data boundaries, not the exact call sequence or a guarantee against every form of data leakage.",
       "resultTitle": "Boundary between symptom search and sensitive profile decisions",
       "result": "Connected symptom search with internal health-profile decisions for drug discovery and personalized guidance.",
@@ -1890,19 +2358,24 @@
         "3": {
           "judgment": [
             {
-              "kind": "cards",
               "title": "Where to evaluate health profiles",
+              "kind": "graph",
+              "layout": "choose-profile",
               "items": [
                 [
-                  "External AI + filters · rejected",
+                  "Where to decide",
+                  ""
+                ],
+                [
+                  "External AI + filters, rejected",
                   "Too many sensitive expressions and cases to block reliably"
                 ],
                 [
-                  "Internal AI · deferred",
+                  "Internal AI, deferred",
                   "Concern about on-premises server load"
                 ],
                 [
-                  "Internal code · chosen",
+                  "Internal code, chosen",
                   "Direct control of profile inputs and rules; AI handles symptom language"
                 ]
               ]
@@ -1912,31 +2385,27 @@
         "2": {
           "implementation": [
             {
-              "kind": "table",
               "title": "Technology choices and execution paths",
-              "columns": [
-                "Stage / concern",
-                "Behavior / evidence"
-              ],
-              "rows": [
+              "kind": "graph",
+              "layout": "profile-stack",
+              "items": [
                 [
-                  "Vector database",
-                  "Vector DB: tried Milvus among free options with hybrid search, but its memory use weakened the cost benefit"
-                ],
-                [
-                  "Selection",
-                  "Selected Weaviate to store drug indications and search by symptom meaning with lower resource use"
-                ],
-                [
-                  "Orchestration",
-                  "Orchestration: Spring AI on the Spring backend avoids a separate Python container"
+                  "Spring AI",
+                  "Runs on the Spring backend, avoiding a separate Python container"
                 ],
                 [
                   "Routing",
-                  "Separate paths handle drug discovery, medication risks and dosage information"
+                  "Separate paths for drug discovery, medication risks and dosage information"
+                ],
+                [
+                  "Weaviate chosen",
+                  "Lower resource use. Stores indications, searched by symptom meaning"
+                ],
+                [
+                  "Milvus tried",
+                  "Among free options with hybrid search, but memory use weakened the cost benefit"
                 ]
-              ],
-              "note": ""
+              ]
             }
           ]
         }

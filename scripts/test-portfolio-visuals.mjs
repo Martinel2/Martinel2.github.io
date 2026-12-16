@@ -23,26 +23,27 @@ try{
    for(const c of data.cases){
     await page.goto(pathToFileURL(resolve(`site/${lang==='en'?'en/':''}portfolio/${c.id}.html`)).href,{waitUntil:'domcontentloaded'});
     await page.evaluate(async()=>{document.querySelectorAll('details').forEach(el=>el.open=true);await document.fonts.ready;});
-    for(const [step,fields] of Object.entries(c.stepVisuals??{})){
-     const panels=Object.values(fields).flat();
-     const rendered=await page.$$eval(`#${c.id}-step-${step} .step-visual`,els=>els.map(el=>({title:el.querySelector('h5').textContent,rows:[...el.querySelectorAll('tbody tr')].map(row=>[...row.cells].map(cell=>cell.textContent)),items:[...el.querySelectorAll('.visual-cards>div,.visual-flow>div')].map(item=>[item.querySelector('b').textContent,item.querySelector('span').textContent])})));
-     assert.deepEqual(rendered,panels.map(p=>({title:p.title,rows:p.rows??[],items:p.items??[]})));
-    }
+    // 줄바꿈 위치와 무관하게 content의 글과 수치가 도식에 모두 있는지 본다.
+    const flat=value=>String(value).replace(/\s/g,'');
+    const words=p=>[p.title,p.note,...(p.columns??[]).slice(p.kind==='rank'||p.kind==='bars'||p.kind==='batches'?1:0),...(p.rows??[]).flat(),...(p.items??[]).flat(),...(p.labels??[])].filter(Boolean).map(flat);
+    const drawn=sel=>page.$$eval(sel,els=>els.map(el=>el.textContent.replace(/\s/g,'')));
+    const same=(texts,panels,where)=>{assert.equal(texts.length,panels.length,where);panels.forEach((p,i)=>words(p).forEach(word=>assert.ok(texts[i].includes(word),`${where}: ${word}`)));};
+    for(const [step,fields] of Object.entries(c.stepVisuals??{}))same(await drawn(`#${c.id}-step-${step} .step-visual`),['problem','observed','judgment','implementation','verification'].flatMap(key=>fields[key]??[]),`${lang} ${c.id} step ${step}`);
+    same(await drawn('.diagram'),[c.diagram],`${lang} ${c.id} diagram`);
     if(c.resultVisuals){
-     const rendered=await page.$$eval('.result-visuals .step-visual',els=>els.map(el=>({title:el.querySelector('h5').textContent,rows:[...el.querySelectorAll('tbody tr')].map(row=>[...row.cells].map(cell=>cell.textContent)),note:el.querySelector('.comparison-note')?.textContent??''})));
-     assert.deepEqual(rendered,c.resultVisuals.map(p=>({title:p.title,rows:p.rows,note:p.note})),`${lang} ${c.id}: result data and evaluation scope`);
+     same(await drawn('.result-visuals .step-visual'),c.resultVisuals,`${lang} ${c.id} result`);
      assert.equal(await page.$('.result-metrics'),null,'Avoid repeating the same results in metric cards');
     }
+    // 글자끼리 겹치거나 그림 밖으로 나가면 실패한다.
+    const clashes=await page.$$eval('.figure-scroll svg',els=>els.flatMap(svg=>{const box=svg.getBoundingClientRect(),texts=[...svg.querySelectorAll('text')].map(t=>[t.textContent,t.getBoundingClientRect()]);
+     return texts.flatMap(([a,r],i)=>[...(r.left<box.left-1||r.right>box.right+1||r.bottom>box.bottom+1?[a]:[]),...texts.slice(i+1).filter(([,q])=>r.left<q.right-1&&q.left<r.right-1&&r.top<q.bottom-4&&q.top<r.bottom-4).map(([b])=>`${a} / ${b}`)]);}));
+    assert.deepEqual(clashes,[],`${lang} ${width} ${c.id}: overlapping labels`);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${lang} ${width} ${c.id}: page overflow`);
     if(c.id==='fruition-jev-evidence'){
-     const smallTables=await page.$$eval(`#${c.id}-step-6 .step-visuals>.step-visual:nth-child(-n+2) .table-scroll`,els=>els.every(el=>el.scrollWidth<=el.clientWidth+1));
-     assert.ok(smallTables,`${lang} ${width}: before/after columns must be visible together`);
-     const selected=await page.$$eval('.selected-choice',els=>els.map(el=>el.textContent));
-     assert.ok(selected.some(text=>text.includes('200'))&&selected.includes('95.4%')&&selected.includes('0.868'));
      if(lang==='ko'&&width!==320){await page.evaluate(()=>document.documentElement.style.scrollBehavior='auto');await page.locator(`#${c.id}-step-6`).scroll();await (await page.$(`#${c.id}-step-6`)).screenshot({path:`artifacts/visual-web-${width}.png`});}
     }
    }
   }
  }
- console.log('PASS: KO/EN visual data parity, selected candidate, and 1440/390/320 layouts; before/after columns visible together.');
+ console.log('PASS: KO/EN visual data parity, label overlap, and 1440/390/320 layouts.');
 }finally{await browser.close();}
