@@ -56,25 +56,29 @@ try{
  await page.waitForSelector('#field-home-hero-greeting');
  assert.match(await page.$eval('#intro-preview',e=>e.textContent),/안녕하세요,[\s\S]*김재형입니다/);
  assert.ok(await page.$('[data-path="home.actions"]'));
+ for(const selector of ['#field-home-hero-nameLine','#field-resume-tagline-0','#field-resume-tagline-1'])assert.ok(await page.$(selector),'Home intro must expose '+selector);
  await page.select('#content-language','en');
  await page.waitForFunction(greeting=>document.querySelector('#field-home-hero-greeting')?.value===greeting,{},english.home.hero.greeting);
  await page.$eval('#field-home-hero-greeting',input=>{input.value='Welcome,';input.dispatchEvent(new Event('input',{bubbles:true}));});
+ await page.$eval('#field-resume-tagline-1',input=>{input.value='Edited English introduction.';input.dispatchEvent(new Event('input',{bubbles:true}));});
  page.once('dialog',dialog=>dialog.dismiss());
  await page.select('#content-language','ko');
  await page.waitForFunction(()=>document.querySelector('#content-language').value==='en');
  assert.equal(await page.$eval('#field-home-hero-greeting',e=>e.value),'Welcome,');
  await page.click('#review');await page.click('#save');
  await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('저장됐습니다'));
- assert.equal(enStored.home.hero.greeting,'Welcome,');assert.equal(enWrites,1);assert.equal(writes,0);
+ assert.equal(enStored.resume.tagline[1],'Edited English introduction.');assert.equal(enStored.home.hero.greeting,'Welcome,');assert.equal(enWrites,1);assert.equal(writes,0);
  await page.select('#content-language','ko');
  await page.waitForFunction(greeting=>document.querySelector('#field-home-hero-greeting')?.value===greeting,{},content.home.hero.greeting);
 
  await page.$eval('#field-home-hero-greeting',input=>{input.value='반갑습니다,';input.dispatchEvent(new Event('input',{bubbles:true}));});
  assert.match(await page.$eval('#intro-preview',e=>e.textContent),/반갑습니다,/);
+ for(const [selector,value] of [['#field-home-hero-nameLine','김재형입니다. 이름 편집 확인'],['#field-resume-tagline-0','첫째 줄 편집 확인'],['#field-resume-tagline-1','둘째 줄 편집 확인']])await page.$eval(selector,(input,value)=>{input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));},value);
+ assert.match(await page.$eval('#intro-preview',e=>e.textContent),/이름 편집 확인[\s\S]*첫째 줄 편집 확인[\s\S]*둘째 줄 편집 확인/);
  // The resume opens as one intro section plus one section per project and per list.
  await page.click('[data-path="resume"]');
  assert.equal(await page.$eval('#field-resume-role',e=>e.value),content.resume.role);
- assert.equal(await page.$eval('#field-resume-tagline-0',e=>e.value),content.resume.tagline[0]);
+ assert.equal(await page.$eval('#field-resume-tagline-0',e=>e.value),'첫째 줄 편집 확인');
  assert.equal(await page.$('#field-resume-groups-0-org'),null,'Projects are edited in their own sections');
  await page.click('[data-path="resume.groups.0"]');
  const judgments=await page.$$eval('#fields textarea[id$="-judgment"]',inputs=>inputs.map(i=>i.value));
@@ -97,6 +101,7 @@ try{
  await page.click('#review');await page.waitForSelector('dialog[open]');
  assert.match(await page.$eval('#changes',e=>e.textContent),/테스트 소개 <안전>/);
  await page.click('#save');await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('저장됐습니다'));
+ assert.equal(stored.home.hero.nameLine,'김재형입니다. 이름 편집 확인');assert.deepEqual(stored.resume.tagline,['첫째 줄 편집 확인','둘째 줄 편집 확인']);
  assert.equal(stored.home.hero.greeting,'반갑습니다,');assert.equal(stored.overview.title,'테스트 소개 <안전>');assert.equal(writes,1);
  assert.equal(stored.home.coreCases.items[0].label,'핵심 사례 편집 테스트');
  assert.equal(stored.projects[2].displayName,'쇼핑몰 이름 편집 테스트');
