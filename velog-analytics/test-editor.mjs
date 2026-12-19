@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync, mkdirSync} from 'node:fs';
 import {createServer} from 'node:http';
+import {fileURLToPath} from 'node:url';
 import puppeteer from 'puppeteer';
 import worker from './worker.mjs';
 import {validate} from './editor.mjs';
@@ -103,8 +104,8 @@ try{
  assert.equal(writes,1);
  await page.setViewport({width:390,height:844});
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
- mkdirSync(new URL('../artifacts',import.meta.url),{recursive:true});await page.screenshot({path:new URL('../artifacts/admin-mobile.png',import.meta.url).pathname,fullPage:true});
- await page.setViewport({width:1440,height:960});await page.screenshot({path:new URL('../artifacts/admin-desktop.png',import.meta.url).pathname});
+ mkdirSync(new URL('../artifacts',import.meta.url),{recursive:true});await page.screenshot({path:fileURLToPath(new URL('../artifacts/admin-mobile.png',import.meta.url)),fullPage:true});
+ await page.setViewport({width:1440,height:960});await page.screenshot({path:fileURLToPath(new URL('../artifacts/admin-desktop.png',import.meta.url))});
  assert.deepEqual(errors,[]);
  fail=true;assert.equal((await call('/admin/api/content',{headers:{Authorization:auth}})).status,502);
  console.log('PASS: admin authentication, CSRF, immutable identifiers/URLs, missing token, GitHub save, stale edit conflict, retained draft, stalled-save timeout and visible progress, responsive UI, escaped review, upstream errors');
