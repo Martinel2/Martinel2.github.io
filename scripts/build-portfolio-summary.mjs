@@ -29,7 +29,6 @@ export async function buildPortfolioSummary(browser, lang) {
   const circle=(x,y,r,color=INK)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${color}" stroke-width="2.4"/>`;
   const doc=(x,y,lines=`<path d="M11 32h34M11 44h34M11 56h22" stroke="${INK}" stroke-width="2.2"/>`)=>`<g transform="translate(${x},${y})"><path d="M0 0h40l16 16v58H0z" fill="#fff" stroke="${INK}" stroke-width="2.4"/><path d="M40 0v16h16" fill="none" stroke="${INK}" stroke-width="2.4"/>${lines}</g>`;
   const folder=(x,y)=>`<path transform="translate(${x},${y})" d="M0 0h24l8 10h40v52H0z" fill="#fff" stroke="${INK}" stroke-width="2.4"/>`;
-  const check=(x,y,color=INK)=>circle(x,y,32,color)+`<path d="M${x-14} ${y+1}l10 11 19-23" fill="none" stroke="${color}" stroke-width="3"/>`;
   const marks=[['ink',INK],['blue',BLUE]].map(([id,c])=>`<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 1L9 5L0 9z" fill="${c}"/></marker>`).join('');
   const draw=(...parts)=>`<svg width="1280" height="720" viewBox="0 0 1280 720"><defs>${marks}</defs>${parts.join('')}</svg>`;
 
@@ -98,15 +97,12 @@ export async function buildPortfolioSummary(browser, lang) {
     list(664,462,560,t('별도 20문항을 3회씩 실행해 전후 비교','Compared on a separate 20 questions, 3 runs each'),t('입력 토큰 713만 → 525만','Input tokens 7.13M → 5.25M'),t('근거 충족 94.1% → 100%','Evidence sufficiency 94.1% → 100%')),
     note(664,562,560,t('AI 호출 횟수','AI calls')),result(664,582,560,t('460회','460'),t('227회','227')));
 
-  const flow=[[90,t('Skill 작성','Write a Skill')],[330,t('권한, 위험 문구 검사','Check permissions, text')],[570,t('검토 후 게시','Review and publish')],[810,t('Agent 실행','Run the agent')],[1060,t('승인 후 저장','Save on approval')]];
   slide(t('Fruition / Skill과 문서 편집','Fruition / Skills and editing'),t('반복 작업은 Skill로, 문서 반영은 승인 후에','Repeated work as Skills, changes only after approval'),t('본인: Skill 작성과 검사 흐름 설계, 평가셋 작성, AI가 작성한 코드 검토','Me: designed the Skill and inspection flow, wrote the evaluation set, reviewed AI-written code'),'fruition-agent',
-    draw(doc(62,166),`<g transform="translate(302,166)"><path d="M0 0h56v74H0z" fill="#fff" stroke="${INK}" stroke-width="2.4"/><path d="M10 20l5 5 8-10M10 43l5 5 8-10M30 21h16M30 44h16M12 62h34" fill="none" stroke="${INK}" stroke-width="2.2"/></g>`,check(570,203),
-      circle(810,203,34),`<path d="M800 191l-12 12 12 12M820 191l12 12-12 12" fill="none" stroke="${INK}" stroke-width="2.8"/>`,check(1060,203,BLUE),
-      ...flow.map(([x,s],i)=>text(x,270,s,17,{bold:true,anchor:'middle',fill:i===4?BLUE:INK})),arrow(134,286,203),arrow(374,522,203),arrow(618,760,203,t('버전 고정','Fixed version')),arrow(860,1012,203,t('편집안','Draft'))),
-    head(46,318,t('수락을 눌러야 문서에 반영','Nothing is saved until you accept')),shot(46,354,560,269,'deck-fruition-approval.png','Edit proposal'),note(46,630,560,t('알파 테스트의 편집 제안 화면 / 화면 구현: 팀원','Edit proposal in the alpha test / Frontend: teammate')),
-    step(664,316,1,t('문제 상황','Problem')),list(664,362,570,t('사용자마다 반복 작업과 문서 양식이 다름','Each user has different repeated tasks and formats'),t('정상적인 표도 평가에서 실패로 처리','The evaluation failed valid tables')),
-    step(664,434,2,t('판단과 검증 방법','Decision and evaluation')),list(664,480,570,t('승인 범위를 벗어난 변경은 저장 전에 다시 검사','Changes outside the approved scope are rechecked'),t('평가 기준 수정 후 팀원이 검수한 요청 30개를 3회씩 측정','Fixed the criteria, then ran 30 reviewed requests 3 times'),t('코드 검사와 Claude 블라인드 채점을 모두 통과해야 성공','Must pass both code checks and blind Claude grading')),
-    note(664,570,300,t('편집 요청 성공','Successful edits')),result(664,590,400,'77/90','80/90'));
+    head(46,150,t('AI 편집안을 보고 수락을 눌러야 문서에 반영','Nothing is saved until you accept the AI draft')),shot(46,188,600,398.9,'deck-fruition-edit.png',t('AI 편집안과 거절, 수락 버튼','AI draft with reject and accept buttons')),
+    note(46,604,600,t('요청: "핵심용어정리를 표로 정리하고 정의 설명을 한줄로 짧게 요약해줘"\n빨간 줄은 지울 내용, 파란 표는 AI 편집안 / 화면 구현: 팀원','Request: "Turn the key terms into a table with one-line definitions"\nRed: text to remove, blue: AI draft / Frontend: teammate')),
+    step(700,150,1,t('문제 상황','Problem'),500),list(700,196,534,t('사용자마다 반복 작업과 문서 양식이 다름','Each user has different repeated tasks and formats'),t('정상적인 표도 평가에서 실패로 처리','The evaluation failed valid tables')),
+    step(700,276,2,t('판단과 검증 방법','Decision and evaluation'),500),list(700,322,534,t('Skill은 권한과 위험 문구를 검사한 뒤 게시, 버전을 고정해 실행','Skills are checked before publishing and run on a fixed version'),t('승인 범위를 벗어난 변경은 저장 전에 다시 검사','Changes outside the approved scope are rechecked'),t('평가 기준 수정 후 팀원이 검수한 요청 30개를 3회씩 측정','Fixed the criteria, then ran 30 reviewed requests 3 times'),t('코드 검사와 Claude 블라인드 채점을 모두 통과해야 성공','Must pass both code checks and blind Claude grading')),
+    step(700,484,3,t('결과','Result'),500),note(700,532,400,t('편집 요청 성공','Successful edits')),result(700,550,500,'77/90','80/90'));
 
   const X=[250,430,610,790],names=[t('폴더 변경','Folder'),t('문서 수정','Edit'),t('문서 이동','Move'),t('문서 수정','Edit')];
   slide(t('Fruition / 작업 취소','Fruition / Cancellation'),t('작업을 취소해도 남는 변경 복구','Undoing changes left by a cancelled task'),t('본인: 실행 기록과 복구 방식 설계, AI가 작성한 코드 검토','Me: designed execution records and recovery, reviewed AI-written code'),'fruition-rollback',
@@ -120,32 +116,34 @@ export async function buildPortfolioSummary(browser, lang) {
     step(838,404,3,t('검증 방법과 결과','Test and result')),list(838,452,400,t('실행 중 9개 지점에서 각각 취소해 테스트','Cancelled at each of 9 points'),t('응답 유실 후 새 Worker가 이어서 복구','A new worker resumed after a lost response')),result(838,520,400,'',t('9개 지점 모두 복구','All 9 points restored')),note(838,574,400,t('복구 중 AI 호출 0회 / 테스트 환경의 결과','0 AI calls during recovery / test environment')),
     note(46,674,1100,t('위 그림은 변경 순서를 설명하는 개념도 / 기록이 남은 범위까지만 복구 가능 / 운영 복구율은 측정하지 않음','Concept diagram of the order of changes / limited to recorded changes / production recovery rate not measured')));
 
-  const tries=[[t('오류가 난 부분만 AI로 보정','Repair only the errors with AI'),'85/96',t('대상 통과','targets passed'),t('찾지 못한 오류 107개가 남음','107 undetected errors remained')],[t('OCR로 검사 강화','Add OCR checks'),'97.53%',t('검사 통과','checks passed'),t('정상인데 오류로 본 경우 50개','50 false alarms')],[t('페이지 전체를 AI로 변환','Convert whole pages with AI'),'91.92%',t('내용 통과','content passed'),t('표와 수식 일치는 58.84%','Tables and formulas: 58.84%')]];
-  const scores=[[t('본문','Body text'),'96.1%'],[t('표 셀','Table cells'),'99.3%'],[t('제목','Headings'),'97.6%'],[t('수식','Formulas'),'100%'],[t('이미지','Images'),'91.3%']];
-  const branch=(y,h,s,own)=>arrow(624,664,y)+text(674,y-5,h,18,{bold:true,fill:own?BLUE:INK})+text(674,y+18,s,14,{fill:GRAY});
   slide(t('Fruition / PDF 변환','Fruition / PDF conversion'),t('PDF 요소마다 변환 방법을 다르게 적용','Converting each PDF element differently'),t('본인: 변환 방식 비교와 결정, 품질 평가, AI가 작성한 코드 검토','Me: compared and chose conversion methods, evaluated quality, reviewed AI-written code'),'fruition-document',
-    step(46,158,1,t('깨진 표와 수식을 고치려 한 시도','Attempts to fix broken tables'),380),step(468,158,2,t('선택한 방법','What I chose')),step(926,158,3,t('검증 방법과 결과','Evaluation and result'),310),
-    ...tries.flatMap(([h,n,label,s],i)=>[at(46,220+i*112,270,`<b>${esc(h)}</b>`),note(46,247+i*112,270,s),at(286,212+i*112,120,`${n}<br><small>${esc(label)}</small>`,'count')]),
-    draw(...[0,1].map(i=>line(`60,${280+i*112} 60,${312+i*112}`,{arrow:true})),arrow(406,456,408),
-      rect(468,222,150,290,'#fff',INK,2.2),...[248,262,276].map(y=>line(`486,${y} 600,${y}`,{color:'#80858e'})),rect(486,312,114,66,PALE,BLUE,2.2),line('486,334 600,334',{color:BLUE}),line('486,356 600,356',{color:BLUE}),line('524,312 524,378',{color:BLUE}),rect(486,414,114,74,'#eef1f5'),line('486,488 526,442 550,468 568,450 600,488',{color:'#80858e'}),
-      branch(262,t('본문','Body text'),t('AnyDoc 추출 후 보정','Extract, then correct')),branch(345,t('표와 수식','Tables, formulas'),t('원본 영역을 잘라 AI로 복원','Crop and restore with AI'),true),branch(451,t('이미지','Images'),t('원본 이미지를 그대로 사용','Keep the original'))),
-    list(468,536,420,t('값과 기호, 구조를 코드로 검사','Values, symbols, structure checked in code'),t('본문은 글자 깨짐과 읽는 순서만 AI로 보완','In body text, AI fixes only characters and order')),
-    list(926,218,310,t('법령, 논문, 스캔 등 PDF 15개','15 PDFs: law, papers, scans, more'),t('111쪽을 3회씩 변환','111 pages, 3 runs each')),
-    at(926,292,290,`<table class="scores">${scores.map(([h,n])=>`<tr><td>${esc(h)}</td><td>${n}</td></tr>`).join('')}</table>`),
-    note(926,516,310,t('숫자 오독은 표 12,675칸 중 1건\n스캔 문서 2개에서 페이지 누락이 남음\n정답 작성과 판정은 Claude, 사람 검수 X','1 misread number in 12,675 table cells\nMissing pages remain in 2 scanned PDFs\nReferenced and graded by Claude, no human review')),
-    note(46,674,1100,t('01의 시도마다 평가 문서와 기준이 달라 수치를 서로 비교하지 않음 / OCR 검사는 12분 35초 소요','Attempts in 01 used different documents and criteria, so figures are not comparable / OCR checks took 12 min 35 s')));
+    head(46,146,t('논문 원본','Original paper')),shot(46,190,356,147,'deck-pdf-original.png',t('논문 원본의 수식','Formula in the paper')),
+    head(462,146,t('기존 변환: 수식이 사라짐','Before: formulas lost')),shot(462,190,356,81.6,'deck-pdf-before.png',t('기존 변환을 Fruition 편집기에서 연 화면','Previous output in the Fruition editor')),
+    head(878,146,t('바꾼 변환: 수식까지 복원','After: formulas restored'),'blue'),shot(878,190,356,153,'deck-pdf-after.png',t('바꾼 변환을 Fruition 편집기에서 연 화면','New output in the Fruition editor')),
+    note(462,286,356,t('수식 자리에 변환 실패 표시만 남고 글자도 깨짐\n논문 4개, 30쪽의 수식 44개 자리가 모두 같은 상태','Only a failure marker and broken characters remain\nSame for all 44 formulas in 4 papers, 30 pages')),note(878,357,356,t('같은 논문 4개에서 수식 43개 출력','43 formulas output from the same 4 papers')),
+    step(46,452,1,t('깨진 표와 수식을 고치려 한 시도','Attempts to fix broken tables'),380),
+    list(46,500,376,t('오류가 난 부분만 AI로 보정: 못 찾은 오류 107개','Repair only errors: 107 went undetected'),t('OCR로 검사 강화: 정상인데 오류로 본 경우 50개','Add OCR checks: 50 false alarms'),t('페이지 전체를 AI로 변환: 표, 수식 일치 58.84%','Whole pages: tables, formulas 58.84%')),
+    step(462,452,2,t('선택한 방법','What I chose'),380),
+    at(462,500,390,t(`<b>본문</b> 추출한 뒤 글자 깨짐과 순서만 AI로 보완<br><b style="color:${BLUE}">표와 수식</b> 원본 영역을 잘라 AI로 복원<br><b>이미지</b> 원본을 그대로 사용<br>값과 기호, 구조는 코드로 다시 검사`,`<b>Body text</b> Extract, AI fixes characters, order<br><b style="color:${BLUE}">Tables, formulas</b> Crop and restore with AI<br><b>Images</b> Keep the original<br>Values and structure rechecked in code`)),
+    step(878,452,3,t('검증 방법과 결과','Evaluation and result'),350),
+    at(878,496,356,`<table class="elements"><tr>${[t('표 셀','Cells'),t('수식','Formulas'),t('제목','Headings'),t('본문','Text'),t('이미지','Images')].map(h=>`<th>${h}</th>`).join('')}</tr><tr><td>99.3%</td><td>100%</td><td>97.6%</td><td>96.1%</td><td>91.3%</td></tr></table>`),
+    note(878,566,356,t('법령, 논문, 스캔 등 PDF 15개, 111쪽을 3회씩 변환\n숫자 오독은 표 12,675칸 중 1건\n스캔 문서 2개에서 페이지 누락이 남음\n정답 작성과 판정은 Claude, 사람 검수 X','15 PDFs (law, papers, scans), 111 pages, 3 runs\n1 misread number in 12,675 table cells\nMissing pages remain in 2 scanned PDFs\nReferenced and graded by Claude, no human review')),
+    note(46,664,1120,t('출처: Xu et al., IET Electric Power Applications, 2025, 식 (3) (CC BY) / 두 변환의 출력을 Fruition 편집기에서 연 화면, 화면 구현: 팀원\n수식 예시와 03의 수치는 서로 다른 평가 / 01의 시도마다 평가 문서와 기준이 달라 서로 비교하지 않음','Source: Xu et al., IET Electric Power Applications, 2025, Eq. (3) (CC BY) / Both outputs opened in the Fruition editor, frontend: teammate\nThe formula example and 03 are separate evaluations / Attempts in 01 used different documents and criteria, so figures are not comparable')));
 
   const job=(x,y,s,w=56)=>rect(x,y,w,34,PALE,SKY)+text(x+w/2,y+23,s,16,{anchor:'middle'});
-  const node=(x,y,w,h,own)=>rect(x,y,w,52,'#fff',own?BLUE:INK,own?2.4:1.8)+text(x+w/2,y+33,h,17,{bold:true,fill:own?BLUE:INK,anchor:'middle'});
   slide(t('Fruition / 알파 테스트와 처리 시간','Fruition / Alpha test and speed'),t('사용하던 AI 연결과 문서 병렬 분석','Connecting your own AI, and parallel analysis'),t('본인: MCP와 Worker 구조 설계, Worker 개수 결정, AI가 작성한 코드 검토','Me: designed MCP and workers, chose the worker count, reviewed AI-written code'),'fruition-mcp',
-    step(46,158,1,t('사용하던 AI를 연결하는 MCP','MCP for the AI you already use'),540),step(664,158,2,t('외부 AI 응답을 기다리는 동안 다른 문서도 분석','Analyze other documents while waiting on AI'),570),
-    draw(node(46,232,140,'Codex'),node(46,318,140,'Claude Code'),line('186,258 218,258 218,301'),line('186,344 218,344 218,301'),line('218,301 250,301',{arrow:true}),node(256,275,104,'MCP',true),line('360,301 452,301',{arrow:true}),text(404,289,t('편집안','Draft'),15,{fill:GRAY,anchor:'middle'}),node(458,275,118,'Fruition'),text(517,350,t('승인 후 저장','Save on approval'),15,{fill:GRAY,anchor:'middle'}),
-      text(664,250,t('Worker 1개','1 worker'),16,{bold:true}),...['A','B','C','D'].map((s,i)=>job(780+i*62,228,s)),text(1046,251,t('282.11초','282.11 s'),19,{fill:GRAY}),
+    step(46,150,1,t('사용하던 AI를 연결하는 MCP','MCP for the AI you already use'),540),step(664,150,2,t('외부 AI 응답을 기다리는 동안 다른 문서도 분석','Analyze other documents while waiting on AI'),570),
+    note(46,198,560,t('Codex에서 Fruition Wiki 검색','Searching the Fruition Wiki from Codex')),
+    shot(46,222,560,40,'deck-mcp-question.png',t('Codex에 입력한 질문','Question in Codex')),shot(46,262,560,18.7,'deck-mcp-call.png',t('Fruition MCP 호출','Fruition MCP call')),shot(46,280.6,560,53.3,'deck-mcp-answer.png',t('Wiki 근거로 답변','Answer citing the Wiki')),
+    note(46,348,560,t('외부 AI가 보낸 편집안을 Fruition 웹에서 확인','Reviewing an external AI draft on the Fruition web')),
+    shot(46,372,560,151,'deck-mcp-diff.png',t('변경 전후 비교','Before and after')),shot(474,523,132,38.2,'deck-mcp-buttons.png',t('거절과 수락 버튼','Reject and accept')),
+    note(46,530,400,t('중간 출력은 생략 / 웹 화면 구현: 팀원','Intermediate output omitted / Frontend: teammate')),
+    draw(text(664,250,t('Worker 1개','1 worker'),16,{bold:true}),...['A','B','C','D'].map((s,i)=>job(780+i*62,228,s)),text(1046,251,t('282.11초','282.11 s'),19,{fill:GRAY}),
       text(664,346,t('Worker 4개','4 workers'),16,{bold:true}),...['A','B','C','D'].map((s,i)=>job(780,284+i*30,'',56).replace('height="34"','height="25"')+text(808,302+i*30,s,15,{anchor:'middle'})),text(1046,349,t('73.89초','73.89 s'),28,{bold:true,fill:BLUE})),
-    list(46,440,560,t('AI 이용 비용이 부담된다는 알파 테스트 의견 반영','Alpha testers found AI costs a burden'),t('사용하던 Codex와 Claude Code로 검색과 편집 가능','Search and edit from Codex or Claude Code'),t('AI가 작업한 내용은 승인 창에서 승인을 누르면 저장','Changes are saved only after approval on the web'),t('두 AI에서 동작 확인, 테스트 39개 작성','Checked in both, with 39 tests')),
+    list(46,574,580,t('AI 이용 비용이 부담된다는 알파 테스트 의견 반영','Alpha testers found AI costs a burden'),t('수락을 눌러야 저장, Codex와 Claude Code에서 동작 확인','Saved only on accept, checked in Codex and Claude Code')),
     list(664,440,570,t('문서 4개 분석 시간 약 74% 단축','Analysis time for 4 documents cut by about 74%'),t('메모리 351.7 → 1,401.0MiB 증가를 감당할 수 있는 최대 4개로 결정','Memory rose 351.7 → 1,401.0 MiB, so I capped it at 4'),t('생성 내용의 보존 정도에도 차이가 있음','How much content was preserved also varied')),
-    note(664,548,570,t('조건별 1회 측정 / 저장과 후처리를 제외한 분석 단계 / A–D는 문서 4개','One run each / analysis stage only / A–D are the 4 documents')),
-    head(46,600,t('AI 실행 추적','Tracing AI runs')),at(46,632,1140,esc(t('평가 과정은 LangGraph로 나누고 LangSmith로 추적 / 사용자 문서를 다루는 Agent는 추적 제외 / 로그의 숫자 개인정보는 마스킹','Evaluation built on LangGraph, traced in LangSmith / agents on user documents excluded / numeric personal data masked in logs'))));
+    note(664,530,570,t('조건별 1회 측정 / 저장과 후처리를 제외한 분석 단계 / A–D는 문서 4개','One run each / analysis stage only / A–D are the 4 documents')),
+    head(664,574,t('AI 실행 추적','Tracing AI runs')),note(664,604,570,t('평가 과정은 LangGraph로 나누고 LangSmith로 추적\n사용자 문서를 다루는 Agent는 추적 제외 / 로그의 숫자 개인정보는 마스킹','Evaluation built on LangGraph, traced in LangSmith\nAgents on user documents excluded / numeric personal data masked in logs')));
 
   slide(t('Pilltip / 부산대학교 캡스톤디자인','Pilltip / PNU capstone design'),t('개인 맞춤 AI 안심 복약 솔루션 Pilltip','Pilltip, personalized AI medication safety'),t('"내가 이 약/건강기능식품을 먹어도 될까?"에 대한 해답을 알려주는 애플리케이션','An app that answers "Can I take this medicine or supplement?"'),'pilltip-data',
     head(46,156,t('약품 검색과 복약 위험 안내','Drug search and safety warnings')),shot(46,192,560,324,'deck-pilltip-search.png','Pilltip search'),
