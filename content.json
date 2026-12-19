@@ -809,6 +809,24 @@
               ]
             }
           ]
+        },
+        "3": {
+          "verification": [
+            {
+              "kind": "shots",
+              "title": "AI 편집안을 확인하고 수락하는 화면",
+              "shots": [
+                {
+                  "src": "assets/projects/deck-fruition-edit.png",
+                  "alt": "AI 편집안과 거절, 수락 버튼",
+                  "caption": "빨간 줄은 지울 내용, 파란 표는 AI 편집안입니다.",
+                  "width": 1400,
+                  "height": 931
+                }
+              ],
+              "note": "요청: \"핵심용어정리를 표로 정리하고 정의 설명을 한줄로 짧게 요약해줘\" / 화면 구현: 팀원"
+            }
+          ]
         }
       },
       "resultVisuals": [
@@ -1024,6 +1042,57 @@
                   "변경과 영수증 함께 저장. 재요청은 같은 결과 반환"
                 ]
               ]
+            }
+          ],
+          "verification": [
+            {
+              "kind": "shots",
+              "title": "Codex에서 Fruition Wiki 검색",
+              "shots": [
+                {
+                  "src": "assets/projects/deck-mcp-question.png",
+                  "alt": "Codex에 입력한 질문",
+                  "caption": "질문",
+                  "width": 1260,
+                  "height": 90
+                },
+                {
+                  "src": "assets/projects/deck-mcp-call.png",
+                  "alt": "Fruition MCP 호출",
+                  "caption": "MCP 도구 호출",
+                  "width": 1260,
+                  "height": 42
+                },
+                {
+                  "src": "assets/projects/deck-mcp-answer.png",
+                  "alt": "Wiki 근거로 답변한 화면",
+                  "caption": "Wiki 근거로 답변",
+                  "width": 1260,
+                  "height": 120
+                }
+              ],
+              "note": "중간 출력은 생략했습니다."
+            },
+            {
+              "kind": "shots",
+              "title": "외부 AI가 보낸 편집안을 웹에서 승인",
+              "shots": [
+                {
+                  "src": "assets/projects/deck-mcp-diff.png",
+                  "alt": "편집안의 변경 전후 비교 화면",
+                  "caption": "변경 전후 비교",
+                  "width": 1000,
+                  "height": 270
+                },
+                {
+                  "src": "assets/projects/deck-mcp-buttons.png",
+                  "alt": "거절과 수락 버튼",
+                  "caption": "수락을 눌러야 저장",
+                  "width": 242,
+                  "height": 70
+                }
+              ],
+              "note": "화면 구현: 팀원"
             }
           ]
         }
@@ -1583,6 +1652,37 @@
                 ]
               ],
               "note": "같은 PDF 4개, 30쪽. 약 80배는 기록 시간 비율이며 전체 변환 속도 개선율이 아님. 문자 코드 매핑 없는 PDF 1개에서 글자 깨짐."
+            }
+          ],
+          "judgment": [
+            {
+              "kind": "shots",
+              "across": true,
+              "title": "같은 논문의 수식을 변환한 결과",
+              "shots": [
+                {
+                  "src": "assets/projects/deck-pdf-original.png",
+                  "alt": "논문 원본의 수식",
+                  "caption": "논문 원본",
+                  "width": 1482,
+                  "height": 612
+                },
+                {
+                  "src": "assets/projects/deck-pdf-before.png",
+                  "alt": "기존 변환을 Fruition 편집기에서 연 화면",
+                  "caption": "기존 변환: 수식 자리에 실패 표시만 남음",
+                  "width": 1584,
+                  "height": 363
+                },
+                {
+                  "src": "assets/projects/deck-pdf-after.png",
+                  "alt": "바꾼 변환을 Fruition 편집기에서 연 화면",
+                  "caption": "바꾼 변환: 수식까지 복원",
+                  "width": 1584,
+                  "height": 681
+                }
+              ],
+              "note": "논문 4개(30쪽)에서 기존 변환은 수식 44개 자리가 모두 실패 표시로 남았고, 바꾼 변환은 수식 43개를 출력했습니다. 두 변환의 출력을 Fruition 편집기에서 연 화면이며, 화면 구현은 팀원이 맡았습니다. / 출처: Xu et al., IET Electric Power Applications, 2025, 식 (3) (CC BY)"
             }
           ]
         },
@@ -2353,6 +2453,21 @@
                 ]
               ]
             }
+          ],
+          "verification": [
+            {
+              "kind": "shots",
+              "title": "복약 챗봇의 답변 화면",
+              "shots": [
+                {
+                  "src": "assets/projects/deck-pilltip-chatbot.png",
+                  "alt": "질문별 처리 경로와 챗봇 화면",
+                  "caption": "왼쪽은 질문별 처리 경로, 오른쪽은 챗봇 화면입니다.",
+                  "width": 1245,
+                  "height": 835
+                }
+              ]
+            }
           ]
         },
         "2": {
@@ -2606,190 +2721,205 @@
     },
     "pdfLabel": "이력서 PDF 저장 ↓",
     "docxLabel": "이력서 Word 저장 ↓",
-    "highlightsTitle": "할 수 있는 일과 그 근거",
-    "highlights": [
-      {
-        "title": "AI 품질의 병목을 찾아 개선할 수 있습니다.",
-        "desc": "검색 결과의 문제를 근거 선택 단계로 좁히고 판단 방식을 바꿔, RAG 정답률을 **71.7%에서 93.0%로** 높였습니다."
-      },
-      {
-        "title": "AI가 데이터를 변경하는 기능에 승인과 복구 절차를 설계할 수 있습니다.",
-        "desc": "사용자 승인 후에만 문서를 변경하고, 취소하면 이미 저장한 변경까지 복구하도록 설계했습니다. **9개 지점에서 취소해 모두 원래 상태로** 돌아오는 것을 확인했습니다."
-      },
-      {
-        "title": "비용 문제를 처리 구조의 문제로 재정의할 수 있습니다.",
-        "desc": "약품 데이터의 반복 내용을 먼저 줄이고 Batch API를 선택해, **약 $200로 예상한 변환을 $11.18에** 마쳤습니다."
-      }
-    ],
     "projectsTitle": "프로젝트",
-    "detailLabel": "포트폴리오 상세",
+    "detailLabel": "자세히",
     "groups": [
       {
         "id": "fruition",
-        "org": "LLM WIKI 기반 AI 지식 관리 워크스페이스 Fruition / AI SW 마에스트로 17기",
-        "role": "개발자 3인 + 디자이너 팀 프로젝트 | AI 파트 리드 (설계와 평가 담당, AI 코딩 도구로 구현)",
-        "dates": "2026.04 - 2026.12.10",
+        "org": "Fruition, AI 지식 관리 워크스페이스",
+        "role": "AI SW 마에스트로 17기 | 개발자 3인과 디자이너 | AI 파트 리드 (설계와 평가 담당, AI 코딩 도구로 구현)",
+        "dates": "2026.04 - 2026.12",
+        "summary": "올린 문서를 AI가 Wiki로 정리해 원문 근거로 답하고, 편집까지 돕는 서비스입니다. 약 30명과 알파 테스트를 진행했습니다.",
         "cases": [
           {
-            "title": "RAG 근거 선택과 정답률 개선",
+            "title": "답변에 필요한 근거 선택",
             "href": "portfolio/fruition-jev-evidence.html",
-            "rows": [
-              [
-                "판단",
-                "필요한 근거가 검색 후보에 있어도 상위 8개에 들지 못했습니다. 검색 가중치를 조정해도 점수가 비슷해, 후보마다 질문에 필요한 근거인지 가려내는 판단 모델(Jev)을 적용했습니다."
+            "problem": "정답 근거가 검색되고도 상위 8개에 들지 못해 답변에서 빠졌습니다.",
+            "judgment": "검색 가중치를 조정해도 점수가 비슷해, 순위 대신 **후보마다 필요한 근거인지 가려내는 판단 모델(Jev)**을 선택했습니다. 기존보다 느려졌지만 정확도를 우선했고, 병렬 처리로 선택 시간을 9.09초에서 1.14초로 줄였습니다.",
+            "visual": {
+              "kind": "bars",
+              "title": "정답률",
+              "rows": [
+                [
+                  "기존",
+                  "71.7%"
+                ],
+                [
+                  "개선",
+                  "93.0%"
+                ]
               ],
-              [
-                "결과",
-                "- 정답률 **71.7% → 93.0%**\n- 근거 적합성 **70.0% → 95.4%**"
-              ],
-              [
-                "평가",
-                "공개 문서 11개로 질문 100개를 직접 작성하고 팀원이 검수했습니다. 모델과 채점을 gpt-6-luna로 통일해 3회 실행했습니다."
-              ]
-            ],
-            "category": "AI 품질 개선"
+              "note": "직접 작성하고 팀원과 검수한 질문 100개, 3회 평가"
+            }
           },
           {
-            "title": "PDF 변환 파이프라인",
+            "title": "PDF의 표와 수식 복원",
             "href": "portfolio/fruition-document.html",
-            "rows": [
-              [
-                "담당",
-                "본문은 텍스트 추출 도구(AnyDoc)로 추출하고 표와 수식은 원본 영역을 따로 판독하도록 구성했습니다. PDF 15개(111쪽) × 3회 평가에서 **본문 96.1%, 표 셀 99.3%**를 복원했습니다. Claude가 정답 작성과 판정을 맡았으며 사람 검수는 없었습니다."
-              ]
-            ],
-            "category": "AI 품질 개선"
+            "problem": "PDF를 변환하면 표와 수식이 깨져, 논문의 핵심 수치를 답변 근거로 쓸 수 없었습니다.",
+            "judgment": "깨진 부분만 AI로 고치면 오류를 놓쳤고, 페이지 전체를 맡겨도 오류가 남았습니다. 그래서 **본문은 빠르게 추출하고, 표와 수식만 원본을 보고 따로 판독**하도록 나눴습니다.",
+            "visual": {
+              "kind": "shots",
+              "across": true,
+              "shots": [
+                {
+                  "src": "assets/projects/deck-pdf-original.png",
+                  "alt": "논문 원본의 수식",
+                  "caption": "논문 원본",
+                  "width": 1482,
+                  "height": 612
+                },
+                {
+                  "src": "assets/projects/deck-pdf-before.png",
+                  "alt": "수식 자리에 실패 표시만 남은 변환 화면",
+                  "caption": "기존 변환, 수식이 사라짐",
+                  "width": 1584,
+                  "height": 363
+                },
+                {
+                  "src": "assets/projects/deck-pdf-after.png",
+                  "alt": "수식이 복원된 변환 화면",
+                  "caption": "개선한 변환",
+                  "width": 1584,
+                  "height": 681
+                }
+              ],
+              "summary": "복원율 본문 **96.1%**, 표 셀 **99.3%**, 수식 **100%**",
+              "note": "법령, 논문, 스캔 등 PDF 15개 111쪽을 3회씩 변환해 AI로 평가했습니다. 그림은 별도 논문의 예시입니다. (Xu et al., IET Electric Power Applications, 2025, CC BY)"
+            }
           },
           {
-            "title": "사용자 정의 Agent Skill과 문서 변경 승인",
+            "title": "AI 문서 편집과 사용자 승인",
             "href": "portfolio/fruition-agent.html",
-            "rows": [
-              [
-                "설계",
-                "사용자마다 반복 작업이 달라 모든 기능을 미리 구현하기 어려웠습니다. 자연어로 Skill을 정의하게 하고 문서 변경은 사용자 승인 후에만 반영하도록 설계했습니다."
+            "problem": "사용자마다 반복 작업이 달랐고, AI가 요청을 빠뜨린 편집안을 내기도 했습니다.",
+            "judgment": "기능을 늘리는 대신 **사용자가 작업 지침(Skill)을 직접 만들게** 하고, **변경은 수락한 뒤에만 반영**했습니다. 빠뜨린 요청은 한 번만 다시 쓰게 했고, 정상적인 표까지 실패로 보던 평가 기준을 고쳐 편집 성공률이 85.6%에서 **88.9%**로 올랐습니다.",
+            "visual": {
+              "kind": "shots",
+              "shots": [
+                {
+                  "src": "assets/projects/deck-fruition-edit.png",
+                  "alt": "AI 편집안과 거절, 수락 버튼이 있는 화면",
+                  "caption": "",
+                  "width": 1400,
+                  "height": 931
+                }
               ],
-              [
-                "개선",
-                "형식 검사로 잡지 못하는 요청 누락을 품질 평가와 재작성으로 보완했습니다. 직접 작성하고 팀원이 검수한 편집 요청 30개 × 3회 평가에서 성공률을 **85.6% → 88.9%**로 개선했습니다."
-              ]
-            ],
-            "category": "AI 데이터 변경의 승인과 복구"
+              "note": "빨간 줄은 지울 내용, 파란 표는 AI 편집안"
+            }
           },
           {
-            "title": "AI 작업 취소와 이미 저장한 변경의 복구",
+            "title": "AI 작업 취소와 복구",
             "href": "portfolio/fruition-rollback.html",
-            "rows": [
-              [
-                "판단",
-                "모델 호출 사이에 여러 저장소에 변경을 저장하므로 실행만 멈춰서는 취소할 수 없었습니다. 모델에 반대 작업을 시키면 원래 값과 승인 범위를 보장하기 어려워 실행 기록으로 복구하도록 설계했습니다."
-              ],
-              [
-                "검증",
-                "- 실제 Worker에서 AI 모델을 다시 호출하지 않고 복구\n- 폴더 2개와 문서 6개를 정리하는 작업의 9개 지점 각각에서 취소해 원래 상태 복원\n- 응답이 유실돼도 새 Worker가 중복 실행 없이 복구를 이어 가는 동작 검증(멱등키)"
-              ]
-            ],
-            "category": "AI 데이터 변경의 승인과 복구"
+            "judgment": "AI에게 되돌리게 하면 원래 값을 보장하기 어려워, 실행 기록을 역순으로 되돌리는 방식을 선택했습니다.",
+            "result": "취소 지점 9곳 모두 복구"
           },
           {
-            "title": "MCP를 통한 외부 Agent 연동",
-            "href": "portfolio/fruition-mcp.html",
-            "rows": [
-              [
-                "담당",
-                "구독 중인 AI를 활용하려는 사용자를 위해 Codex와 Claude Code에서 문서 검색과 편집안을 생성하도록 연결했습니다. 기존 권한과 웹 승인을 거쳐 저장하게 하고 연결 해제 시 접근이 차단되는 동작을 검증했습니다."
-              ]
-            ],
-            "category": "AI 데이터 변경의 승인과 복구"
-          }
-        ],
-        "summary": "사용자가 올린 문서를 AI가 Wiki로 정리하고, 원문 근거를 찾아 질문에 답하며, 자연어 요청으로 문서를 편집하는 서비스입니다. 약 30명의 사용자를 대상으로 알파 테스트를 진행했습니다."
-      },
-      {
-        "id": "pilltip",
-        "org": "개인 맞춤 AI 안심 복약 솔루션 Pilltip / 부산대학교 졸업과제",
-        "role": "개발자 3인 + 디자이너로 구성된 팀 프로젝트 | Java와 Spring Boot 기반 백엔드 구현과 AI 기능 개발 담당",
-        "dates": "2025.03 - 2025.12",
-        "cases": [
-          {
-            "title": "Java와 Spring Boot 기반 복약 서비스 백엔드",
-            "href": "portfolio/pilltip-personalization.html",
-            "rows": [
-              [
-                "구현",
-                "약품과 성분으로 공공데이터를 연결하고 Elasticsearch와 Redis로 검색과 자동완성을 구현했습니다. 복약 알림과 기록, 가족 프로필 전환을 담당했고 전시 피드백을 반영해 건강기능식품까지 지원 범위를 넓혔습니다."
-              ],
-              [
-                "개인화",
-                "사용자의 증상 표현과 약 효능 용어가 달라 의미 검색을 선택했습니다. 임신 여부와 복용약, 기저질환은 외부 LLM 입력에서 제외하고 내부 코드로 판단하도록 챗봇을 구성했습니다."
-              ]
-            ],
-            "category": "서비스 구현"
-          },
-          {
-            "title": "의약품 데이터 정제로 예상 비용 대비 지출 절감",
-            "href": "portfolio/pilltip-data.html",
-            "rows": [
-              [
-                "판단",
-                "약 4만 4천 건을 쉬운 표현으로 바꾸는 예상 비용이 $200로 예산을 넘었습니다. 원문 100개에서 반복 내용이 약 70%를 차지해 중복을 먼저 제거했고, 실시간 응답이 필요하지 않아 Batch API를 선택했습니다."
-              ],
-              [
-                "결과",
-                "- 약품과 설명의 매핑을 보존해 전체 약품 범위를 유지\n- 데이터 **약 1GB → 326MB**\n- 원문 처리 예상 비용 약 $200, **실제 API 지출 $11.18**"
-              ],
-              [
-                "조건",
-                "2025년 서비스 데이터 변환 작업입니다. 같은 입력으로 두 방식을 실행한 비용 비교 실험은 아닙니다."
-              ]
-            ],
-            "category": "처리 구조 개선을 통한 비용 절감"
-          }
-        ],
-        "summary": "의약품 정보를 쉬운 말로 안내하고, 사용자와 가족의 복약 위험 확인과 일정 관리를 돕는 서비스입니다."
-      }
-    ],
-    "extrasTitle": "그 밖의 프로젝트와 활동",
-    "extras": [
-      {
-        "title": "AI 모델 단가와 폐기 일정 주간 점검 자동화",
-        "badge": "2026.10",
-        "desc": "매주 모델 단가와 공급사 폐기 일정을 점검해 차이를 GitHub 이슈로 알리는 GitHub Actions 구성"
-      },
-      {
-        "title": "HWP/HWPX 뷰어 오픈소스 Rhwp Contributor 등재",
-        "badge": "2026.06",
-        "desc": "Claude Code로 개선점 분석부터 계획, 코드 수정, Commit, Push, PR까지 모두 자동화하여 진행. PR 7건 반영",
-        "links": [
-          {
-            "label": "PR #1213 병합",
-            "url": "https://github.com/edwardkim/rhwp/pull/1213"
-          },
-          {
-            "label": "PR #1351 제출",
-            "url": "https://github.com/edwardkim/rhwp/pull/1351"
+            "title": "문서 병렬 분석",
+            "href": "portfolio/fruition-ingest.html",
+            "judgment": "Worker 수별 시간과 메모리를 재고, 메모리 증가를 감당할 수 있는 최대 4개로 정했습니다.",
+            "result": "282초에서 74초"
           }
         ]
       },
       {
-        "title": "부산대학교 IT 개발 동아리 APPTIVE",
+        "id": "pilltip",
+        "org": "Pilltip, 개인 맞춤 복약 서비스",
+        "role": "부산대학교 졸업과제 | 개발자 3인과 디자이너 | Java와 Spring Boot 백엔드 및 AI 기능 개발",
+        "dates": "2025.03 - 2025.12",
+        "summary": "의약품 정보를 쉬운 말로 안내하고, 사용자와 가족의 복약 위험 확인과 일정 관리를 돕는 서비스입니다.",
+        "cases": [
+          {
+            "title": "약품 설명 변환 비용 절감",
+            "href": "portfolio/pilltip-data.html",
+            "problem": "약 4만 4천 건의 설명을 쉬운 말로 바꾸는 비용이 예산을 넘었습니다.",
+            "judgment": "약품을 빼는 대신 원문 100개를 살펴 약 70%가 반복됨을 확인하고, **전처리 기간 7일을 확보해 중복부터 제거**했습니다. 실시간 응답이 필요 없어 **Batch API**를 선택했습니다.",
+            "visual": {
+              "kind": "bars",
+              "title": "변환 비용",
+              "rows": [
+                [
+                  "예상",
+                  "약 $200"
+                ],
+                [
+                  "실제",
+                  "$11.18"
+                ]
+              ],
+              "note": "전체 약품 유지, 데이터 1GB에서 326MB로 축소"
+            }
+          },
+          {
+            "title": "건강 정보를 지키는 복약 챗봇",
+            "href": "portfolio/pilltip-personalization.html",
+            "problem": "맞춤 답변에는 건강 정보가 필요하지만, 외부 AI로 보내면 유출 위험이 있었습니다.",
+            "judgment": "임신 여부, 복용약, 기저질환은 외부 AI 입력에서 빼고 **내부 코드로 판단**했습니다. 증상 표현과 약 효능 용어가 달라, 동의어 사전 대신 **의미 검색을 함께 쓰는 방식**으로 바꿨습니다.",
+            "visual": {
+              "kind": "shots",
+              "shots": [
+                {
+                  "src": "assets/projects/resume-pilltip-chat.png",
+                  "alt": "마그네슘과 철분제를 먹는 사용자가 골다공증약을 먹어도 되는지 묻고 챗봇이 시간 간격을 두라고 답하는 화면",
+                  "caption": "",
+                  "width": 322,
+                  "height": 168
+                }
+              ]
+            }
+          },
+          {
+            "title": "건강기능식품으로 확장",
+            "href": "portfolio/pilltip-personalization.html",
+            "judgment": "전시에서 \"영양제와 먹어도 되느냐\"는 질문을 듣고, 데이터를 직접 찾아 성분별 주의사항과 연결했습니다.",
+            "result": "약 2만 건 추가"
+          },
+          {
+            "title": "백엔드 개발",
+            "href": "portfolio/pilltip.html",
+            "judgment": "의약품 DB 설계, Elasticsearch와 Redis 기반 검색 및 자동완성, 복약 알림과 기록, 가족 프로필 전환"
+          }
+        ]
+      }
+    ],
+    "extrasTitle": "활동",
+    "extras": [
+      {
+        "title": "APPTIVE 백엔드 멘토",
         "badge": "2025.03 - 2026.01",
-        "desc": "백엔드 멘티로 Spring을 통한 백엔드 구현 및 AWS EC2에 배포 경험 이후, 멘토로 활동하여 백엔드 기초 지식 위주로 커리큘럼 개선 및 멘토링 자료 제작, 코드리뷰 진행"
+        "desc": "교내 개발 동아리에서 멘티로 시작해 멘토로 활동. 12명에게 6회 멘토링과 코드 리뷰, 동작 원리 중심으로 교육과정 개선. 공로상 수상"
       },
       {
-        "title": "SK AI SUMMIT, K-ICT WEEK in Busan 필팁 부스 운영",
-        "badge": "2025.11 / 2025.07",
-        "desc": "부산대학교 대표 전시팀으로 방문자 100명 이상에게 시연하고 기술 질의응답 진행. 받은 피드백 10건 중 대부분이 건강기능식품 확장 요청"
+        "title": "Rhwp 오픈소스 기여",
+        "badge": "2026.06",
+        "desc": "한글 문서를 저장하면 그림과 표의 배치가 초기화되는 오류 등 PR 7건 반영. Claude Code로 작성하고 계획과 변경 범위를 검토",
+        "links": [
+          {
+            "label": "PR 보기",
+            "url": "https://github.com/edwardkim/rhwp/pull/1213"
+          }
+        ]
       },
       {
-        "title": "백준 945일 연속 문제 해결",
+        "title": "백준 945일 연속 풀이",
         "badge": "2022.02 - 2025.07",
-        "desc": "하루 한 문제를 목표로 solved.ac 기준 최장 945일 연속 문제 해결. 누적 1,659문제, solved.ac Platinum IV",
+        "desc": "하루 한 문제를 목표로 누적 1,659문제 해결, solved.ac Platinum IV",
         "links": [
           {
             "label": "풀이 저장소",
             "url": "https://github.com/Martinel2/BaekJoon"
           }
         ]
+      },
+      {
+        "title": "AI 모델 단가와 폐기 일정 주간 점검 자동화",
+        "badge": "2026.10",
+        "desc": "매주 모델 단가와 공급사 폐기 일정을 점검해 차이를 GitHub 이슈로 알리는 GitHub Actions 구성",
+        "homeOnly": true
+      },
+      {
+        "title": "SK AI SUMMIT, K-ICT WEEK in Busan 필팁 부스 운영",
+        "badge": "2025.11 / 2025.07",
+        "desc": "부산대학교 대표 전시팀으로 방문자 100명 이상에게 시연하고 기술 질의응답 진행. 받은 피드백 10건 중 대부분이 건강기능식품 확장 요청",
+        "homeOnly": true
       }
     ],
     "skillsTitle": "기술",
@@ -2810,16 +2940,17 @@
     "educationTitle": "학력",
     "education": [
       {
-        "title": "정보의생명공학대학 정보컴퓨터공학부 (공학사)",
-        "org": "부산대학교",
-        "year": "2026.02",
-        "description": "평균 학점 4.12 / 4.5 (편입)"
+        "title": "부산대학교 정보컴퓨터공학부",
+        "org": "",
+        "year": "2026.02 졸업",
+        "description": "학점 4.12 / 4.5, 편입"
       },
       {
         "title": "컴퓨터학과",
         "org": "대구대학교",
         "year": "2022.02",
-        "description": "평균 학점 4.2 / 4.5 (중퇴)"
+        "description": "평균 학점 4.2 / 4.5 (중퇴)",
+        "homeOnly": true
       }
     ],
     "certificationsTitle": "자격증",
@@ -2832,13 +2963,49 @@
     ],
     "awardsTitle": "수상",
     "awards": [
-      "APPTIVE 백엔드 멘토 공로상 (2026.01)",
-      "캡스톤디자인 금상, 부산대학교 정보의생명공학대학 (2025.10)",
-      "부산 DATA WEEK 최우수상, 부산테크노파크 (2025.09)",
-      "AI LAUNCH 커리어스쿨 창업톤 장려상, KRYPTON X x Root Impact x Google.org (2025.09)",
-      "SW중심대학 디지털 경진대회 후원기업상, SW중심대학협의회 (2025.08)"
+      {
+        "title": "APPTIVE 백엔드 멘토 공로상",
+        "org": "",
+        "year": "2026.01",
+        "homeOnly": true
+      },
+      {
+        "title": "캡스톤디자인 금상",
+        "org": "부산대학교 정보의생명공학대학",
+        "year": "2025.10"
+      },
+      {
+        "title": "부산 DATA WEEK 최우수상",
+        "org": "부산테크노파크",
+        "year": "2025.09"
+      },
+      {
+        "title": "AI LAUNCH 커리어스쿨 창업톤 장려상",
+        "org": "KRYPTON X x Root Impact x Google.org",
+        "year": "2025.09"
+      },
+      {
+        "title": "SW중심대학 디지털 경진대회 후원기업상",
+        "org": "SW중심대학협의회",
+        "year": "2025.08"
+      }
     ],
-    "caseDetailLabel": "상세 과정과 평가 보기"
+    "summary": "문제를 작게 재정의하고, 대안을 비교해 해결하는 AI 엔지니어입니다. LLM Wiki 기반 AI 지식 관리 워크스페이스 Fruition에서 AI 파트를 리드하며, AI가 틀린 근거로 답하거나 사용자 문서를 함부로 바꾸지 않도록 평가, 승인, 복구 구조를 설계했습니다. 복약 서비스 Pilltip에서는 백엔드와 AI를 맡았습니다. 정확도와 비용, 응답 시간의 트레이드오프를 평가로 확인한 뒤 서비스에 맞는 구현을 선택합니다.",
+    "coreSkills": [
+      {
+        "category": "백엔드",
+        "items": "Java, Spring Boot, Spring AI, MySQL, PostgreSQL, Redis, Elasticsearch, Kafka"
+      },
+      {
+        "category": "AI",
+        "items": "RAG, LangGraph, MCP, LLM 평가"
+      },
+      {
+        "category": "인프라",
+        "items": "AWS, Docker, GitHub Actions"
+      }
+    ],
+    "backgroundTitle": "학력 및 자격"
   },
   "overview": {
     "eyebrow": "LLM 서비스의 검색, 실행, 데이터 처리",

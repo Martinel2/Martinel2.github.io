@@ -148,9 +148,9 @@ export async function buildPortfolioPdf(browser, lang='ko') {
         if(g.children.length===2||g.children.length&&(card.matches('.drawn')||g.querySelector('.drawn')))next();
         g.append(card);g.style.setProperty('--cols',g.children.length);
         if(!fits(cur)&&g.children.length>1){card.remove();g.style.setProperty('--cols',g.children.length);next();g.append(card);g.style.setProperty('--cols',1);}
-        // 그림이 여러 개라 넘치면 글자를 줄이지 않고 마지막 그림부터 다음 장으로 넘긴다.
+        // 그림이 여러 개라 넘치거나 나란히 비교하는 화면이면 마지막 그림부터 다음 장으로 넘긴다.
         const first=cur,moved=[];
-        while(!fits(first)&&card.querySelectorAll('.step-visual').length>1){const last=[...card.querySelectorAll('.step-visual')].at(-1);moved.unshift(last);last.remove();}
+        while((!fits(first)||card.querySelector('.step-visual:last-child .across'))&&card.querySelectorAll('.step-visual').length>1){const last=[...card.querySelectorAll('.step-visual')].at(-1);moved.unshift(last);last.remove();}
         if(!fits(first))first.classList.add('dense');
         if(!fits(first))first.classList.add('denser');
         if(moved.length){const rest=card.cloneNode(true);rest.classList.add('solo');rest.querySelector('.words').remove();rest.querySelector('.figures').replaceChildren(...moved);next();g.append(rest);g.style.setProperty('--cols',1);}

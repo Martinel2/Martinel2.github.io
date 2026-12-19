@@ -179,17 +179,13 @@ try {
           if (c.id === 'fruition-agent') await page.screenshot({ path: 'artifacts/case-desktop.png' });
         }
       } else {
-        // The AI row leads the skills section on purpose; every row needs a label and a list.
-        const skills = await page.$$eval('#skill-list .cv-line', rows => rows.map(row => ({
-          label: row.querySelector('strong')?.textContent.trim() || '',
-          list: row.textContent.replace(row.querySelector('strong')?.textContent || '', '').trim(),
-        })));
-        // Each case keeps the Daangn resume shape: a title, then labelled rows.
+        const skills = await page.$$eval('#skill-list .cv-skill', rows => rows.map(row => [row.querySelector('strong').textContent, row.querySelector('span').textContent]));
+        assert.deepEqual(skills, content.resume.coreSkills.map(x => [x.category, x.items]));
+        // Each case shows its problem and decision, with a figure or a one-line result beside them.
         const resumeCases=content.resume.groups.flatMap(g=>g.cases);
-        assert.deepEqual(await page.$$eval('.cv-evidence',groups=>groups.map(g=>({category:g.querySelector('h4').textContent,titles:[...g.querySelectorAll('.cv-case h5')].map(h=>h.textContent)}))),content.resume.groups.flatMap(g=>[...new Set(g.cases.map(c=>c.category))].map(category=>({category,titles:g.cases.filter(c=>c.category===category).map(c=>c.title)}))));
-        assert.deepEqual(await page.$$eval('.cv-case',cs=>cs.map(c=>({title:c.querySelector('h5').textContent,rows:c.querySelectorAll('dt').length,href:c.querySelector('.cv-links a')?.getAttribute('href')}))),resumeCases.map(c=>({title:c.title,rows:c.rows.length,href:c.href})));
-        assert.ok(skills.length >= 3 && skills.every(row => row.label && row.list), 'Every skill row needs a label and a list');
-        assert.match(skills[0].label, /^AI/, 'The AI skill row must come first');
+        assert.deepEqual(await page.$$eval('.cv-case',cs=>cs.map(c=>({title:c.querySelector('h4').firstChild.textContent.trim(),href:c.querySelector('h4 a').getAttribute('href'),problem:c.querySelector('.cv-problem')?.textContent??null,result:c.querySelector('.cv-result')?.textContent??null,figures:c.querySelectorAll('.cv-bar,.cv-shots img').length}))),
+          resumeCases.map(c=>({title:c.title,href:c.href,problem:c.problem??null,result:c.result??null,figures:(c.visual?.rows??c.visual?.shots??[]).length})));
+        assert.ok(await page.$$eval('.cv-shots img',imgs=>imgs.every(i=>i.complete&&i.naturalWidth>0)),'Resume screenshots must load');
         await page.evaluate(() => { window.print = () => { window.printInvoked = true; }; });
         const download=await page.$eval('.resume-download',a=>({href:a.href,name:a.download}));
         assert.equal(download.name,'김재형_이력서.pdf');

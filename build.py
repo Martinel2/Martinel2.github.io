@@ -5,10 +5,9 @@ import hashlib
 import os
 import re
 from html import escape
-from itertools import groupby
 from pathlib import Path
 
-from figures import WIDE, figure
+from figures import WIDE, amount, figure
 
 ROOT = Path(__file__).resolve().parent
 SITE = ROOT / "site"
@@ -292,7 +291,7 @@ def portfolio():
 <li><a href="@@CASE:pilltip-data@@"><strong>{escape(DATA['overview']['experience3Title'])}</strong><span>{escape(DATA['overview']['experience3Description'])}</span></a></li>
 </ul></div>
 <aside class="engineering-profile" aria-label="개발자 프로필"><p class="eyebrow">ENGINEERING PROFILE</p><h2>김재형</h2><p class="profile-role">{escape(DATA['overview']['profileRole'])}</p><a class="profile-email" href="mailto:kkuldangi2@gmail.com">kkuldangi2@gmail.com</a>
-<p class="profile-summary">{escape(DATA['overview']['profileLine1'])}<br>{escape(DATA['overview']['profileLine2'])}</p><div class="pdf-buttons"><a class="button pdf-button" href="resume.pdf" target="_blank" rel="noopener"><img src="assets/icons/file-text.svg" alt="" width="18" height="18">이력서 PDF</a><a class="button pdf-button" href="portfolio.pdf" target="_blank" rel="noopener"><img src="assets/icons/briefcase.svg" alt="" width="18" height="18">포트폴리오 요약 (14쪽)</a><a class="button pdf-button" href="portfolio-detailed.pdf" target="_blank" rel="noopener"><img src="assets/icons/briefcase.svg" alt="" width="18" height="18">포트폴리오 상세 (79쪽)</a></div></aside></section>{HILLS}</div>
+<p class="profile-summary">{escape(DATA['overview']['profileLine1'])}<br>{escape(DATA['overview']['profileLine2'])}</p><div class="pdf-buttons"><a class="button pdf-button" href="resume.pdf" target="_blank" rel="noopener"><img src="assets/icons/file-text.svg" alt="" width="18" height="18">이력서 PDF</a><a class="button pdf-button" href="portfolio.pdf" target="_blank" rel="noopener"><img src="assets/icons/briefcase.svg" alt="" width="18" height="18">포트폴리오 요약 (14쪽)</a><a class="button pdf-button" href="portfolio-detailed.pdf" target="_blank" rel="noopener"><img src="assets/icons/briefcase.svg" alt="" width="18" height="18">포트폴리오 상세 (82쪽)</a></div></aside></section>{HILLS}</div>
 <div id="work" class="work-anchor"></div>
 <div class="work-layout"><aside class="toc"><div class="toc-inner"><p class="eyebrow">목차 <span>{len(DATA['cases']):02d}</span></p><p class="toc-guide">{escape(DATA['overview']['readingOrder'])}</p><nav aria-label="프로젝트 목차">{contents}</nav><div class="toc-foot pdf-buttons"><a class="button pdf-button" href="resume.pdf" target="_blank" rel="noopener"><img src="assets/icons/file-text.svg" alt="" width="18" height="18">이력서 PDF</a><a class="button pdf-button" href="portfolio.pdf" target="_blank" rel="noopener"><img src="assets/icons/briefcase.svg" alt="" width="18" height="18">포트폴리오 PDF</a></div></div></aside><div class="cases">@@SECTIONS@@</div></div>
 '''
@@ -328,43 +327,60 @@ def portfolio():
         (SITE / 'portfolio' / f'{c["id"]}.html').write_text(page(c['short'], c['summary'], case_page(c, i, cases[i - 2] if i > 1 else None, cases[i] if i < len(cases) else None), path=f'portfolio/{c["id"]}.html', body_class='case-page'))
 
 
+def resume_visual(v):
+    """사례 옆의 막대나 실제 화면. 막대 길이는 표시한 수치에서 읽는다."""
+    strong = lambda t: re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', escape(t))
+    note = f'<small>{escape(v["note"])}</small>' if v.get('note') else ''
+    if v['kind'] == 'bars':
+        top = max(amount(value) for _, value in v['rows'])
+        rows = ''.join(f'<p class="cv-bar{" on" if n else ""}"><span>{escape(label)}</span><i style="--w:{amount(value) / top:.3f}"></i><b>{escape(value)}</b></p>' for n, (label, value) in enumerate(v['rows']))
+        return f'<div class="cv-visual"><p class="cv-caption">{escape(v["title"])}</p>{rows}{note}</div>'
+    shots = ''.join('<figure>' + (f'<figcaption>{escape(x["caption"])}</figcaption>' if x['caption'] else '') + f'<img src="{escape(x["src"])}" alt="{escape(x["alt"])}" width="{x["width"]}" height="{x["height"]}"></figure>' for x in v['shots'])
+    summary = f'<p class="cv-sum">{strong(v["summary"])}</p>' if v.get('summary') else ''
+    return f'<div class="cv-visual"><div class="cv-shots">{shots}</div>{summary}{note}</div>'
+
+
 def resume_parts(extras=None):
-    """이력서 데이터(content.json의 resume)를 당근 이력서와 같은 사례형 마크업으로 만든다."""
+    """이력서 데이터(content.json의 resume)로 이력서와 홈이 함께 쓰는 조각을 만든다.
+
+    extras를 넘기면 홈, 아니면 이력서다. homeOnly 항목은 이력서에서 뺀다."""
     R = DATA['resume']
     e = escape
-    # **글** 은 굵게 보여줄 결과 수치다.
+    home_page = extras is not None
+    shown = lambda items: [x for x in items if home_page or not x.get('homeOnly')]
+    # **글** 은 굵게 보여줄 판단과 결과다.
     strong = lambda t: re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', e(t))
-    sep = ' <span class="cv-sep">|</span> '
-    contacts = sep.join([f'<a href="mailto:kkuldangi2@gmail.com">kkuldangi2@gmail.com</a>', f'<a href="portfolio.html">{e(R["links"]["portfolio"])}</a>',
-                         f'<a href="https://github.com/Martinel2">{e(R["links"]["github"])}</a>', f'<a href="https://velog.io/@kkuldangi3/posts">{e(R["links"]["blog"])}</a>',
-                         f'<a href="https://www.linkedin.com/in/%EC%9E%AC%ED%98%95-%EA%B9%80-b75920345/">{e(R["links"]["linkedin"])}</a>'])
-    header = (f'<div class="resume-hero cv-header"><div><h1>{e(R["name"])}</h1><p class="cv-title">{e(R["role"])}</p><p class="cv-contacts">{contacts}</p></div>'
+    contacts = ' '.join([f'<a href="mailto:kkuldangi2@gmail.com">kkuldangi2@gmail.com</a>', f'<a href="portfolio.html">{e(R["links"]["portfolio"])}</a>', f'<a href="https://github.com/Martinel2">{e(R["links"]["github"])}</a>'])
+    header = (f'<div class="resume-hero cv-header"><div><h1>{e(R["name"])}</h1><p class="cv-title">{e(R["role"])}</p></div><p class="cv-contacts">{contacts}</p></div>'
               f'<div class="cv-actions"><a class="button resume-download" href="resume.pdf" download="김재형_이력서.pdf">{e(R["pdfLabel"])}</a>'
-              f'<a class="button resume-download" href="resume.docx" download="김재형_이력서.docx">{e(R["docxLabel"])}</a></div></div>')
-    header += f'<div class="cv-extra"><p><strong>{e(" ".join(R["tagline"]))}</strong></p><p>{e(R["about"][0])}</p></div>'
-    case = lambda k: f'<div class="cv-case"><h5>{e(k["title"])}</h5><dl class="cv-rows">' + ''.join(f'<dt>{e(lab)}</dt><dd>{strong(txt)}</dd>' for lab, txt in k['rows']) + '</dl>' + (f'<p class="cv-links"><a href="{e(k["href"])}">{e(R["caseDetailLabel"])} ↗</a></p>' if k.get('href') else '') + '</div>'
-    def evidence(cases):
-        return ''.join(f'<section class="cv-evidence"><h4>{e(category)}</h4>' + ''.join(case(k) for k in items) + '</section>'
-                       for category, items in groupby(cases, key=lambda k: k['category']))
+              f'<a class="button resume-download" href="resume.docx" download="김재형_이력서.docx">{e(R["docxLabel"])}</a></div>'
+              f'<p class="cv-about">{e(R["summary"])}</p>')
+
+    def case(k):
+        text = (f'<div><h4>{e(k["title"])} <a class="cv-detail" href="{e(k["href"])}">{e(R["detailLabel"])}</a></h4>'
+                + (f'<p class="cv-problem">{e(k["problem"])}</p>' if k.get('problem') else '') + f'<p>{strong(k["judgment"])}</p></div>')
+        side = resume_visual(k['visual']) if k.get('visual') else f'<p class="cv-result">{e(k["result"])}</p>' if k.get('result') else ''
+        kind = ' cv-wide' if k.get('visual', {}).get('across') else '' if k.get('visual') else ' cv-brief'
+        return f'<div class="cv-case{kind}">{text}{side}</div>'
     groups = ''.join(f'<article class="resume-project cv-group" id="{g["id"]}"><div class="cv-job"><h3>{e(g["org"])}</h3><span>{e(g["dates"])}</span></div>'
-                     f'<p class="cv-role">{e(g["role"])} <a class="cv-detail" href="portfolio/{g["id"]}.html">{e(R["detailLabel"])}</a></p><p class="cv-summary">{e(g["summary"])}</p>' + evidence(g['cases']) + '</article>' for g in R['groups'])
+                     f'<p class="cv-role">{e(g["role"].replace(" | ", ", "))}</p><p class="cv-summary">{e(g["summary"])}</p>' + ''.join(map(case, g['cases'])) + '</article>' for g in R['groups'])
     section = lambda title, body, attrs='': f'<section class="resume-section"{attrs}><h2>{e(title)}</h2>{body}</section>'
-    links = lambda x: (f'<p class="cv-links">' + ' '.join(f'<a href="{e(l["url"])}">{e(l["label"])} ↗</a>' for l in x['links']) + '</p>') if x.get('links') else ''
-    highlights = section(R['highlightsTitle'], ''.join(f'<div class="cv-extra"><p><strong>{e(x["title"])}</strong></p><p>{strong(x["desc"])}</p></div>' for x in R['highlights']), ' id="highlights"') if R['highlights'] else ''
-    extras = section(R['extrasTitle'], ''.join(f'<div class="cv-extra"><p><strong>{e(x["title"])}</strong><span>{e(x["badge"])}</span></p><p>{e(x["desc"])}</p>{links(x)}</div>' for x in (R['extras'] if extras is None else extras)), ' id="activities"')
-    skills = section(R['skillsTitle'], ''.join(f'<p class="cv-line"><strong>{e(x["category"])}</strong> {e(x["items"])}</p>' for x in R['skills']), ' id="skill-list"')
-    education = section(R['educationTitle'], ''.join(f'<div class="cv-edu"><p><strong>{e(x["title"])}</strong> {e(x["org"])}<span>{e(x["year"])}</span></p><p class="cv-muted">{e(x["description"])}</p></div>' for x in R['education']))
-    certs = section(R['certificationsTitle'], ''.join(f'<p class="cv-line">{e(x["title"])} <span class="cv-muted">{e(x["org"])}</span><span>{e(x["year"])}</span></p>' for x in R['certifications']))
-    awards = section(R['awardsTitle'], ''.join(f'<p class="cv-line">{e(a)}</p>' for a in R['awards']))
-    return {'header': header, 'highlights': highlights, 'projects': section(R['projectsTitle'], groups, ' id="projects-list"'), 'extras': extras, 'skills': skills,
-            'education': education, 'awards': f'<div class="cv-two">{certs}{awards}</div>'}
+    links = lambda x: ' '.join(f'<a class="cv-detail" href="{e(l["url"])}">{e(l["label"])}</a>' for l in x.get('links', []))
+    activity = lambda x: f'<p>{e(x["desc"])}</p>' + (f'<p>{links(x)}</p>' if x.get('links') else '') if home_page else f'<p>{e(x["desc"])} {links(x)}</p>'
+    line = lambda title, org, year: f'<p class="cv-line"><strong>{e(title)}</strong> {f"<em>{e(org)}</em>" if org else ""}<span>{e(year)}</span></p>'
+    extras = section(R['extrasTitle'], ''.join(f'<div class="cv-extra"><p><strong>{e(x["title"])}</strong><span>{e(x["badge"])}</span></p>{activity(x)}</div>' for x in (extras if home_page else shown(R['extras']))), ' id="activities"')
+    skills = section(R['skillsTitle'], ''.join(f'<p class="cv-skill"><strong>{e(x["category"])}</strong> <span>{e(x["items"])}</span></p>' for x in R['coreSkills']), ' id="skill-list"')
+    education = ''.join(line(x['title'], ', '.join(v for v in (x['org'], x['description']) if v), x['year']) for x in shown(R['education']))
+    certs = ''.join(line(x['title'], x['org'], x['year']) for x in R['certifications'])
+    awards = section(R['awardsTitle'], ''.join(line(x['title'], x['org'], x['year']) for x in shown(R['awards'])))
+    return {'header': header, 'projects': section(R['projectsTitle'], groups, ' id="projects-list"'), 'extras': extras, 'skills': skills,
+            'awards': awards, 'background': section(R['backgroundTitle'], education + certs)}
 
 
 def resume():
     p = resume_parts()
-    body = f'<div class="resume-shell cv">{p["header"]}{p["highlights"]}{p["projects"]}{p["extras"]}{p["skills"]}{p["education"]}{p["awards"]}</div>'
+    body = f'<div class="resume-shell cv">{p["header"]}{p["projects"]}{p["extras"]}{p["skills"]}{p["awards"]}{p["background"]}</div>'
     (SITE / 'resume.html').write_text(page('이력서', '김재형 | AI Engineer / Backend Engineer. 프로젝트, 기술, 오픈소스 기여, 수상과 학력.', body, True))
-
 
 
 def home():
@@ -397,7 +413,7 @@ def home():
     skills = f'<section class="side-section" id="skills"><p class="eyebrow">{home_text("sections", "skillsEyebrow")}</p><h2 class="visually-hidden">{escape(R["skillsTitle"])}</h2>{skill_groups}</section>'
     core = [c for c in DATA['cases'] if c['id'] in ('fruition-jev-evidence', 'fruition-agent', 'fruition-document', 'pilltip-data', 'pilltip-personalization')]
     core_list = '<section class="side-section"><p class="eyebrow">핵심 사례</p><ul class="arrow-list">' + ''.join(f'<li><a href="portfolio/{c["id"]}.html">{escape(c["short"])}</a></li>' for c in core) + '</ul></section>'
-    background = '<div class="cv">' + (parts['extras'] + parts['education'] + parts['awards']).replace('class="resume-section"', 'class="home-section home-background-section"') + '</div>'
+    background = '<div class="cv">' + (parts['extras'] + parts['background'] + parts['awards']).replace('class="resume-section"', 'class="home-section home-background-section"') + '</div>'
     writings = ''.join(f'<a href="{escape(w["url"])}"><span>{escape(w["label"])} ↗</span><h3>{escape(w["title"])}</h3><p>{escape(w["description"])}</p></a>' for w in DATA['writings'])
     writings = f'''<section class="more-work writings"><span class="eyebrow">{home_text("sections", "writingsEyebrow")}</span><div class="writings-heading"><h2>{home_text("sections", "writingsTitle")}</h2><a class="button" href="{home_text("sections", "writingsUrl")}">{home_text("sections", "writingsLinkLabel")} ↗</a></div><div class="more-grid">{writings}</div></section>'''
     actions = ''

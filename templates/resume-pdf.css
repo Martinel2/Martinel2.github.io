@@ -1,40 +1,31 @@
 @font-face{font-family:Resume;src:url('assets/fonts/Pretendard-Regular.woff2')}@font-face{font-family:Resume;src:url('assets/fonts/Pretendard-Bold.woff2');font-weight:700}
-/* 당근에 낸 사례형 이력서(career-ops case-cv)와 같은 인쇄 짜임 */
-@page{size:A4;margin:13mm 14mm 15mm}
-*{box-sizing:border-box;margin:0;padding:0;font-variant-ligatures:none}
-body{font-family:Resume,sans-serif;font-size:10.5px;line-height:1.62;color:#22262e;word-break:keep-all;overflow-wrap:break-word}
-a{color:inherit;text-decoration:none}
-.cv-header{padding-bottom:10px;border-bottom:2px solid #2b3f6b;margin-bottom:12px}
-.cv-header h1{font-size:24px;color:#2b3f6b;line-height:1.15}
-.cv-title{font-size:12.5px;font-weight:700;color:#2b3f6b;margin-top:2px}
-.cv-contacts{font-size:10px;color:#4d5563;margin-top:6px}
-.cv-contacts a{color:#2b3f6b;font-weight:700;text-decoration:underline;text-underline-offset:2px}
-.cv-sep{color:#b6bdc8;margin:0 4px}
-.resume-section>h2{font-size:13.5px;color:#2b3f6b;border-bottom:1px solid #d5dbe4;padding-bottom:4px;margin:12px 0 8px;break-after:avoid}
-.cv-group{margin-bottom:16px}
-.cv-job{display:flex;justify-content:space-between;align-items:baseline;break-after:avoid}
-.cv-job h3{font-size:13px;color:#1d2230}
-.cv-job>span{font-size:10px;color:#6b7482;white-space:nowrap;margin-left:12px}
-.cv-role{font-size:11px;font-weight:700;color:#39404d;break-after:avoid}
-.cv-detail{color:#2b3f6b;margin-left:4px;font-size:10px}
-.cv-case{border-left:2px solid #d9dfe8;padding:2px 0 2px 12px;margin-top:5px;break-inside:avoid}
-.cv-case h5{font-size:12px;color:#2b3f6b;margin-bottom:4px;line-height:1.45}
-.cv-rows{display:grid;grid-template-columns:max-content 1fr;column-gap:10px;row-gap:3px}
-.cv-rows dd,.cv-extra p{white-space:pre-line}
-.cv-rows dt{font-size:9.5px;font-weight:700;color:#8a93a2;padding-top:1px}
-.cv-extra{margin-bottom:4px;break-inside:avoid}
-.cv-extra strong{color:#2b3f6b;font-size:11px}
-.cv-extra p:first-child,.cv-edu p:first-child,.cv-line{display:flex;gap:6px;align-items:baseline}
-.cv-extra p>span,.cv-edu p>span,.cv-line>span:last-child{font-size:10px;color:#6b7482;margin-left:auto;white-space:nowrap}
-.cv-extra p>span{margin-left:6px}
-.cv-line>strong{color:#2b3f6b;min-width:74px}
-.cv-muted{color:#5c6574}
-#skill-list,.cv-two>section{break-inside:avoid}
-.cv-two{display:flex;gap:28px}.cv-two>section{flex:1}.cv-two>section:first-child{flex:0 0 36%}
-html[lang="en"] body{font-size:10px;line-height:1.55}html[lang="en"] .cv-case{margin-top:5px}
-.cv-links{display:flex;gap:10px;font-size:9.5px}.cv-links a{color:#2b3f6b}
-/* Keep the second project's context with its evidence in the concise resume. */
-.cv-group + .cv-group{break-before:page}
-
-.cv-evidence{margin-top:8px}.cv-evidence>h4{font-size:12.5px;color:#2b3f6b;break-after:avoid}.cv-evidence .cv-case{margin-left:8px}.cv-case h5{color:#22262e}
-.cv-rows dd b,.cv-extra p b{color:#2b3f6b}.cv-rows dd b{white-space:nowrap}
+/* 문제, 판단, 실제 화면이나 수치를 나란히 보여주는 A4 2쪽 이력서 */
+@page{size:A4;margin:15mm 17mm}
+@page en{size:A4;margin:12mm 17mm}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:12px/1.62 Resume,sans-serif;color:#1b1d21;word-break:keep-all}
+a{color:#2f5fd0;text-decoration:none}em{font-style:normal}
+.cv-header,.cv-job,.cv-line,.cv-extra p:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.cv-header{align-items:flex-end}.cv-header h1{font-size:25px;line-height:1.2}.cv-title{font-size:13px}
+.cv-contacts{display:flex;gap:14px}.cv-about{margin-top:14px}
+h2{font-size:14px;border-bottom:1px solid #1b1d21;padding-bottom:4px;margin:19px 0 8px}
+h3{font-size:16px}h4{font-size:13px;line-height:1.5}
+h2,.cv-job,.cv-role,.cv-summary{break-after:avoid}
+.cv-job>span,.cv-line>span,.cv-extra p>span{color:#5b616b;white-space:nowrap}
+.cv-role,.cv-problem,.cv-line em{color:#5b616b}.cv-summary{margin-top:2px}.cv-problem{margin:2px 0}
+.cv-group+.cv-group{margin-top:22px}h4 .cv-detail{font-weight:400;font-size:11.5px;margin-left:4px}
+.cv-case{display:grid;grid-template-columns:1fr 236px;gap:30px;margin-top:22px;break-inside:avoid}
+.cv-visual{align-self:center}.cv-caption,figcaption,small{display:block;font-size:10.5px;color:#5b616b}small{margin-top:5px;line-height:1.45}
+.cv-visual img{display:block;width:100%;height:auto;border:1px solid #e3e6ea;border-radius:6px}.cv-visual img[src*="chat"]{border:0}
+.cv-bar{--track:130px;display:flex;align-items:center;gap:7px;margin-top:5px}.cv-bar span{width:24px;font-size:11px;color:#5b616b;flex:none}
+.cv-bar i{height:17px;width:calc(var(--track)*var(--w));background:#d5d8de;border-radius:2px;flex:none}.cv-bar.on i{background:#2f5fd0}
+.cv-bar b{font-size:13.5px;white-space:nowrap}.cv-bar.on b,.cv-sum b{color:#2f5fd0}.cv-sum{margin-top:2px}.cv-sum b{font-size:13.5px}
+.cv-wide{display:block}.cv-wide .cv-shots{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:9px}.cv-wide img{margin-top:4px;border-radius:0}
+.cv-brief{grid-template-columns:1fr auto;gap:24px;align-items:center;margin-top:17px}.cv-result{font-weight:700;white-space:nowrap;text-align:right}
+.cv-extra{margin-bottom:7px;break-inside:avoid}
+.cv-line{justify-content:flex-start;gap:10px;padding:1.5px 0}.cv-line>span{margin-left:auto}
+.cv-skill{display:grid;grid-template-columns:72px 1fr;margin-bottom:3px}
+/* 영어는 글이 길어 간격을 줄여 2쪽에 맞춘다. */
+html[lang="en"] body{page:en;font-size:11.8px;line-height:1.5;word-break:normal}
+html[lang="en"] h2{margin:14px 0 6px}html[lang="en"] .cv-case{margin-top:15px}html[lang="en"] .cv-brief{margin-top:12px}
+html[lang="en"] .cv-bar{--track:100px}html[lang="en"] .cv-bar span{width:48px}html[lang="en"] .cv-skill{grid-template-columns:96px 1fr}

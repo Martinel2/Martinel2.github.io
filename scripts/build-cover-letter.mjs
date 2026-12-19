@@ -83,7 +83,7 @@ async function build() {
   await symlink(resolve('site/assets'), resolve(stage, 'assets'), 'dir');
   await copyFile(photo, resolve(stage, 'profile.jpg'));
 
-  const photoCss = '.cv-header{display:flex;gap:16px;align-items:center}'
+  const photoCss = '.cv-header{display:flex;gap:16px;align-items:center;justify-content:flex-start}.cv-contacts{margin-left:auto}'
     + '.resume-photo{flex:none;width:70px;height:93px;object-fit:cover;border-radius:3px}'
     + '.resume-lead p+p,.resume-lead ul{margin-top:4px}.resume-lead ul{padding-left:14px}';
   await run('node', ['scripts/build-resume-pdf.mjs'],

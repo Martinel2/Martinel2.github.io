@@ -11,7 +11,7 @@ try{
  const suffix=lang==='en'?'-en':'';
  const name=lang==='en'?'Jaehyeong Kim':'김재형';
  const page=await browser.newPage();
- // The page already holds the resume in reading order; print it with the case-style sheet.
+ // The page already holds the resume in reading order; print it with the A4 sheet.
  await page.goto(pathToFileURL(resolve(dir,'resume.html')).href,{waitUntil:'load'});
  const body=await page.evaluate(lang=>{
   const el=document.querySelector('.resume-shell').cloneNode(true);
@@ -24,14 +24,13 @@ try{
  const css=await readFile('templates/resume-pdf.css','utf8');
  const base=pathToFileURL(resolve(dir)+'/').href;
  const extra=process.env.RESUME_EXTRA_CSS||''; // a local build can tighten print spacing only
- const html=`<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><base href="${base}"><style>${lang==='en'?css.replaceAll("url('assets/","url('../assets/"):css}${extra}</style></head><body>${body}</body></html>`;
+ const html=`<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${name}${lang==='en'?' Resume':' 이력서'}</title><base href="${base}"><style>${lang==='en'?css.replaceAll("url('assets/","url('../assets/"):css}${extra}</style></head><body>${body}</body></html>`;
  await mkdir('artifacts',{recursive:true});await writeFile(`artifacts/resume-pdf${suffix}.html`,html);
  await page.setContent(html,{waitUntil:'load'});await page.evaluate(()=>document.fonts.ready);
  await page.$$eval('img',async imgs=>{for(const img of imgs)img.loading='eager';await Promise.all(imgs.map(img=>img.decode()));});
  await page.emulateMediaType('print');
- await page.pdf({path:dir+'/resume.pdf',format:'A4',printBackground:true,preferCSSPageSize:true,tagged:true,displayHeaderFooter:true,headerTemplate:'<span></span>',
-  footerTemplate:`<div style="width:100%;font-size:8px;color:#7d8da3;padding:0 14mm;display:flex;justify-content:space-between;font-family:Helvetica,Arial,'Noto Sans CJK KR',sans-serif"><span>${name} | AI Engineer</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`});
- console.log(`Built ${dir}/resume.pdf with the case-style layout.`);
+ await page.pdf({path:dir+'/resume.pdf',format:'A4',printBackground:true,preferCSSPageSize:true,tagged:true});
+ console.log(`Built ${dir}/resume.pdf from the resume page.`);
  await buildResumeDocx(page, lang);
  await page.close();
  }

@@ -809,6 +809,24 @@
               ]
             }
           ]
+        },
+        "3": {
+          "verification": [
+            {
+              "kind": "shots",
+              "title": "Reviewing and accepting an AI draft",
+              "shots": [
+                {
+                  "src": "assets/projects/deck-fruition-edit.png",
+                  "alt": "AI draft with reject and accept buttons",
+                  "caption": "Red marks text to remove; the blue table is the AI draft.",
+                  "width": 1400,
+                  "height": 931
+                }
+              ],
+              "note": "Request: \"Turn the key terms into a table with one-line definitions\" / Frontend: teammate"
+            }
+          ]
         }
       },
       "resultVisuals": [
@@ -1024,6 +1042,57 @@
                   "Store change with receipt; repeated request returns the same result"
                 ]
               ]
+            }
+          ],
+          "verification": [
+            {
+              "kind": "shots",
+              "title": "Searching the Fruition Wiki from Codex",
+              "shots": [
+                {
+                  "src": "assets/projects/deck-mcp-question.png",
+                  "alt": "Question in Codex",
+                  "caption": "Question",
+                  "width": 1260,
+                  "height": 90
+                },
+                {
+                  "src": "assets/projects/deck-mcp-call.png",
+                  "alt": "Fruition MCP call",
+                  "caption": "MCP tool call",
+                  "width": 1260,
+                  "height": 42
+                },
+                {
+                  "src": "assets/projects/deck-mcp-answer.png",
+                  "alt": "Answer citing the Wiki",
+                  "caption": "Answer citing the Wiki",
+                  "width": 1260,
+                  "height": 120
+                }
+              ],
+              "note": "Intermediate output is omitted."
+            },
+            {
+              "kind": "shots",
+              "title": "Approving an external AI draft on the web",
+              "shots": [
+                {
+                  "src": "assets/projects/deck-mcp-diff.png",
+                  "alt": "Before and after view of the draft",
+                  "caption": "Before and after",
+                  "width": 1000,
+                  "height": 270
+                },
+                {
+                  "src": "assets/projects/deck-mcp-buttons.png",
+                  "alt": "Reject and accept buttons",
+                  "caption": "Saved only on accept",
+                  "width": 242,
+                  "height": 70
+                }
+              ],
+              "note": "Frontend: teammate"
             }
           ]
         }
@@ -1583,6 +1652,37 @@
                 ]
               ],
               "note": "Same 4 PDFs, 30 pages. ~80× is a ratio of recorded times, not an end-to-end conversion improvement. One PDF without character-code mapping produced garbled text."
+            }
+          ],
+          "judgment": [
+            {
+              "kind": "shots",
+              "across": true,
+              "title": "The same formula after each conversion",
+              "shots": [
+                {
+                  "src": "assets/projects/deck-pdf-original.png",
+                  "alt": "Formula in the paper",
+                  "caption": "Original paper",
+                  "width": 1482,
+                  "height": 612
+                },
+                {
+                  "src": "assets/projects/deck-pdf-before.png",
+                  "alt": "Previous output in the Fruition editor",
+                  "caption": "Before: only a failure marker remains",
+                  "width": 1584,
+                  "height": 363
+                },
+                {
+                  "src": "assets/projects/deck-pdf-after.png",
+                  "alt": "New output in the Fruition editor",
+                  "caption": "After: formula restored",
+                  "width": 1584,
+                  "height": 681
+                }
+              ],
+              "note": "Across 4 papers (30 pages), the previous conversion left failure markers at all 44 formulas, while the new one output 43 formulas. Both outputs are opened in the Fruition editor, built by a teammate. / Source: Xu et al., IET Electric Power Applications, 2025, Eq. (3) (CC BY)"
             }
           ]
         },
@@ -2353,6 +2453,21 @@
                 ]
               ]
             }
+          ],
+          "verification": [
+            {
+              "kind": "shots",
+              "title": "Medication chatbot answering",
+              "shots": [
+                {
+                  "src": "assets/projects/deck-pilltip-chatbot.png",
+                  "alt": "Question routes and chatbot screen",
+                  "caption": "Left: routes by question type. Right: the chatbot screen. The user takes magnesium and iron and asks about osteoporosis medicine; the chatbot advises taking them 1 to 2 hours apart.",
+                  "width": 1245,
+                  "height": 835
+                }
+              ]
+            }
           ]
         },
         "2": {
@@ -2606,190 +2721,206 @@
     },
     "pdfLabel": "Download resume PDF ↓",
     "docxLabel": "Download resume Word ↓",
-    "highlightsTitle": "What I can do, backed by experience",
-    "highlights": [
-      {
-        "title": "I can identify and improve bottlenecks in AI quality.",
-        "desc": "I isolated evidence selection as the retrieval bottleneck and changed how evidence is judged, raising RAG answer accuracy **from 71.7% to 93.0%**."
-      },
-      {
-        "title": "I can design approval and recovery for AI-driven data changes.",
-        "desc": "I required approval before document changes and designed recovery of already committed changes on cancellation, verifying that **all 9 cancellation points returned to the original state**."
-      },
-      {
-        "title": "I can reframe cost problems as data-processing problems.",
-        "desc": "I reduced repeated drug descriptions first and chose Batch API, completing a conversion **estimated at about $200 for $11.18**."
-      }
-    ],
     "projectsTitle": "Projects",
-    "detailLabel": "Portfolio details",
+    "detailLabel": "Details",
     "groups": [
       {
         "id": "fruition",
-        "org": "Fruition, an LLM Wiki-based AI knowledge workspace / AI SW Maestro 17th cohort",
-        "role": "Team of 3 developers + a designer | AI lead (design and evaluation; implementation with AI coding tools)",
-        "dates": "2026.04 - 2026.12.10",
+        "org": "Fruition, an AI knowledge workspace",
+        "role": "AI SW Maestro 17th cohort | 3 developers and a designer | AI lead (design and evaluation, built with AI coding tools)",
+        "dates": "2026.04 - 2026.12",
+        "summary": "AI organizes uploaded documents into a Wiki, answers with source evidence and helps edit. Tested with about 30 users.",
         "cases": [
           {
-            "title": "RAG evidence selection and answer accuracy",
+            "title": "Selecting the evidence an answer needs",
             "href": "portfolio/fruition-jev-evidence.html",
-            "rows": [
-              [
-                "Decision",
-                "Relevant evidence existed among candidates but missed the top eight. Tuning retrieval weights produced similar scores, so I applied a judgment model (Jev) that decides whether each candidate is needed for the question."
+            "problem": "The right evidence was retrieved but missed the top eight, so answers left it out.",
+            "judgment": "Tuning search weights gave similar scores, so instead of ranking I chose **a judgment model (Jev) that decides whether each candidate is needed**. It was slower, but I put accuracy first and cut selection time from 9.09s to 1.14s with parallel calls.",
+            "visual": {
+              "kind": "bars",
+              "title": "Answer accuracy",
+              "rows": [
+                [
+                  "Before",
+                  "71.7%"
+                ],
+                [
+                  "After",
+                  "93.0%"
+                ]
               ],
-              [
-                "Results",
-                "- Answer accuracy: **71.7% → 93.0%**\n- Evidence suitability: **70.0% → 95.4%**"
-              ],
-              [
-                "Evaluation",
-                "100 questions I authored from 11 public documents and had teammates review; 3 runs with gpt-6-luna for both execution and grading."
-              ]
-            ],
-            "category": "AI quality improvement"
+              "note": "100 questions I wrote and reviewed with my team, 3 runs"
+            }
           },
           {
-            "title": "PDF conversion pipeline",
+            "title": "Restoring tables and formulas in PDFs",
             "href": "portfolio/fruition-document.html",
-            "rows": [
-              [
-                "Scope",
-                "I used a text extractor (AnyDoc) for body text and separate source-region processing for tables and formulas. Across 15 PDFs (111 pages) × 3 runs, restoration reached **96.1% for body text and 99.3% for table cells**. Claude created references and graded outputs without human review."
-              ]
-            ],
-            "category": "AI quality improvement"
+            "problem": "PDF conversion broke tables and formulas, so key figures in papers could not be used as evidence.",
+            "judgment": "Repairing only broken parts with AI missed errors, and converting whole pages still left some. So I split the work: **extract body text quickly, and read only tables and formulas from the original**.",
+            "visual": {
+              "kind": "shots",
+              "across": true,
+              "shots": [
+                {
+                  "src": "assets/projects/deck-pdf-original.png",
+                  "alt": "Formula in the original paper",
+                  "caption": "Original paper",
+                  "width": 1482,
+                  "height": 612
+                },
+                {
+                  "src": "assets/projects/deck-pdf-before.png",
+                  "alt": "Converted text with a failure marker in place of the formula",
+                  "caption": "Before, formula lost",
+                  "width": 1584,
+                  "height": 363
+                },
+                {
+                  "src": "assets/projects/deck-pdf-after.png",
+                  "alt": "Converted text with the formula restored",
+                  "caption": "After",
+                  "width": 1584,
+                  "height": 681
+                }
+              ],
+              "summary": "Restored: body text **96.1%**, table cells **99.3%**, formulas **100%**",
+              "note": "15 PDFs (law, papers, scans), 111 pages, 3 runs, graded by AI. The images show a separate paper. (Xu et al., IET Electric Power Applications, 2025, CC BY)"
+            }
           },
           {
-            "title": "User-defined Agent Skills and document-change approval",
+            "title": "AI document editing with user approval",
             "href": "portfolio/fruition-agent.html",
-            "rows": [
-              [
-                "Design",
-                "Recurring tasks varied by user, making it impractical to implement every workflow in advance. I enabled natural-language Skill definitions and required user approval before applying document changes."
+            "problem": "Every user repeats different tasks, and AI drafts sometimes left out part of a request.",
+            "judgment": "Instead of adding features, I **let users write their own instructions (Skills)** and **applied changes only after they accept**. A built-in evaluator sends weak drafts back once; fixing the rule that rejected valid tables raised editing success from 85.6% to **88.9%**.",
+            "visual": {
+              "kind": "shots",
+              "shots": [
+                {
+                  "src": "assets/projects/deck-fruition-edit.png",
+                  "alt": "AI draft with reject and accept buttons",
+                  "caption": "",
+                  "width": 1400,
+                  "height": 931
+                }
               ],
-              [
-                "Improvement",
-                "I added quality evaluation and rewriting for omissions missed by format checks. On 30 self-authored, teammate-reviewed edit requests × 3 runs, success improved **from 85.6% to 88.9%**."
-              ]
-            ],
-            "category": "Approval and recovery for AI data changes"
+              "note": "Red: text to remove, blue: AI draft"
+            }
           },
           {
-            "title": "AI task cancellation and recovery of committed changes",
+            "title": "Cancelling and undoing AI tasks",
             "href": "portfolio/fruition-rollback.html",
-            "rows": [
-              [
-                "Decision",
-                "Tasks committed changes across stores between model calls, so stopping execution was insufficient. Asking a model to reverse changes could not guarantee original values or approval scope; I designed recovery around execution records."
-              ],
-              [
-                "Verification",
-                "- Recovery in real workers without calling the AI model again\n- Original state restored at each of 9 cancellation points in a task involving 2 folders and 6 documents\n- After a lost response, a replacement worker resumed recovery without duplicate execution (idempotency key)"
-              ]
-            ],
-            "category": "Approval and recovery for AI data changes"
+            "judgment": "Asking AI to undo its work cannot guarantee the original values, so I chose to reverse the execution records in order.",
+            "result": "Restored at all 9 cancel points"
           },
           {
-            "title": "External Agent integration through MCP",
-            "href": "portfolio/fruition-mcp.html",
-            "rows": [
-              [
-                "Scope",
-                "I connected Codex and Claude Code for document search and edit proposals so users could use existing AI subscriptions. Persistence remained behind existing authorization and web approval; I verified that disconnecting an integration blocked access."
-              ]
-            ],
-            "category": "Approval and recovery for AI data changes"
-          }
-        ],
-        "summary": "A service where AI organizes uploaded documents into a Wiki, answers questions with source evidence, and edits documents from natural-language requests. We ran an alpha test with about 30 users."
-      },
-      {
-        "id": "pilltip",
-        "org": "Pilltip, a personalized AI medication-safety service / Pusan National University capstone",
-        "role": "Team project of 3 developers + a designer | Java and Spring Boot backend and AI features",
-        "dates": "2025.03 - 2025.12",
-        "cases": [
-          {
-            "title": "Medication service backend with Java and Spring Boot",
-            "href": "portfolio/pilltip-personalization.html",
-            "rows": [
-              [
-                "Implementation",
-                "I linked public data by drug and ingredient and implemented search and autocomplete with Elasticsearch and Redis. I owned reminders, medication logs, and family-profile switching, then added supplement support following exhibition feedback."
-              ],
-              [
-                "Personalization",
-                "I chose semantic search to bridge symptom expressions and drug-efficacy terms. Pregnancy status, current medication, and underlying conditions were processed by internal code and excluded from external LLM input."
-              ]
-            ],
-            "category": "Service implementation"
-          },
-          {
-            "title": "Reducing drug-processing spending through data cleaning",
-            "href": "portfolio/pilltip-data.html",
-            "rows": [
-              [
-                "Decision",
-                "Converting about 44,000 records into plain language was estimated at $200, exceeding the budget. About 70% of content repeated in 100 reviewed records, so I deduplicated first and chose Batch API because immediate responses were unnecessary."
-              ],
-              [
-                "Results",
-                "- Preserved drug-to-description mappings and full drug coverage\n- Data: **about 1 GB → 326 MB**\n- Estimated raw-processing cost: about $200; **actual API spend: $11.18**"
-              ],
-              [
-                "Conditions",
-                "2025 service data conversion. This was not a controlled cost comparison using identical inputs."
-              ]
-            ],
-            "category": "Cost reduction through processing design"
-          }
-        ],
-        "summary": "A service that explains drug information in plain language and helps users and their families check medication risks and manage schedules."
-      }
-    ],
-    "extrasTitle": "Other projects and activities",
-    "extras": [
-      {
-        "title": "Weekly automated check of AI model prices and deprecations",
-        "badge": "2026.10",
-        "desc": "A GitHub Actions workflow that checks model prices and provider deprecation schedules every week and reports differences as GitHub issues."
-      },
-      {
-        "title": "Contributor to Rhwp, an open-source HWP/HWPX viewer",
-        "badge": "2026.06",
-        "desc": "Automated the whole flow with Claude Code, from analyzing improvements and planning to code changes, commits, pushes and PRs. 7 PRs merged.",
-        "links": [
-          {
-            "label": "PR #1213 merged",
-            "url": "https://github.com/edwardkim/rhwp/pull/1213"
-          },
-          {
-            "label": "PR #1351 submitted",
-            "url": "https://github.com/edwardkim/rhwp/pull/1351"
+            "title": "Parallel document analysis",
+            "href": "portfolio/fruition-ingest.html",
+            "judgment": "I measured time and memory per worker count and set the limit at 4, the most the memory could handle.",
+            "result": "282s to 74s"
           }
         ]
       },
       {
-        "title": "APPTIVE, an IT development club at Pusan National University",
+        "id": "pilltip",
+        "org": "Pilltip, a personalized medication service",
+        "role": "Pusan National University capstone | 3 developers and a designer | Java and Spring Boot backend and AI features",
+        "dates": "2025.03 - 2025.12",
+        "summary": "It explains drug information in plain language and helps users and families check medication risks and manage schedules.",
+        "cases": [
+          {
+            "title": "Cutting the cost of rewriting drug descriptions",
+            "href": "portfolio/pilltip-data.html",
+            "problem": "Rewriting about 44,000 descriptions in plain language would have exceeded our budget.",
+            "judgment": "Instead of dropping drugs, I reviewed 100 originals, found about 70% of the text repeated, and **set aside 7 days to remove duplicates first**. Real-time responses were not needed, so I chose the **Batch API**.",
+            "visual": {
+              "kind": "bars",
+              "title": "Conversion cost",
+              "rows": [
+                [
+                  "Estimate",
+                  "about $200"
+                ],
+                [
+                  "Actual",
+                  "$11.18"
+                ]
+              ],
+              "note": "All drugs kept, data cut from 1GB to 326MB"
+            }
+          },
+          {
+            "title": "A medication chatbot that protects health data",
+            "href": "portfolio/pilltip-personalization.html",
+            "problem": "Personalized answers need health data, but sending it to an external AI risks a leak.",
+            "judgment": "I kept pregnancy status, current medication and conditions out of external AI input and **checked them in internal code**. Symptoms and drug terms use different words, so I **added semantic search** instead of a synonym dictionary.",
+            "visual": {
+              "kind": "shots",
+              "shots": [
+                {
+                  "src": "assets/projects/resume-pilltip-chat.png",
+                  "alt": "Pilltip chatbot answer in Korean",
+                  "caption": "",
+                  "width": 322,
+                  "height": 168
+                }
+              ],
+              "note": "User: \"I take magnesium and iron. Can I take osteoporosis medicine?\" Chatbot: \"They block its absorption, so leave 1 to 2 hours between them.\""
+            }
+          },
+          {
+            "title": "Adding health supplements",
+            "href": "portfolio/pilltip-personalization.html",
+            "judgment": "At an exhibition, visitors asked if drugs were safe with supplements, so I found the data and linked warnings by ingredient.",
+            "result": "About 20,000 items added"
+          },
+          {
+            "title": "Backend development",
+            "href": "portfolio/pilltip.html",
+            "judgment": "Drug database design, search and autocomplete with Elasticsearch and Redis, reminders, logs, family profiles"
+          }
+        ]
+      }
+    ],
+    "extrasTitle": "Activities",
+    "extras": [
+      {
+        "title": "APPTIVE backend mentor",
         "badge": "2025.03 - 2026.01",
-        "desc": "After building a Spring backend and deploying it on AWS EC2 as a mentee, I became a mentor: revised the curriculum around backend fundamentals, prepared mentoring material and ran code reviews."
+        "desc": "Joined the university development club as a mentee and became a mentor. Ran 6 sessions and code reviews for 12 members and rebuilt the curriculum around how things work. Received a merit award."
       },
       {
-        "title": "Pilltip booth at SK AI SUMMIT and K-ICT WEEK in Busan",
-        "badge": "2025.11 / 2025.07",
-        "desc": "Represented Pusan National University, demonstrating the service to more than 100 visitors and answering technical questions. Most of the 10 pieces of feedback asked for health supplement coverage."
+        "title": "Open-source contributor, Rhwp",
+        "badge": "2026.06",
+        "desc": "7 PRs merged, including a fix for image and table layout being reset when saving Korean HWP documents. Written with Claude Code; I reviewed the plans and scope of changes.",
+        "links": [
+          {
+            "label": "View PR",
+            "url": "https://github.com/edwardkim/rhwp/pull/1213"
+          }
+        ]
       },
       {
         "title": "945-day Baekjoon problem-solving streak",
         "badge": "2022.02 - 2025.07",
-        "desc": "Aiming for one problem a day, reached a longest streak of 945 consecutive days on solved.ac. 1,659 problems solved, solved.ac Platinum IV.",
+        "desc": "Aimed for one problem a day and solved 1,659 in total, solved.ac Platinum IV.",
         "links": [
           {
-            "label": "Solutions repository",
+            "label": "Solutions",
             "url": "https://github.com/Martinel2/BaekJoon"
           }
         ]
+      },
+      {
+        "title": "Weekly automated check of AI model prices and deprecations",
+        "badge": "2026.10",
+        "desc": "A GitHub Actions workflow that checks model prices and provider deprecation schedules every week and reports differences as GitHub issues.",
+        "homeOnly": true
+      },
+      {
+        "title": "Pilltip booth at SK AI SUMMIT and K-ICT WEEK in Busan",
+        "badge": "2025.11 / 2025.07",
+        "desc": "Represented Pusan National University, demonstrating the service to more than 100 visitors and answering technical questions. Most of the 10 pieces of feedback asked for health supplement coverage.",
+        "homeOnly": true
       }
     ],
     "skillsTitle": "Skills",
@@ -2810,16 +2941,17 @@
     "educationTitle": "Education",
     "education": [
       {
-        "title": "B.S., School of Computer Science and Engineering, College of Information and Biomedical Engineering",
-        "org": "Pusan National University",
+        "title": "B.S. in Computer Science and Engineering, Pusan National University",
+        "org": "",
         "year": "2026.02",
-        "description": "GPA 4.12 / 4.5 (Transfer)"
+        "description": "GPA 4.12 / 4.5, transfer"
       },
       {
         "title": "Computer Science",
         "org": "Daegu University",
         "year": "2022.02",
-        "description": "GPA 4.2 / 4.5 (Withdrew)"
+        "description": "GPA 4.2 / 4.5 (Withdrew)",
+        "homeOnly": true
       }
     ],
     "certificationsTitle": "Certification",
@@ -2832,13 +2964,49 @@
     ],
     "awardsTitle": "Awards",
     "awards": [
-      "APPTIVE Backend Mentor Merit Award (2026.01)",
-      "Capstone Design Gold Award, College of Information and Biomedical Engineering, Pusan National University (2025.10)",
-      "Busan DATA WEEK Top Excellence Award, Busan Techno Park (2025.09)",
-      "AI LAUNCH Career School Startup Hackathon Encouragement Award, KRYPTON X x Root Impact x Google.org (2025.09)",
-      "SW University Digital Competition Sponsor Award, SW University Council (2025.08)"
+      {
+        "title": "APPTIVE Backend Mentor Merit Award",
+        "org": "",
+        "year": "2026.01",
+        "homeOnly": true
+      },
+      {
+        "title": "Capstone Design Gold Award",
+        "org": "Pusan National University",
+        "year": "2025.10"
+      },
+      {
+        "title": "Busan DATA WEEK Top Excellence Award",
+        "org": "Busan Techno Park",
+        "year": "2025.09"
+      },
+      {
+        "title": "AI LAUNCH Startup Hackathon Encouragement Award",
+        "org": "KRYPTON X x Root Impact x Google.org",
+        "year": "2025.09"
+      },
+      {
+        "title": "SW University Digital Competition Sponsor Award",
+        "org": "SW University Council",
+        "year": "2025.08"
+      }
     ],
-    "caseDetailLabel": "Full process and evaluation"
+    "summary": "I am an AI engineer who breaks problems into smaller questions and compares alternatives to solve them. As AI lead on Fruition, an LLM Wiki-based knowledge workspace, I designed evaluation, approval and recovery so that AI does not answer from the wrong evidence or change users' documents without permission. On Pilltip, a medication service, I worked on the backend and AI. I check the trade-offs between accuracy, cost and response time through evaluation, then choose what fits the service.",
+    "coreSkills": [
+      {
+        "category": "Backend",
+        "items": "Java, Spring Boot, Spring AI, MySQL, PostgreSQL, Redis, Elasticsearch, Kafka"
+      },
+      {
+        "category": "AI",
+        "items": "RAG, LangGraph, MCP, LLM evaluation"
+      },
+      {
+        "category": "Infrastructure",
+        "items": "AWS, Docker, GitHub Actions"
+      }
+    ],
+    "backgroundTitle": "Education and certification"
   },
   "overview": {
     "eyebrow": "Retrieval, execution and data processing for LLM services",

@@ -22,7 +22,7 @@ python3 -m http.server 4173 --directory site
 
 ## 수정과 확인
 
-내용은 `content.json`에서 수정한 후 빌드합니다. `overview`는 첫 화면 소개, `projects`는 프로젝트 소개, `cases`는 상세 경험, `resume`는 이력서, `writings`는 블로그 링크입니다. 이력서는 당근 지원용 이력서와 같은 사례형 구성(프로젝트별 사례와 `[라벨, 내용]` 줄, 그 밖의 활동, 기술, 학력, 자격증, 수상)이며 HTML은 `build.py`의 `resume_parts`가 만듭니다. 결과 수치처럼 강조할 글은 `**글**`로 감싸면 웹, PDF, Word에 굵게 나옵니다. 로컬에서 수정할 때는 생성된 HTML도 함께 커밋합니다.
+내용은 `content.json`에서 수정한 후 빌드합니다. `overview`는 첫 화면 소개, `projects`는 프로젝트 소개, `cases`는 상세 경험, `resume`는 이력서, `writings`는 블로그 링크입니다. 이력서 사례는 문제(`problem`), 판단(`judgment`)과 옆에 놓는 실제 화면이나 막대(`visual`) 또는 한 줄 결과(`result`)로 구성하며 HTML은 `build.py`의 `resume_parts`가 만듭니다. `homeOnly`가 있는 활동, 학력, 수상은 홈에만 나오고, 기술은 이력서가 `coreSkills`, 홈이 `skills`를 씁니다. 사례 페이지와 상세 PDF의 실제 화면은 `stepVisuals`의 `shots`에 넣습니다. 강조할 글은 `**글**`로 감싸면 웹, PDF, Word에 굵게 나옵니다. 로컬에서 수정할 때는 생성된 HTML도 함께 커밋합니다.
 
 브라우저 편집은 [관리자 페이지](https://jaehyeong-velog-regions.velog-analytics.workers.dev/admin/)에서 합니다. 기존 통계 화면과 같은 관리자 계정으로 로그인합니다. 문장 수정 → 변경 확인 → 저장·배포 순서이며, 저장은 GitHub `content.json` 갱신과 Pages 자동 배포로 이어집니다. 토큰 최초 연결 방법은 `velog-analytics/README.md`를 참고하세요. 현재는 기존 항목의 문장·링크·도식의 글·사진 설명을 편집하며 항목 추가/삭제와 이미지 업로드는 지원하지 않습니다.
 
@@ -73,7 +73,7 @@ GitHub 저장소 `Martinel2/Martinel2.github.io`의 Settings → Pages → Sourc
 - 제외한 팀원 작업: Kafka retry topic·DLQ·offset commit 시점·알람 설계는 커밋 이력 기준 팀원 작업이므로 서류에 넣지 않습니다. AI 워커의 Kafka 소비만 본인 기여로 봅니다.
 - Rhwp: PR #1213은 병합, #1351은 제출로 구분했습니다. 확인 기준 2026-09-22.
 - Pilltip 검색 응답은 최대 5~7초 → 평균 0.8초가 맞습니다(0.8ms 아님, 2026-10-07 본인 확인). 총 PR 병합 횟수 등 자료 간 해석이 다른 수치는 대표 성과에서 제외했습니다.
-- 이력서 사례의 라벨은 당근 이력서와 같은 `문제`·`판단`·`선택`·`결과`·`결정`(영문 `Problem`·`Judgment`·`Choice`·`Result`·`Decision`)을 씁니다.
+- 편집 성공률 85.6% → 88.9%는 정상적인 형식 변환을 실패로 보던 평가 기준을 고친 효과이며, 재작성의 효과로 쓰지 않습니다.
 - 도식은 기존 자료의 처리 흐름을 설명하기 위해 작성했습니다. 개념도인 경우 본문에 표시했습니다.
 - 전화번호, 주소, 증명서, 지원 회사별 지원동기와 근거 파일 경로는 저장소에 넣지 않습니다. 지원동기와 근거 기록은 `local/`에서만 관리합니다.
 
@@ -151,7 +151,7 @@ GitHub 저장소 `Martinel2/Martinel2.github.io`의 Settings → Pages → Sourc
 
 `npm run build`는 이력서 페이지(`site/resume.html`)를 그대로 인쇄해 `site/resume.pdf`를 만들고, 같은 이력서 데이터로 편집 가능한 `site/resume.docx`를 만듭니다. 홈의 이력서 버튼에서 PDF 보기 또는 Word 다운로드를 선택할 수 있습니다. 관리자 저장으로 배포가 실행되면 두 파일도 함께 갱신됩니다.
 
-PDF는 `templates/resume-pdf.css`로 당근 이력서(career-ops의 사례형 이력서)와 같은 A4 짜임을 씁니다. 한국어·영어 모두 2페이지이며, 영어는 분량이 늘어나 글자와 줄 간격을 조금 줄였습니다. DOCX는 `build-resume-docx.mjs`가 이력서 데이터를 읽어 같은 순서의 Word 문단으로 조립하며 이미지와 표는 없습니다. 전화번호와 사진은 공개 사이트라 넣지 않습니다. Word에서 내려받은 파일을 수정해도 사이트로 역반영되지는 않습니다.
+PDF의 A4 짜임은 `templates/resume-pdf.css`에 있습니다. 한국어와 영어 모두 2페이지이며, 영어는 분량이 늘어나 여백과 줄 간격을 조금 줄였습니다. DOCX는 `build-resume-docx.mjs`가 이력서 데이터를 읽어 같은 순서의 Word 문단으로 조립하고 실제 화면도 넣습니다. 전화번호와 사진은 공개 사이트라 넣지 않습니다. Word에서 내려받은 파일을 수정해도 사이트로 역반영되지는 않습니다.
 
 `python3 scripts/test-resume-docx.py`는 빌드 후 Word 글자가 이력서 페이지 글자와 같은지, 링크와 편집 제한 여부를 검사합니다. 배포에서도 이 검사를 통과해야 게시합니다.
 
@@ -194,7 +194,7 @@ npm run cover:watch    # 저장할 때마다 다시 빌드
 `npm run build`는 두 종류의 PDF를 한국어와 영어로 생성합니다.
 
 - `portfolio.pdf`: 14쪽 제출용 요약. 편집 원고는 `scripts/build-portfolio-summary.mjs`, 스타일은 `templates/portfolio-summary.css`입니다. 쪽마다 왼쪽에서 오른쪽으로 이어지는 도식을 두고 문제 상황, 판단과 선택 이유, 검증 결과를 그 아래에 개조식으로 붙입니다. 색과 글꼴은 소개 페이지와 같은 값을 씁니다.
-- `portfolio-detailed.pdf`: 웹의 전체 사례로 생성하는 79쪽 상세본. 포트폴리오 페이지의 버튼으로 받습니다. 기존 `content.json` / `content.en.json`을 사용합니다.
+- `portfolio-detailed.pdf`: 웹의 전체 사례로 생성하는 82쪽 상세본. 포트폴리오 페이지의 버튼으로 받습니다. 기존 `content.json` / `content.en.json`을 사용합니다.
 
 제출본은 웹을 자동 축약하지 않는 별도 편집본입니다. 원자료의 수치나 조건이 바뀌면 제출본의 해당 표와 문장도 함께 검토해야 합니다. 실제 프로젝트 화면은 기존 프로젝트 gallery에서 가져옵니다. 각 사례에는 상세 웹 링크가 있습니다. 빌드가 이미지 디코딩, 페이지 수, 본문 경계 초과를 검사하며 자동 글자 축소나 내용 숨김은 사용하지 않습니다.
 

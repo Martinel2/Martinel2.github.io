@@ -296,8 +296,14 @@ def undo(panel):
     return svg(max(186, y), panel['title'], *parts)
 
 
-KINDS = {'graph': graph, 'bars': bars, 'rank': rank, 'trend': trend, 'batches': batches, 'evidence': evidence, 'undo': undo}
-WIDE = {'graph', 'trend', 'evidence', 'undo'}
+def shots(panel):
+    """실제 화면 캡처. across면 나란히, 아니면 위에서 아래로 놓는다."""
+    items = ''.join(f'<figure><figcaption>{escape(s["caption"])}</figcaption><img src="{escape(s["src"])}" alt="{escape(s["alt"])}" width="{s["width"]}" height="{s["height"]}"></figure>' for s in panel['shots'])
+    return f'<div class="shots{" across" if panel.get("across") else ""}">{items}</div>'
+
+
+KINDS = {'shots': shots, 'graph': graph, 'bars': bars, 'rank': rank, 'trend': trend, 'batches': batches, 'evidence': evidence, 'undo': undo}
+WIDE = {'shots', 'graph', 'trend', 'evidence', 'undo'}
 
 
 def figure(panel):

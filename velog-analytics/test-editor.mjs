@@ -75,9 +75,9 @@ try{
  assert.equal(await page.$eval('#field-resume-tagline-0',e=>e.value),content.resume.tagline[0]);
  assert.equal(await page.$('#field-resume-groups-0-org'),null,'Projects are edited in their own sections');
  await page.click('[data-path="resume.groups.0"]');
- const rows=await page.$$eval('#fields textarea[id$="-1"]',inputs=>inputs.filter(i=>/-rows-\d+-1$/.test(i.id)).length);
- assert.equal(rows,content.resume.groups[0].cases.reduce((n,c)=>n+c.rows.length,0));
- assert.match(await page.$eval('label[for="field-resume-groups-0-cases-0-rows-0-0"]',e=>e.textContent),/라벨/);
+ const judgments=await page.$$eval('#fields textarea[id$="-judgment"]',inputs=>inputs.map(i=>i.value));
+ assert.deepEqual(judgments,content.resume.groups[0].cases.map(c=>c.judgment));
+ assert.match(await page.$eval('label[for="field-resume-groups-0-cases-0-visual-rows-0-0"]',e=>e.textContent),/라벨/);
  await page.click('[data-path="overview"]');
 
  await page.$eval('#field-overview-title',input=>{input.value='테스트 소개 <안전>';input.dispatchEvent(new Event('input',{bubbles:true}));});

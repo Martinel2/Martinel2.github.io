@@ -25,7 +25,7 @@ try{
     await page.evaluate(async()=>{document.querySelectorAll('details').forEach(el=>el.open=true);await document.fonts.ready;});
     // 줄바꿈 위치와 무관하게 content의 글과 수치가 도식에 모두 있는지 본다.
     const flat=value=>String(value).replace(/\s/g,'');
-    const words=p=>[p.title,p.note,...(p.columns??[]).slice(p.kind==='rank'||p.kind==='bars'||p.kind==='batches'?1:0),...(p.rows??[]).flat(),...(p.items??[]).flat(),...(p.labels??[])].filter(Boolean).map(flat);
+    const words=p=>[p.title,p.note,...(p.columns??[]).slice(p.kind==='rank'||p.kind==='bars'||p.kind==='batches'?1:0),...(p.rows??[]).flat(),...(p.items??[]).flat(),...(p.labels??[]),...(p.shots??[]).map(s=>s.caption)].filter(Boolean).map(flat);
     const drawn=sel=>page.$$eval(sel,els=>els.map(el=>el.textContent.replace(/\s/g,'')));
     const same=(texts,panels,where)=>{assert.equal(texts.length,panels.length,where);panels.forEach((p,i)=>words(p).forEach(word=>assert.ok(texts[i].includes(word),`${where}: ${word}`)));};
     for(const [step,fields] of Object.entries(c.stepVisuals??{}))same(await drawn(`#${c.id}-step-${step} .step-visual`),['problem','observed','judgment','implementation','verification'].flatMap(key=>fields[key]??[]),`${lang} ${c.id} step ${step}`);

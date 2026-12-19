@@ -311,3 +311,8 @@ html[lang="en"] .cover h1{font-size:34px}
 .visual-result.dense .bar{padding:0}
 .visual-result.dense .bar i{height:14px}
 .visual-result.dense .bar-legend{margin-bottom:4px}
+/* 실제 화면: 혼자 남으면 가운데, 두 묶음이면 나란히 놓는다. */
+.step.drawn .shots:not(.across) img{max-height:370px;width:auto}
+.step.drawn.solo .figures:has(>.step-visual+.step-visual .shots){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
+.step.drawn.solo .figures>.step-visual:only-child .shots:not(.across) :is(img,figcaption){margin-inline:auto;text-align:center}
+.step.drawn.solo .step-visual:has(.shots){margin-top:0}
