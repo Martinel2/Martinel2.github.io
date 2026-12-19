@@ -1530,6 +1530,11 @@
           "Table cells restored (15 PDFs × 3 runs)",
           "99.3%",
           "1 misread number among 12,675 cells"
+        ],
+        [
+          "Adoption experiment: Docling → improved pipeline",
+          "45.17% → 89.89%",
+          "201/445 → 400/445 units, 30 pages"
         ]
       ],
       "tradeoff": "",
@@ -1759,6 +1764,28 @@
             ]
           ],
           "note": "Statutes, policies, papers, scans and mixed layouts; every source element counted. One numeric misread in 12,675 cells. Claude wrote references and graded; no human review. —: not reported separately."
+        },
+        {
+          "kind": "bars",
+          "title": "Separate adoption study, 4 PDFs / 30 pages / 445 units",
+          "columns": [
+            "Criterion",
+            "Docling",
+            "Improved pipeline"
+          ],
+          "rows": [
+            [
+              "Minor differences allowed¹",
+              "201/445 (45.17%)",
+              "400/445 (89.89%)"
+            ],
+            [
+              "Exact values / symbols",
+              "193/445 (43.37%)",
+              "393/445 (88.31%)"
+            ]
+          ],
+          "note": "Internal LLM evaluation against the same source papers. ¹ Minor differences allowed only for text, headings and figures; tables/equations require matching values, symbols and structure. Different documents and metrics prevent direct comparison with the by-type evaluation."
         }
       ]
     },
