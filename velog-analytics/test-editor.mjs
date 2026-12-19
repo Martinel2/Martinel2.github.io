@@ -7,6 +7,7 @@ import worker from './worker.mjs';
 import {validate} from './editor.mjs';
 const content=JSON.parse(readFileSync(new URL('../content.json',import.meta.url),'utf8'));
 validate(content,content);
+const linkEdit=structuredClone(content);linkEdit.home.coreCases.items[0].href='portfolio/attendance-workflow.html';validate(linkEdit,content);linkEdit.overview.experience1Href='javascript:alert(1)';assert.throws(()=>validate(linkEdit,content));
 const changed=structuredClone(content);changed.cases[0].id='bad';assert.throws(()=>validate(changed,content));
 changed.cases[0].id=content.cases[0].id;changed.writings[0].url='javascript:alert(1)';assert.throws(()=>validate(changed,content));
 const badHome=structuredClone(content);badHome.home.sections.writingsUrl='javascript:alert(1)';assert.throws(()=>validate(badHome,content));
@@ -79,6 +80,17 @@ try{
  const judgments=await page.$$eval('#fields textarea[id$="-judgment"]',inputs=>inputs.map(i=>i.value));
  assert.deepEqual(judgments,content.resume.groups[0].cases.map(c=>c.judgment));
  assert.match(await page.$eval('label[for="field-resume-groups-0-cases-0-visual-rows-0-0"]',e=>e.textContent),/라벨/);
+ for(const id of ['shopping','attendance']){
+  const index=content.resume.groups.findIndex(g=>g.id===id);
+  assert.equal(await page.$eval(`[data-path="resume.groups.${index}"]`,e=>e.textContent),'이력서 프로젝트: '+content.resume.groups[index].org);
+  await page.click(`[data-path="resume.groups.${index}"]`);
+  const selector=`#field-resume-groups-${index}-cases-0-judgment`;
+  assert.equal(await page.$eval(selector,e=>e.value),content.resume.groups[index].cases[0].judgment);
+ }
+ await page.click('[data-path="home.coreCases"]');
+ await page.$eval('#field-home-coreCases-items-0-label',input=>{input.value='핵심 사례 편집 테스트';input.dispatchEvent(new Event('input',{bubbles:true}));});
+ await page.click('[data-path="projects.2"]');
+ await page.$eval('#field-projects-2-displayName',input=>{input.value='쇼핑몰 이름 편집 테스트';input.dispatchEvent(new Event('input',{bubbles:true}));});
  await page.click('[data-path="overview"]');
 
  await page.$eval('#field-overview-title',input=>{input.value='테스트 소개 <안전>';input.dispatchEvent(new Event('input',{bubbles:true}));});
@@ -86,6 +98,8 @@ try{
  assert.match(await page.$eval('#changes',e=>e.textContent),/테스트 소개 <안전>/);
  await page.click('#save');await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('저장됐습니다'));
  assert.equal(stored.home.hero.greeting,'반갑습니다,');assert.equal(stored.overview.title,'테스트 소개 <안전>');assert.equal(writes,1);
+ assert.equal(stored.home.coreCases.items[0].label,'핵심 사례 편집 테스트');
+ assert.equal(stored.projects[2].displayName,'쇼핑몰 이름 편집 테스트');
  await page.$eval('#field-overview-title',input=>{input.value='충돌 시 보존할 문장';input.dispatchEvent(new Event('input',{bubbles:true}));});
  sha='changed-elsewhere';await page.click('#review');await page.click('#save');
  await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('다른 곳에서'));

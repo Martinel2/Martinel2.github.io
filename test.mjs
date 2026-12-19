@@ -29,7 +29,7 @@ try {
   page.on('pageerror', e => errors.push(e.message));
   for (const width of [1440, 390, 320]) {
     await page.setViewport({ width, height: 1000 });
-    for (const route of ['/', '/portfolio.html', '/portfolio/fruition.html', '/portfolio/pilltip.html', ...content.cases.map(c => `/portfolio/${c.id}.html`), '/resume.html']) {
+    for (const route of ['/', '/portfolio.html', ...content.projects.map(p => `/portfolio/${p.name.toLowerCase()}.html`), ...content.cases.map(c => `/portfolio/${c.id}.html`), '/resume.html']) {
       const response = await page.goto(`${base}${route}`, { waitUntil: 'networkidle2' });
       assert.equal(response.status(), 200);
       assert.equal(await page.$$eval('h1', els => els.length), 1);
@@ -51,7 +51,7 @@ try {
 
       if (route === '/') {
         assert.equal(await page.$$eval('.case', els=>els.length),0);
-        assert.equal(await page.$$eval('.home-project', els=>els.length),2);
+        assert.equal(await page.$$eval('.home-project', els=>els.length),content.projects.length);
         assert.equal(await page.$('#additional-projects'), null);
         const expectedExtras = [
           ...content.resume.extras.map(x => ({title:x.title, badge:x.badge, description:x.desc})),
@@ -60,7 +60,7 @@ try {
         assert.deepEqual(await page.$$eval('#activities .cv-extra', items => items.map(item => ({title:item.querySelector('strong').textContent, badge:item.querySelector('span').textContent, description:item.querySelectorAll('p')[1].textContent}))), expectedExtras);
         assert.equal(await page.$$eval('.home-highlights,.home-hero .profile-list',els=>els.length),0);
         assert.equal(await page.$('.home-profile,.home-portrait'),null);
-        for (const id of ['fruition', 'pilltip']) {
+        for (const id of content.projects.map(p=>p.name.toLowerCase())) {
           const trigger = `.project-cover[href="resume.html#${id}"]`;
           await page.click(trigger);
           assert.equal(new URL(page.url()).pathname, '/');
@@ -77,7 +77,7 @@ try {
         }
         await page.evaluate(()=>window.scrollTo(0,0));
         const covers=await page.$$eval('.project-cover img',async imgs=>{for(const i of imgs)i.loading='eager';await Promise.all(imgs.map(i=>i.decode()));return imgs.length;});
-        assert.equal(covers,2);
+        assert.equal(covers,content.projects.length);
         const targets=await page.$$eval('nav a[href^="./#"]',links=>links.map(a=>a.hash.slice(1)));
         assert.ok(await page.evaluate(ids=>ids.every(id=>document.getElementById(id)),targets));
         assert.equal(await page.$('nav a[href="#contact"]'),null);
@@ -120,10 +120,10 @@ try {
         assert.ok(!(await page.$eval('body', el => el.textContent)).includes('edit_goal'));
         await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; window.scrollTo({ top: 0, behavior: 'instant' }); });
         await page.screenshot({ path: `artifacts/portfolio-${width}.png` });
-      } else if (route === '/portfolio/fruition.html' || route === '/portfolio/pilltip.html') {
+      } else if (content.projects.some(p => route === `/portfolio/${p.name.toLowerCase()}.html`)) {
         // A project page: its story, team and screens, then its cases.
         const project = content.projects.find(x => route.endsWith(`/${x.name.toLowerCase()}.html`));
-        assert.equal(await page.$eval('h1', el => el.textContent), project.name);
+        assert.equal(await page.$eval('h1', el => el.textContent), project.displayName || project.name);
         assert.equal(await page.$$eval('.project-context', els => els.length), 1);
         assert.equal(await page.$$eval('.case-item', els => els.length), content.cases.filter(c => c.project === project.name).length);
         const images = await page.$$eval('.project-figure img', async imgs => {
@@ -131,7 +131,7 @@ try {
           await Promise.all(imgs.map(img => img.decode()));
           return imgs.map(img => ({ loaded: img.naturalWidth > 0, alt: img.alt }));
         });
-        assert.ok(images.length >= 4 && images.every(img => img.loaded && img.alt.length > 10));
+        assert.ok(images.length === project.gallery.length && images.every(img => img.loaded && img.alt.length > 10));
         await page.$eval('.project-context', el => el.scrollIntoView({ behavior: 'instant' }));
         await page.screenshot({ path: `artifacts/projects-${width}.png` });
         if (width === 1440 && project.name === 'Fruition') {

@@ -1,5 +1,5 @@
 {
-  "updated": "2026.09",
+  "updated": "2026-12-20",
   "cases": [
     {
       "id": "fruition-jev-evidence",
@@ -2525,6 +2525,151 @@
           ]
         }
       }
+    },
+    {
+      "id": "shopping-state",
+      "project": "Shopping",
+      "category": "프론트엔드·백엔드·데이터",
+      "title": "쇼핑몰 웹 서비스 — 쿠폰 상태와 구매 기록 연결",
+      "short": "쿠폰 상태와 리뷰 데이터 관계",
+      "period": "2024.03 - 2024.08",
+      "summary": "쇼핑몰 프론트엔드·백엔드 개인 구현\n쿠폰 선택 상태와 구매 기록별 리뷰 관계 수정",
+      "tags": [
+        "Java",
+        "Spring Boot",
+        "MySQL",
+        "JavaScript"
+      ],
+      "problem": "선택 중인 쿠폰을 DB에 저장해 재접속하면 이전 선택이 다시 적용됨",
+      "expected": "",
+      "processTitle": "판단과 구현 과정",
+      "designSteps": [
+        {
+          "title": "쿠폰 선택을 프론트엔드에서 관리",
+          "problem": "선택 중인 쿠폰을 DB에 저장해 재접속하면 이전 선택이 다시 적용됨",
+          "judgment": "결제 전 임시 선택이므로 프론트엔드에서 관리",
+          "implementation": "쿠폰 선택 시 금액 갱신\n다른 상품에 적용한 쿠폰은 선택 목록에서 제외",
+          "verification": "테스트 결제에서 금액과 사용 쿠폰 제거를 수동 확인"
+        },
+        {
+          "title": "리뷰를 상품별 구매 기록에 연결",
+          "problem": "여러 상품이 같은 주문번호를 사용해 리뷰의 유일성 오류 발생",
+          "judgment": "주문 전체가 아닌 구매한 상품 한 건을 리뷰의 기준으로 사용",
+          "implementation": "상품별 구매 기록 ID를 리뷰 외래키로 사용",
+          "verification": "같은 상품을 다시 구매해도 구매 건마다 리뷰 작성 가능"
+        }
+      ],
+      "diagram": {
+        "kind": "graph",
+        "layout": "shopping-service",
+        "items": [
+          [
+            "HTML / CSS / JS",
+            "상품·쿠폰·리뷰 화면"
+          ],
+          [
+            "Spring Boot",
+            "회원·주문·리뷰 처리"
+          ],
+          [
+            "MySQL",
+            "상품별 구매 기록"
+          ],
+          [
+            "Toss API",
+            "결제 연동"
+          ]
+        ]
+      },
+      "diagramCaption": "전체 기술과 주요 데이터 흐름 / 프론트엔드·백엔드·DB 본인 구현",
+      "resultTitle": "구현 결과",
+      "result": "프론트엔드의 임시 선택과 구매 기록을 분리해 구현\n쿠폰 선택에 따른 금액 갱신, 구매 기록별 리뷰 작성 지원",
+      "metrics": [],
+      "tradeoff": "학습용 개인 프로젝트 / 결제 실패 처리와 서버의 결제 금액 대조는 추가 개선 필요 / 주문 화면은 실제 결제 없는 시연 데이터",
+      "source": "프로젝트 README와 개발 기록, 로컬 시연 화면",
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/Martinel2/SpringProject_Shoppingmall"
+        }
+      ]
+    },
+    {
+      "id": "attendance-workflow",
+      "project": "Attendance",
+      "category": "업무 도구·사용자 피드백",
+      "title": "근태 관리 도구 — 반복 계산과 결과 비교 개선",
+      "short": "근태 계산과 사용자 피드백",
+      "period": "2022.12 - 2024.01",
+      "summary": "엑셀 내용을 붙여 넣어 근태 계산과 결과 비교\n약 5개월간 사용 의견을 반영해 월 작업 시간 3시간 → 1시간",
+      "tags": [
+        "Java",
+        "Swing"
+      ],
+      "problem": "약 300명의 근태 관리에 매달 3시간 이상 반복 계산",
+      "expected": "",
+      "processTitle": "판단과 구현 과정",
+      "designSteps": [
+        {
+          "title": "반복 계산을 도구로 구현",
+          "problem": "약 300명의 근태 관리에 매달 3시간 이상 반복 계산",
+          "judgment": "기존 엑셀 업무는 유지하고 필요한 내용만 붙여 넣어 계산",
+          "implementation": "Java Swing으로 입력창과 결과 표 구현\n초과 근무, 연가, 병가 관련 값 계산",
+          "verification": "월 작업 시간 3시간 → 1시간"
+        },
+        {
+          "title": "약 5개월간 사용 의견 반영",
+          "problem": "붙여넣기와 엔터 입력 오류, 초기화 후 남는 값으로 사용 불편",
+          "judgment": "계산 로직과 함께 입력·결과 확인 과정도 개선",
+          "implementation": "결과를 표와 색으로 표시, 입력 오류 수정\n계산기 두 개를 결과 비교 탭으로 통합",
+          "verification": "사용법을 정리해 후임에게 전달"
+        }
+      ],
+      "diagram": {
+        "kind": "graph",
+        "layout": "attendance-tool",
+        "items": [
+          [
+            "엑셀 내용",
+            "기존 양식에서 복사"
+          ],
+          [
+            "Java Swing",
+            "붙여넣기·입력 처리"
+          ],
+          [
+            "계산 로직",
+            "초과 근무·연가·병가"
+          ],
+          [
+            "결과 확인",
+            "표 표시·계산 결과 비교"
+          ]
+        ]
+      },
+      "diagramCaption": "전체 처리 흐름 / 외부 서버 없이 데스크톱에서 계산",
+      "resultTitle": "구현 결과",
+      "result": "담당자의 월 작업 시간 3시간 → 1시간\n입력 오류 수정과 결과 비교 기능을 추가하고 사용법을 정리해 인계",
+      "metrics": [
+        [
+          "월 작업 시간",
+          "3시간 → 1시간",
+          "담당자의 사용 경험 기준"
+        ],
+        [
+          "개선 기간",
+          "약 5개월",
+          "사용 의견 반영"
+        ]
+      ],
+      "tradeoff": "정해진 엑셀 양식에 의존 / 가상 데이터로 기존 실행 파일 재현, 당시 Windows 화면과 차이 있음",
+      "source": "본인 활동 기록, 패치 로그, 기존 실행 파일의 가상 데이터 화면",
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/Martinel2/Projects/tree/master/extractover"
+        }
+      ]
     }
   ],
   "projects": [
@@ -2614,7 +2759,8 @@
         "alt": "Fruition 발표자료 17페이지: AI 지식관리 워크스페이스",
         "width": 2880,
         "height": 1620
-      }
+      },
+      "displayName": "Fruition"
     },
     {
       "name": "Pilltip",
@@ -2706,7 +2852,111 @@
         "alt": "Pilltip 발표자료 표지",
         "width": 1920,
         "height": 1080
-      }
+      },
+      "displayName": "Pilltip"
+    },
+    {
+      "name": "Shopping",
+      "displayName": "쇼핑몰 웹 서비스",
+      "affiliation": "개인 프로젝트 / 2024.03–2024.08",
+      "label": "03 / SHOPPING",
+      "description": "상품 검색, 장바구니와 쿠폰, 주문과 결제, 리뷰를 구현한 쇼핑몰입니다.",
+      "origin": "Spring이 실제로 동작하는 과정을 익히기 위해 개인 프로젝트로 시작했습니다.",
+      "goal": "상품 탐색부터 구매와 리뷰까지 화면, 서버, DB를 연결하는 서비스를 직접 구현했습니다.",
+      "myRole": "개인 프로젝트 | HTML, CSS, JavaScript 프론트엔드, Spring Boot 백엔드, MySQL DB 직접 구현",
+      "team": [
+        [
+          "개인 개발 (본인)",
+          "HTML, CSS, JavaScript / Java 17, Spring Boot, Spring Security / MySQL / Toss 결제 연동"
+        ]
+      ],
+      "href": "#shopping-state",
+      "contributions": [
+        [
+          "프론트엔드·API·DB 구현",
+          "HTML, CSS, JavaScript로 화면을 만들고 Spring Boot와 MySQL에 연결했습니다. 로그인, 검색, 쿠폰과 결제, 리뷰 기능을 구현했습니다."
+        ],
+        [
+          "상태와 데이터 관계 수정",
+          "쿠폰 선택은 화면의 임시 상태로 관리하고, 리뷰는 상품별 구매 기록 ID에 연결했습니다."
+        ]
+      ],
+      "gallery": [
+        {
+          "src": "assets/projects/shopping-home.png",
+          "alt": "상품 탐색 — 상품과 할인 가격을 표시하는 화면 직접 구현 / 로컬 시연 데이터",
+          "caption": "상품 탐색 — 상품과 할인 가격을 표시하는 화면 직접 구현 / 로컬 시연 데이터",
+          "width": 2576,
+          "height": 3202
+        },
+        {
+          "src": "assets/projects/shopping-cart.png",
+          "alt": "장바구니 — 프론트엔드와 API, DB 직접 구현 / 로컬 시연 데이터",
+          "caption": "장바구니 — 프론트엔드와 API, DB 직접 구현 / 로컬 시연 데이터",
+          "width": 2576,
+          "height": 1580
+        }
+      ],
+      "cover": {
+        "src": "assets/projects/shopping-cart.png",
+        "alt": "장바구니 — 프론트엔드와 API, DB 직접 구현 / 로컬 시연 데이터",
+        "width": 2576,
+        "height": 1580
+      },
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/Martinel2/SpringProject_Shoppingmall"
+        }
+      ]
+    },
+    {
+      "name": "Attendance",
+      "displayName": "근태 관리 도구",
+      "affiliation": "공공기관 행정업무 지원 / 2022.12–2024.01",
+      "label": "04 / ATTENDANCE",
+      "description": "엑셀 내용을 붙여 넣으면 초과 근무와 연가, 병가 관련 값을 계산하고 결과를 비교하는 데스크톱 도구입니다.",
+      "origin": "공공기관 행정업무를 지원하면서 담당자의 반복 계산을 줄이기 위해 만들었습니다.",
+      "goal": "엑셀에서 계산에 필요한 내용을 붙여 넣고 초과 근무, 연가, 병가 관련 값을 확인하도록 구성했습니다.",
+      "myRole": "공공기관 행정업무 지원 중 개인 개발 | Java Swing UI, 계산 로직, 사용자 피드백 반영",
+      "team": [
+        [
+          "개인 개발 (본인)",
+          "Java / Java Swing"
+        ]
+      ],
+      "href": "#attendance-workflow",
+      "contributions": [
+        [
+          "계산 도구 구현",
+          "Java Swing 화면과 문자열 파싱, 근태 계산 로직을 직접 구현했습니다."
+        ],
+        [
+          "피드백과 인계",
+          "약 5개월간 사용 의견을 반영해 표 표시와 입력 오류를 고치고, 계산기 두 개를 비교 탭으로 통합했습니다. 사용법도 정리해 전달했습니다."
+        ]
+      ],
+      "gallery": [
+        {
+          "src": "assets/projects/attendance.png",
+          "alt": "근태 계산 — Java Swing 화면과 계산 로직 직접 구현 / 가상 데이터로 기존 실행 파일 재현",
+          "caption": "근태 계산 — Java Swing 화면과 계산 로직 직접 구현 / 가상 데이터로 기존 실행 파일 재현",
+          "width": 1600,
+          "height": 870
+        }
+      ],
+      "cover": {
+        "src": "assets/projects/attendance.png",
+        "alt": "근태 계산 — Java Swing 화면과 계산 로직 직접 구현 / 가상 데이터로 기존 실행 파일 재현",
+        "width": 1600,
+        "height": 870
+      },
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/Martinel2/Projects/tree/master/extractover"
+        }
+      ]
     }
   ],
   "writings": [
@@ -2731,13 +2981,13 @@
   ],
   "resume": {
     "name": "김재형",
-    "role": "AI Engineer",
+    "role": "Software Developer",
     "tagline": [
-      "문제를 작게 재정의하고, 대안을 비교해 해결하는",
-      "AI 엔지니어입니다."
+      "프론트엔드부터 백엔드까지 구현하고,",
+      "백엔드와 AI를 깊게 다뤄왔습니다."
     ],
     "about": [
-      "AI의 답변 품질을 개선하고, 사용자 문서 변경을 통제하며, 비용과 처리 시간의 제약에 맞춰 실행 방식을 설계해 왔습니다.",
+      "쇼핑몰에서는 프론트엔드와 Spring Boot API, DB를 직접 구현했습니다. Pilltip에서는 검색과 복약 관리 API를 개발했고, Fruition에서는 AI 기능을 설계하고 생성 코드와 테스트를 검토했습니다.",
       "LLM Wiki 기반 AI 지식 관리 워크스페이스 팀 프로젝트 Fruition에서 AI 파트 리드\n- AI가 틀린 근거로 답하거나 사용자 문서를 함부로 바꾸지 않도록 평가, 승인, 복구 구조 설계\n- 직접 작성하고 팀원과 검수한 평가셋 기준, RAG 정답률을 71.7% → 93.0%, AI 문서 편집 성공률을 85.6% → 88.9%로 개선"
     ],
     "links": {
@@ -2905,6 +3155,48 @@
             "judgment": "의약품 DB 설계, Elasticsearch와 Redis 기반 검색 및 자동완성, 복약 알림과 기록, 가족 프로필 전환"
           }
         ]
+      },
+      {
+        "id": "shopping",
+        "org": "쇼핑몰 웹 서비스",
+        "role": "개인 프로젝트 | HTML, CSS, JavaScript 프론트엔드, Spring Boot 백엔드, MySQL DB 직접 구현",
+        "dates": "2024.03 - 2024.08",
+        "summary": "상품 검색, 장바구니와 쿠폰, 주문과 결제, 리뷰를 구현한 쇼핑몰입니다.",
+        "cases": [
+          {
+            "title": "쿠폰 선택과 장바구니 연동",
+            "href": "portfolio/shopping-state.html",
+            "problem": "선택 중인 쿠폰을 DB에 저장해 재접속 후에도 이전 선택이 적용됐습니다.",
+            "judgment": "결제 전의 임시 선택이므로 **장바구니 화면에서만 상태를 관리**하도록 수정했습니다. 쿠폰을 선택하면 금액을 갱신하고 다른 상품에 적용한 쿠폰은 선택 목록에서 제외했습니다.",
+            "result": "프론트엔드·API·DB 직접 구현"
+          },
+          {
+            "title": "구매 기록과 리뷰 연결",
+            "href": "portfolio/shopping-state.html",
+            "judgment": "여러 상품이 같은 주문번호를 사용해 유일성 오류가 발생했습니다. **상품별 구매 기록 ID를 리뷰의 외래키로 사용**해 재구매한 상품도 구매 건마다 리뷰를 작성하도록 수정했습니다."
+          }
+        ]
+      },
+      {
+        "id": "attendance",
+        "org": "근태 관리 도구",
+        "role": "공공기관 행정업무 지원 중 개인 개발 | Java Swing UI, 계산 로직, 사용자 피드백 반영",
+        "dates": "2022.12 - 2024.01",
+        "summary": "엑셀 내용을 붙여 넣으면 초과 근무와 연가, 병가 관련 값을 계산하고 결과를 비교하는 데스크톱 도구입니다.",
+        "cases": [
+          {
+            "title": "반복 계산을 프로그램으로 구현",
+            "href": "portfolio/attendance-workflow.html",
+            "problem": "담당자는 약 300명의 근태를 관리하며 매달 3시간 이상 반복 계산에 사용했습니다.",
+            "judgment": "Java Swing으로 **엑셀 내용을 붙여 넣으면 계산되는 무설치 프로그램**을 만들었습니다. 담당자의 월 작업 시간이 1시간으로 줄었습니다.",
+            "result": "월 3시간 → 1시간"
+          },
+          {
+            "title": "약 5개월간 사용 의견 반영",
+            "href": "portfolio/attendance-workflow.html",
+            "judgment": "계산 결과를 표로 표시하고 붙여넣기와 엔터 입력 오류를 수정했습니다. 별도로 만들었던 계산기 두 개는 **결과를 비교하는 탭으로 통합**하고 사용법을 정리해 전달했습니다."
+          }
+        ]
       }
     ],
     "extrasTitle": "활동",
@@ -2952,16 +3244,24 @@
     "skillsTitle": "기술",
     "skills": [
       {
-        "category": "AI",
-        "items": "LangChain, LangGraph, Spring AI, RAG, MCP, LLM Evaluation, LangSmith"
+        "category": "프론트엔드",
+        "items": "HTML, CSS, JavaScript, React, Java Swing"
       },
       {
-        "category": "Backend",
+        "category": "백엔드",
         "items": "Java, Spring Boot, Python, FastAPI"
       },
       {
-        "category": "Data, Infra",
-        "items": "PostgreSQL, Redis, Kafka, Elasticsearch, Weaviate, AWS (EC2, EKS, S3, CloudWatch), Docker, GitHub Actions"
+        "category": "DB",
+        "items": "MySQL, PostgreSQL, Redis, Elasticsearch, Weaviate"
+      },
+      {
+        "category": "Infra",
+        "items": "Kafka, AWS, Docker, GitHub Actions"
+      },
+      {
+        "category": "AI",
+        "items": "RAG, LangGraph, Spring AI, MCP, LLM Evaluation"
       }
     ],
     "educationTitle": "학력",
@@ -3017,37 +3317,48 @@
         "year": "2025.08"
       }
     ],
-    "summary": "문제를 작게 재정의하고, 대안을 비교해 해결하는 AI 엔지니어입니다. LLM Wiki 기반 AI 지식 관리 워크스페이스 Fruition에서 AI 파트를 리드하며, AI가 틀린 근거로 답하거나 사용자 문서를 함부로 바꾸지 않도록 평가, 승인, 복구 구조를 설계했습니다. 복약 서비스 Pilltip에서는 백엔드와 AI를 맡았습니다. 정확도와 비용, 응답 시간의 트레이드오프를 평가로 확인한 뒤 서비스에 맞는 구현을 선택합니다.",
+    "summary": "프론트엔드부터 백엔드까지 구현하고, 백엔드와 AI를 깊게 다뤄왔습니다. 쇼핑몰의 프론트엔드·API·DB를 개발했고, Pilltip에서는 검색과 복약 관리 API 및 AI 기능을 맡았습니다. Fruition에서는 AI 기능을 설계하고 생성 코드를 검토하며 자체 평가셋의 RAG 정답률을 71.7%에서 93.0%로 개선했습니다. 근태 관리 도구는 약 5개월간 사용자 의견을 반영해 월 작업 시간을 3시간에서 1시간으로 줄였습니다.",
     "coreSkills": [
       {
+        "category": "프론트엔드",
+        "items": "HTML, CSS, JavaScript, Java Swing"
+      },
+      {
         "category": "백엔드",
-        "items": "Java, Spring Boot, Spring AI, MySQL, PostgreSQL, Redis, Elasticsearch, Kafka"
+        "items": "Java, Spring Boot, Python, FastAPI"
+      },
+      {
+        "category": "DB",
+        "items": "MySQL, PostgreSQL, Redis, Elasticsearch, Weaviate"
+      },
+      {
+        "category": "Infra",
+        "items": "Kafka, AWS, Docker, GitHub Actions"
       },
       {
         "category": "AI",
-        "items": "RAG, LangGraph, MCP, LLM 평가"
-      },
-      {
-        "category": "인프라",
-        "items": "AWS, Docker, GitHub Actions"
+        "items": "RAG, LangGraph, Spring AI, MCP, LLM Evaluation"
       }
     ],
     "backgroundTitle": "학력 및 자격"
   },
   "overview": {
-    "eyebrow": "LLM 서비스의 검색, 실행, 데이터 처리",
-    "title": "AI를 통제하며 함께 구현하고\n검증하는 엔지니어",
-    "description": "Java와 Spring Boot로 백엔드를 개발했습니다.\nFruition에서는 AI가 생성한 코드를 검토하고, 성능 비교와 운영 오류 추적 후 해결까지 해봤습니다!",
+    "eyebrow": "SOFTWARE DEVELOPMENT",
+    "title": "프론트엔드부터 백엔드까지 구현하고,\n백엔드와 AI를 깊게 다뤄왔습니다.",
+    "description": "웹 서비스부터 업무 도구까지 직접 구현한 경험과, 팀 프로젝트에서 맡은 백엔드·AI의 판단과 검증 과정을 정리했습니다.",
     "experience1Title": "RAG 기반 지식 검색",
     "experience1Description": "- 문제: 검색한 자료에 있는 근거를 답변에 활용하지 못함\n- 해결: Jev로 질문에 필요한 근거를 선택하도록 변경\n- 정답률: 71.7% → 93.0%\n- 근거 적합성: 70.0% → 95.4%\n- 조건: 직접 작성, 팀원 검수한 질문 100개 × 3회",
     "experience2Title": "작업 취소 시 변경 내용 복구",
     "experience2Description": "- 문제: 작업을 취소해도 이미 저장된 변경은 남음\n- 해결: 변경 전후 값을 기록해 역순으로 복구\n- 결과: 폴더 2개, 문서 6개를 9개 취소 지점에서 모두 복구\n- 복구 중 모델 호출: 0회",
     "experience3Title": "의약품 데이터 정제와 변환 비용 절감",
     "experience3Description": "- 문제: 원문을 그대로 변환하면 예상 비용 약 $200\n- 해결: 중복을 제거하고 Batch API 사용\n- 데이터 크기: 약 1GB → 326MB\n- 실제 API 지출: $11.18\n- 조건: 2025년 약품 데이터 변환 작업",
-    "profileRole": "AI Engineer | Backend Engineer",
-    "profileLine1": "- 역할: Fruition 팀 프로젝트 AI 파트 리드\n- 담당: 답변 평가, 문서 변경 승인, 취소 후 복구 설계\n- RAG 정답률: 71.7% → 93.0%\n- 문서 편집 성공률: 85.6% → 88.9%\n- 조건: 직접 작성하고 팀원과 검수한 평가셋",
-    "profileLine2": "정확도와 비용, 응답 시간을 평가로 확인한 뒤, 서비스와 팀 상황에 맞는 방식을 선택합니다.",
-    "readingOrder": ""
+    "profileRole": "Software Developer",
+    "profileLine1": "프론트엔드·API·데이터를 연결하는 서비스 개발",
+    "profileLine2": "백엔드와 AI 기능의 설계·구현·검증",
+    "readingOrder": "최신 프로젝트부터: Fruition → Pilltip → 쇼핑몰 → 근태 관리",
+    "experience1Href": "#fruition-jev-evidence",
+    "experience2Href": "#fruition-rollback",
+    "experience3Href": "#pilltip-data"
   },
   "activities": {
     "title": "수상과 전시 현장",
@@ -3073,14 +3384,14 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "AI ENGINEER / BACKEND ENGINEER",
-      "greeting": "안녕하세요,\nAI 엔지니어",
+      "eyebrow": "SOFTWARE DEVELOPER",
+      "greeting": "안녕하세요,\n개발자",
       "nameLine": "김재형입니다."
     },
     "about": {
       "eyebrow": "ABOUT ME",
       "title": "어떤 개발자인가요?",
-      "description": "- RAG 정답률 71.7% → 93.0%로 개선\n- AI 문서 편집 성공률 85.6% → 88.9%로 개선\n- LLM으로 데이터 정제 시, 예상 $200 → 실제 $11.18로 약 94% 비용 절감\n\n(모니터 밖에서는 약 3년째 웨이트 트레이닝을 꾸준히 이어가고 있습니다.)"
+      "description": "근태 관리 도구는 담당자의 계산 업무를 줄이기 위해 만들었습니다. 약 5개월간 사용 의견을 반영해 월 작업 시간을 3시간에서 1시간으로 줄였습니다.\n\nAI도 서비스에 필요한 기능으로 구현하고 평가했습니다. Fruition의 자체 평가셋에서 RAG 정답률을 71.7%에서 93.0%로 개선했고, Pilltip에서는 중복 제거와 Batch API로 약품 설명 변환 비용을 예상 $200에서 $11.18로 줄였습니다.\n\n모니터 밖에서는 약 3년째 웨이트 트레이닝을 꾸준히 이어가고 있습니다."
     },
     "sections": {
       "skillsEyebrow": "SKILLS",
@@ -3125,7 +3436,7 @@
     "easterEgg": {
       "buttonLabel": "AI 없이 하는 일 보기",
       "title": "AI 없이 하는 일",
-      "text": "AI 엔지니어라서 AI를 최대한 활용하는 편입니다. 하지만 요리처럼 정성이 필요한 일은 AI가 아직 해내지 못해서, 직접 정성을 담아 만들고 있습니다.",
+      "text": "개발에서는 AI 도구를 활용해 구현하고 결과를 검토합니다. 요리는 재료를 고르고 직접 만드는 과정이 좋아 꾸준히 하고 있습니다.",
       "photos": [
         {
           "src": "assets/cooking/01.webp",
@@ -3421,13 +3732,35 @@
           "url": "https://github.com/Martinel2/fpga-arithmetic-game",
           "type": "2인팀",
           "period": "2024.11–2024.12"
+        }
+      ]
+    },
+    "coreCases": {
+      "title": "핵심 사례",
+      "items": [
+        {
+          "label": "RAG 기반 지식 검색 - 정답률 71.7% → 93.0%",
+          "href": "portfolio/fruition-jev-evidence.html"
         },
         {
-          "name": "행정업무 계산 도구",
-          "description": "엑셀 내용을 붙여 넣으면 필요한 값을 계산하고 결과를 비교할 수 있는 Java 데스크톱 도구를 만들었습니다.",
-          "url": "https://github.com/Martinel2/Projects",
-          "type": "개인",
-          "period": "2022.12–2024.01"
+          "label": "Agent Skill - 작성, 검사, 승인 후 실행",
+          "href": "portfolio/fruition-agent.html"
+        },
+        {
+          "label": "PDF를 Markdown으로 변환 - 본문 96.1%, 표 셀 99.3% 복원",
+          "href": "portfolio/fruition-document.html"
+        },
+        {
+          "label": "의약품 정제 - 예상 $200 대비 $11.18로 변환",
+          "href": "portfolio/pilltip-data.html"
+        },
+        {
+          "label": "복약 챗봇 - 건강 프로필의 외부 전송 제외",
+          "href": "portfolio/pilltip-personalization.html"
+        },
+        {
+          "label": "근태 계산과 사용자 피드백",
+          "href": "portfolio/attendance-workflow.html"
         }
       ]
     }

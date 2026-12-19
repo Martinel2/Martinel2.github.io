@@ -1,5 +1,5 @@
 {
-  "updated": "2026.09",
+  "updated": "2026-12-20",
   "cases": [
     {
       "id": "fruition-jev-evidence",
@@ -2525,6 +2525,151 @@
           ]
         }
       }
+    },
+    {
+      "id": "shopping-state",
+      "project": "Shopping",
+      "category": "Frontend, backend, data",
+      "title": "Shopping mall — Coupon state and purchase records",
+      "short": "Coupon state and review relationships",
+      "period": "2024.03 - 2024.08",
+      "summary": "A shopping service with search, carts, coupons, orders, payments, and reviews.",
+      "tags": [
+        "Java",
+        "Spring Boot",
+        "MySQL",
+        "JavaScript"
+      ],
+      "problem": "Persisting the selected coupon reapplied a previous selection on return.",
+      "expected": "",
+      "processTitle": "Decisions and implementation",
+      "designSteps": [
+        {
+          "title": "Keep coupon selection in the cart UI",
+          "problem": "Persisting the selected coupon reapplied a previous selection on return.",
+          "judgment": "A pre-payment choice is temporary, so I moved it to UI state.",
+          "implementation": "Updated prices on selection and excluded coupons already applied to another item.",
+          "verification": "Manually checked payment amounts and removal of used coupons in test payments."
+        },
+        {
+          "title": "Link reviews to each purchase record",
+          "problem": "Multiple items shared an order number, causing a uniqueness error for reviews.",
+          "judgment": "A review belongs to a purchased item, rather than the whole order.",
+          "implementation": "Changed the review foreign key to the item-level purchase record ID.",
+          "verification": "Enabled a separate review for each repeat purchase."
+        }
+      ],
+      "diagram": {
+        "kind": "graph",
+        "layout": "shopping-service",
+        "items": [
+          [
+            "HTML / CSS / JS",
+            "Products, coupons, reviews"
+          ],
+          [
+            "Spring Boot",
+            "Accounts, orders, reviews"
+          ],
+          [
+            "MySQL",
+            "Item purchase records"
+          ],
+          [
+            "Toss API",
+            "Payment integration"
+          ]
+        ]
+      },
+      "diagramCaption": "Technology and main data flow / UI, server, and database by me",
+      "resultTitle": "Outcome",
+      "result": "Connected UI selections to server and database logic, separating temporary choices from purchase records.",
+      "metrics": [],
+      "tradeoff": "A personal learning project. Payment-failure handling and server-side amount reconciliation need improvement. Order screenshots use demo data without real payments.",
+      "source": "Project README, development records, local demo screens",
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/Martinel2/SpringProject_Shoppingmall"
+        }
+      ]
+    },
+    {
+      "id": "attendance-workflow",
+      "project": "Attendance",
+      "category": "Office tool, user feedback",
+      "title": "Attendance tool — Repeated calculations and comparison",
+      "short": "Attendance calculations and feedback",
+      "period": "2022.12 - 2024.01",
+      "summary": "A desktop tool that calculates and compares overtime and leave values pasted from Excel.",
+      "tags": [
+        "Java",
+        "Swing"
+      ],
+      "problem": "An administrator managing attendance for about 300 staff spent more than three hours a month on repeated calculations.",
+      "expected": "",
+      "processTitle": "Decisions and implementation",
+      "designSteps": [
+        {
+          "title": "Replace repeated calculations with a tool",
+          "problem": "An administrator managing attendance for about 300 staff spent more than three hours a month on repeated calculations.",
+          "judgment": "Kept the existing Excel workflow, with relevant records pasted into the tool.",
+          "implementation": "Built input fields and result tables in Java Swing with overtime and leave calculations.",
+          "verification": "The administrator’s monthly work fell from three hours to one."
+        },
+        {
+          "title": "Improve from actual use",
+          "problem": "Users encountered paste and Enter-key issues, as well as values left after reset.",
+          "judgment": "Input and result checking needed improvement alongside the calculations.",
+          "implementation": "Used tables and colors for results, fixed input issues, and integrated two calculators with a comparison tab.",
+          "verification": "Iterated for about five months and handed over usage instructions."
+        }
+      ],
+      "diagram": {
+        "kind": "graph",
+        "layout": "attendance-tool",
+        "items": [
+          [
+            "Excel records",
+            "Copy from fixed format"
+          ],
+          [
+            "Java Swing",
+            "Paste and input handling"
+          ],
+          [
+            "Calculation logic",
+            "Overtime and leave"
+          ],
+          [
+            "Check results",
+            "Tables and comparison"
+          ]
+        ]
+      },
+      "diagramCaption": "Complete processing flow / local desktop calculation without an external server",
+      "resultTitle": "Outcome",
+      "result": "Reduced monthly work from three hours to one and addressed input and comparison issues to keep the tool useful.",
+      "metrics": [
+        [
+          "Monthly work",
+          "3 h → 1 h",
+          "Based on the administrator’s experience"
+        ],
+        [
+          "Iteration period",
+          "About 5 months",
+          "User feedback"
+        ]
+      ],
+      "tradeoff": "Parsing depends on a fixed Excel format; changed formats can cause errors. The screenshot runs the original executable with synthetic data and differs from the original Windows appearance.",
+      "source": "Personal activity records, patch log, original executable with synthetic data",
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/Martinel2/Projects/tree/master/extractover"
+        }
+      ]
     }
   ],
   "projects": [
@@ -2614,7 +2759,8 @@
         "alt": "Fruition presentation, slide 17: AI knowledge workspace",
         "width": 2880,
         "height": 1620
-      }
+      },
+      "displayName": "Fruition"
     },
     {
       "name": "Pilltip",
@@ -2706,7 +2852,111 @@
         "alt": "Pilltip presentation cover",
         "width": 1920,
         "height": 1080
-      }
+      },
+      "displayName": "Pilltip"
+    },
+    {
+      "name": "Shopping",
+      "displayName": "Shopping mall",
+      "affiliation": "Personal project / Mar–Aug 2024",
+      "label": "03 / SHOPPING",
+      "description": "A shopping service with search, carts, coupons, orders, payments, and reviews.",
+      "origin": "A personal project to learn how Spring works in a complete application.",
+      "goal": "Implemented interfaces, server logic, and the database from product search through purchase and reviews.",
+      "myRole": "Personal project | UI, Spring Boot APIs, MySQL",
+      "team": [
+        [
+          "Personal development (me)",
+          "HTML, CSS, JavaScript / Java 17, Spring Boot, Spring Security / MySQL / Toss payment integration"
+        ]
+      ],
+      "href": "#shopping-state",
+      "contributions": [
+        [
+          "UI, APIs, and database",
+          "Built HTML, CSS, and JavaScript interfaces connected to Spring Boot and MySQL, including login, search, coupons, payments, and reviews."
+        ],
+        [
+          "State and data relationships",
+          "Kept coupon selection in UI state and linked reviews to individual purchase record IDs."
+        ]
+      ],
+      "gallery": [
+        {
+          "src": "assets/projects/shopping-home.png",
+          "alt": "Product browsing — interface by me / local demo data",
+          "caption": "Product browsing — interface by me / local demo data",
+          "width": 2576,
+          "height": 3202
+        },
+        {
+          "src": "assets/projects/shopping-cart.png",
+          "alt": "Cart — UI, APIs, and database by me / local demo data",
+          "caption": "Cart — UI, APIs, and database by me / local demo data",
+          "width": 2576,
+          "height": 1580
+        }
+      ],
+      "cover": {
+        "src": "assets/projects/shopping-cart.png",
+        "alt": "Cart — UI, APIs, and database by me / local demo data",
+        "width": 2576,
+        "height": 1580
+      },
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/Martinel2/SpringProject_Shoppingmall"
+        }
+      ]
+    },
+    {
+      "name": "Attendance",
+      "displayName": "Attendance tool",
+      "affiliation": "Public office support / Dec 2022–Jan 2024",
+      "label": "04 / ATTENDANCE",
+      "description": "A desktop tool that calculates and compares overtime and leave values pasted from Excel.",
+      "origin": "Built during public office support to reduce an administrator’s repetitive calculations.",
+      "goal": "Made it possible to paste Excel records and calculate overtime and leave values.",
+      "myRole": "Personal development during public office support | Java Swing, calculations, user feedback",
+      "team": [
+        [
+          "Personal development (me)",
+          "Java / Java Swing"
+        ]
+      ],
+      "href": "#attendance-workflow",
+      "contributions": [
+        [
+          "Calculation tool",
+          "Implemented the Java Swing interface, text parsing, and attendance calculations."
+        ],
+        [
+          "Feedback and handover",
+          "Over about five months, improved table output, fixed input issues, and combined two calculators with a comparison tab. Documented usage for handover."
+        ]
+      ],
+      "gallery": [
+        {
+          "src": "assets/projects/attendance.png",
+          "alt": "Attendance calculations — UI and logic by me / original executable with synthetic data",
+          "caption": "Attendance calculations — UI and logic by me / original executable with synthetic data",
+          "width": 1600,
+          "height": 870
+        }
+      ],
+      "cover": {
+        "src": "assets/projects/attendance.png",
+        "alt": "Attendance calculations — UI and logic by me / original executable with synthetic data",
+        "width": 1600,
+        "height": 870
+      },
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/Martinel2/Projects/tree/master/extractover"
+        }
+      ]
     }
   ],
   "writings": [
@@ -2731,13 +2981,13 @@
   ],
   "resume": {
     "name": "Jaehyeong Kim",
-    "role": "AI Engineer",
+    "role": "Software Developer",
     "tagline": [
-      "I break problems into smaller questions and compare alternatives",
-      "to build AI systems."
+      "I build interfaces and servers,",
+      "with a focus on backend and AI."
     ],
     "about": [
-      "I have improved AI answer quality, controlled changes to user documents, and designed execution flows around cost and processing-time constraints.",
+      "I built the shopping mall’s interface, Spring Boot APIs, and database. On Pilltip, I developed search and medication APIs. On Fruition, I designed AI features and reviewed generated code and tests.",
       "AI lead on Fruition, a team-built, LLM Wiki-based knowledge workspace\n- Designed evaluation, approval and rollback so AI does not answer from incorrect evidence or change users’ documents without permission\n- On evaluation sets I wrote and reviewed with my team: RAG answer accuracy 71.7% → 93.0%; AI document-editing success 85.6% → 88.9%"
     ],
     "links": {
@@ -2906,6 +3156,46 @@
             "judgment": "Drug database design, search and autocomplete with Elasticsearch and Redis, reminders, logs, family profiles"
           }
         ]
+      },
+      {
+        "id": "shopping",
+        "org": "Shopping mall",
+        "role": "Personal project | UI, Spring Boot APIs, MySQL",
+        "dates": "2024.03 - 2024.08",
+        "summary": "A shopping service with search, carts, coupons, orders, payments, and reviews.",
+        "cases": [
+          {
+            "title": "Cart coupon state and purchase-linked reviews",
+            "judgment": "Kept pre-payment coupon selection **in the cart UI** instead of persisting it. Linked reviews to **individual purchase records** so repeat purchases can have their own reviews.",
+            "result": "UI / APIs / DB implemented",
+            "href": "portfolio/shopping-state.html"
+          },
+          {
+            "title": "Verification scope",
+            "judgment": "Manually checked test payment amounts and removal of used coupons. Payment-failure handling and server-side amount reconciliation still need improvement.",
+            "href": "portfolio/shopping-state.html"
+          }
+        ]
+      },
+      {
+        "id": "attendance",
+        "org": "Attendance tool",
+        "role": "Personal development during public office support | Java Swing, calculations, user feedback",
+        "dates": "2022.12 - 2024.01",
+        "summary": "A desktop tool that calculates and compares overtime and leave values pasted from Excel.",
+        "cases": [
+          {
+            "title": "Reducing repetitive calculations",
+            "judgment": "Built a **Java Swing tool** for an administrator handling about 300 staff. Pasting Excel data replaced repeated manual calculations, reducing monthly work from three hours to one.",
+            "result": "3 h → 1 h / month",
+            "href": "portfolio/attendance-workflow.html"
+          },
+          {
+            "title": "About five months of feedback",
+            "judgment": "Displayed results in tables, fixed paste and Enter-key input issues, and **combined two calculators with a comparison tab**. Documented usage for handover.",
+            "href": "portfolio/attendance-workflow.html"
+          }
+        ]
       }
     ],
     "extrasTitle": "Activities",
@@ -2953,16 +3243,24 @@
     "skillsTitle": "Skills",
     "skills": [
       {
-        "category": "AI",
-        "items": "LangChain, LangGraph, Spring AI, RAG, MCP, LLM Evaluation, LangSmith"
+        "category": "Frontend",
+        "items": "HTML, CSS, JavaScript, React, Java Swing"
       },
       {
         "category": "Backend",
         "items": "Java, Spring Boot, Python, FastAPI"
       },
       {
-        "category": "Data, Infra",
-        "items": "PostgreSQL, Redis, Kafka, Elasticsearch, Weaviate, AWS (EC2, EKS, S3, CloudWatch), Docker, GitHub Actions"
+        "category": "DB",
+        "items": "MySQL, PostgreSQL, Redis, Elasticsearch, Weaviate"
+      },
+      {
+        "category": "Infra",
+        "items": "Kafka, AWS, Docker, GitHub Actions"
+      },
+      {
+        "category": "AI",
+        "items": "RAG, LangGraph, Spring AI, MCP, LLM Evaluation"
       }
     ],
     "educationTitle": "Education",
@@ -3018,37 +3316,48 @@
         "year": "2025.08"
       }
     ],
-    "summary": "I am an AI engineer who breaks problems into smaller questions and compares alternatives to solve them. As AI lead on Fruition, an LLM Wiki-based knowledge workspace, I designed evaluation, approval and recovery so that AI does not answer from the wrong evidence or change users' documents without permission. On Pilltip, a medication service, I worked on the backend and AI. I check the trade-offs between accuracy, cost and response time through evaluation, then choose what fits the service.",
+    "summary": "I build interfaces and servers, with a focus on backend and AI. I implemented the shopping mall’s UI, APIs, and database, and Pilltip’s search, medication, and AI features. On Fruition, I designed AI features and reviewed generated code, improving RAG accuracy from 71.7% to 93.0% on our own evaluation set. About five months of feedback on my attendance tool reduced monthly work from three hours to one.",
     "coreSkills": [
       {
+        "category": "Frontend",
+        "items": "HTML, CSS, JavaScript, Java Swing"
+      },
+      {
         "category": "Backend",
-        "items": "Java, Spring Boot, Spring AI, MySQL, PostgreSQL, Redis, Elasticsearch, Kafka"
+        "items": "Java, Spring Boot, Python, FastAPI"
+      },
+      {
+        "category": "DB",
+        "items": "MySQL, PostgreSQL, Redis, Elasticsearch, Weaviate"
+      },
+      {
+        "category": "Infra",
+        "items": "Kafka, AWS, Docker, GitHub Actions"
       },
       {
         "category": "AI",
-        "items": "RAG, LangGraph, MCP, LLM evaluation"
-      },
-      {
-        "category": "Infrastructure",
-        "items": "AWS, Docker, GitHub Actions"
+        "items": "RAG, LangGraph, Spring AI, MCP, LLM Evaluation"
       }
     ],
     "backgroundTitle": "Education and certification"
   },
   "overview": {
-    "eyebrow": "Retrieval, execution and data processing for LLM services",
-    "title": "Building with AI under control,\nand verifying it",
-    "description": "I built backends with Java and Spring Boot.\nOn Fruition, I reviewed AI-generated code, compared performance, and traced production errors to a fix.",
+    "eyebrow": "SOFTWARE DEVELOPMENT",
+    "title": "Building interfaces and servers,\nwith depth in backend and AI.",
+    "description": "From a web service to an office tool: what I implemented myself, and the decisions and verification behind my backend and AI work on teams.",
     "experience1Title": "RAG-based knowledge search",
     "experience1Description": "- Problem: retrieved evidence was not used in the answer\n- Solution: let Jev choose the evidence each question needs\n- Answer accuracy: 71.7% → 93.0%\n- Evidence suitability: 70.0% → 95.4%\n- Conditions: 100 questions × 3 runs, written by me and reviewed by teammates",
     "experience2Title": "Restoring changes when a task is cancelled",
     "experience2Description": "- Problem: saved changes remain after a task is cancelled\n- Solution: record values before and after, then restore in reverse\n- Result: 2 folders and 6 documents restored at all 9 cancellation points\n- Model calls during recovery: 0",
     "experience3Title": "Drug data cleanup and lower conversion cost",
     "experience3Description": "- Problem: converting the source as is was estimated at about $200\n- Solution: remove duplicates and use the Batch API\n- Data size: about 1 GB → 326 MB\n- Actual API spend: $11.18\n- Conditions: 2025 drug data conversion",
-    "profileRole": "AI Engineer | Backend Engineer",
-    "profileLine1": "- Role: AI lead on the Fruition team project\n- Scope: answer evaluation, edit approval and cancellation recovery\n- RAG answer accuracy: 71.7% → 93.0%\n- Document-editing success: 85.6% → 88.9%\n- Conditions: evaluation sets I wrote and reviewed with my team",
-    "profileLine2": "I check accuracy, cost and response time through evaluation, then choose the approach that fits the service and the team.",
-    "readingOrder": ""
+    "profileRole": "Software Developer",
+    "profileLine1": "Service development across UI, APIs, and data",
+    "profileLine2": "Backend and AI design, implementation, and verification",
+    "readingOrder": "Newest first: Fruition → Pilltip → Shopping → Attendance",
+    "experience1Href": "#fruition-jev-evidence",
+    "experience2Href": "#fruition-rollback",
+    "experience3Href": "#pilltip-data"
   },
   "activities": {
     "title": "Awards and exhibitions",
@@ -3074,14 +3383,14 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "AI ENGINEER / BACKEND ENGINEER",
-      "greeting": "Hello, I’m an\nAI engineer,",
+      "eyebrow": "SOFTWARE DEVELOPER",
+      "greeting": "Hello, I’m a\nsoftware developer,",
       "nameLine": "Jaehyeong Kim."
     },
     "about": {
       "eyebrow": "ABOUT ME",
       "title": "About me",
-      "description": "- RAG answer accuracy: 71.7% → 93.0%\n- AI document-editing success: 85.6% → 88.9%\n- LLM data-cleaning cost: estimated $200 → actual $11.18, about 94% below the estimate\n\n(Outside of code, I have kept up weight training for about three years.)"
+      "description": "I built an attendance tool to reduce repetitive calculations. Over about five months of feedback, it reduced monthly work from three hours to one.\n\nI also implemented and evaluated AI features: RAG accuracy on Fruition’s own evaluation set rose from 71.7% to 93.0%. Pilltip’s text conversion cost was $11.18 against an initial estimate of about $200 after deduplication and Batch API processing.\n\nAway from the monitor, I have kept up weight training for about three years."
     },
     "sections": {
       "skillsEyebrow": "SKILLS",
@@ -3126,7 +3435,7 @@
     "easterEgg": {
       "buttonLabel": "See what I do without AI",
       "title": "What I do without AI",
-      "text": "As an AI engineer I use AI as much as I can, but work that needs care, like cooking, is something AI can't do yet, so I put my own care into it.",
+      "text": "I use AI tools to implement software and review the results. In the kitchen, I enjoy choosing ingredients and cooking with my own hands.",
       "photos": [
         {
           "src": "assets/cooking/01.webp",
@@ -3422,13 +3731,35 @@
           "url": "https://github.com/Martinel2/fpga-arithmetic-game",
           "type": "Team · 2 members",
           "period": "2024.11–2024.12"
+        }
+      ]
+    },
+    "coreCases": {
+      "title": "Selected work",
+      "items": [
+        {
+          "label": "RAG evidence selection",
+          "href": "portfolio/fruition-jev-evidence.html"
         },
         {
-          "name": "Administrative Calculation Tool",
-          "description": "Built a Java desktop tool that calculates values from pasted spreadsheet data and compares the results.",
-          "url": "https://github.com/Martinel2/Projects",
-          "type": "Individual",
-          "period": "2022.12–2024.01"
+          "label": "Agent Skills and approval",
+          "href": "portfolio/fruition-agent.html"
+        },
+        {
+          "label": "PDF conversion",
+          "href": "portfolio/fruition-document.html"
+        },
+        {
+          "label": "Drug data conversion: $200 estimated → $11.18 spent",
+          "href": "portfolio/pilltip-data.html"
+        },
+        {
+          "label": "Medication chatbot: health profiles kept internal",
+          "href": "portfolio/pilltip-personalization.html"
+        },
+        {
+          "label": "Attendance calculations and feedback",
+          "href": "portfolio/attendance-workflow.html"
         }
       ]
     }

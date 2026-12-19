@@ -203,3 +203,13 @@ npm run cover:watch    # 저장할 때마다 다시 빌드
 2026-12-06 보완: 제출본을 17쪽으로 조정해 각 프로젝트의 소개, 전체 기술과 담당 범위, 전체 아키텍처를 보존합니다. 구조도 데이터(`portfolio-projects.json`)는 기존 네이버웹툰 제출 자료의 `포트폴리오_원본/content.json`에 있던 전체 구조와 기술 목록을 재사용했으며, 팀과 역할 설명은 현재 프로젝트 원문을 따릅니다. 구조도는 원자료 기반 설명용 SVG로 표시하고 원본 링크를 제공합니다. 기존 배경은 한 장의 JPEG로 재사용해 PDF의 반복 그라디언트 합성을 없앴습니다. 본문과 표, 구조도 및 링크는 그대로 유지합니다. 이력서 상단의 세 가지 주장도 간결한 근거와 함께 복원했습니다.
 
 2026-12-16 개편: 사례별로 두 쪽에 나눠 쓰던 내용을 한 쪽으로 합쳐 14쪽으로 줄였습니다. `deck-*.png`는 이 PDF 전용 이미지로, 실제 화면과 발표자료에서 필요한 부분만 잘라 썼고 색은 바꾸지 않았습니다. 화면은 모두 밝은 테마입니다. `deck-fruition-approval.png`는 2026-11-08 알파 테스트 캡처입니다.
+
+## 2026-12-20 공통 소개와 프로젝트 확장
+
+- 소개는 Software Developer로 넓히고 프론트엔드 구현 경험과 백엔드·AI의 깊이를 함께 표시합니다. 기술은 프론트엔드, 백엔드, DB, Infra, AI로 구분합니다.
+- 홈·이력서·포트폴리오의 프로젝트 순서: Fruition → Pilltip → Shopping → Attendance. `name`은 연결 식별자이고, 표시 이름은 `displayName`입니다. 핵심 사례는 기존 Fruition 중심 목록에 근태 관리를 추가합니다.
+- 쇼핑몰은 HTML/CSS/JavaScript, Spring Boot, MySQL 개인 구현과 쿠폰 상태·구매 기록 관계를 설명합니다. 근태 관리는 Java Swing 도구와 약 5개월의 사용자 피드백, 월 작업 시간 3시간 → 1시간을 설명합니다.
+- 새 사진: 쇼핑몰 저장소 `docs/screenshots/cart.png`, `home.png`의 로컬 시연 데이터. 근태 관리의 `attendance.png`는 기존 실행 파일에 가상 데이터를 넣은 화면이며 당시 Windows 화면과 다릅니다. 실제 직원 자료를 싣지 않았습니다. 이미지 비율을 유지하고 자르지 않습니다.
+- 현재 공통본은 이력서 3쪽, 요약 18쪽, 상세 95쪽입니다. 요약·상세 다운로드 버튼의 쪽수는 PDF 빌드 결과로 갱신합니다.
+- 관리자에서 홈 핵심 사례, 프로젝트 표시 이름과 추가한 프로젝트·상세 사례를 편집할 수 있습니다. 요약 표지는 이력서 `role`, `tagline`, `about[0]`, 새 프로젝트 4쪽은 `projects`와 `cases`를 함께 사용합니다. 저장 후 웹과 PDF·Word가 다시 생성됩니다. 기존 Fruition/Pilltip 요약 슬라이드의 문구와 배치는 계속 `scripts/build-portfolio-summary.mjs`에서 편집합니다.
+- 검증: `npm test`, `node velog-analytics/test-editor.mjs`, `node velog-analytics/test.mjs`. 관리자 테스트는 실제 공개 내용을 쓰지 않고 모의 GitHub로 저장·충돌·초안 보존을 확인합니다.

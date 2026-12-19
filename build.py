@@ -37,32 +37,23 @@ HILLS = ('<svg class="hills" viewBox="0 0 1440 200" preserveAspectRatio="none" a
 
 # The hero's live part: a small Wiki graph of my projects and the tools behind them.
 # Hovering a node lights it and the nodes it connects to.
-GRAPH_NODES = [
-    ('fruition', 'Fruition', 'Fruition', 170, 150, 1), ('wiki', 'LLM Wiki', 'LLM Wiki', 100, 85, 0), ('pdf', 'PDF 변환', 'PDF conversion', 45, 40, 0),
-    ('anydoc', 'AnyDoc', 'AnyDoc', 40, 135, 0), ('skill', 'Agent Skill', 'Agent Skill', 95, 220, 0), ('langgraph', 'LangGraph', 'LangGraph', 40, 275, 0),
-    ('postgres', 'PostgreSQL', 'PostgreSQL', 115, 305, 0), ('rollback', '작업 취소', 'Undo', 185, 290, 0), ('kafka', 'Kafka', 'Kafka', 245, 75, 0),
-    ('worker', 'Worker', 'Worker', 320, 35, 0), ('msa', 'MSA', 'MSA', 175, 40, 0), ('eks', 'EKS', 'EKS', 100, 20, 0),
-    ('rag', 'RAG', 'RAG', 300, 190, 0), ('bge', 'BGE-M3', 'BGE-M3', 380, 120, 0), ('bm25', 'BM25', 'BM25', 450, 160, 0), ('jev', 'Jev', 'Jev', 395, 205, 0),
-    ('chatbot', '복약 챗봇', 'Med chatbot', 365, 285, 0), ('springai', 'Spring AI', 'Spring AI', 480, 245, 0), ('weaviate', 'Weaviate', 'Weaviate', 300, 350, 0),
-    ('pilltip', 'Pilltip', 'Pilltip', 450, 335, 1), ('data', '의약품 정제', 'Drug data', 500, 400, 0), ('batch', 'Batch API', 'Batch API', 410, 420, 0),
-    ('pyspark', 'PySpark', 'PySpark', 545, 335, 0),
-]
+GRAPH_NODES = [('fruition', 'Fruition', 'Fruition', 160, 100, 1), ('pilltip', 'Pilltip', 'Pilltip', 415, 290, 1), ('shopping', '쇼핑몰', 'Shopping', 130, 330, 1), ('attendance', '근태 관리', 'Attendance', 430, 70, 1), ('rag', 'RAG', 'RAG', 285, 135, 0), ('chatbot', '복약 챗봇', 'Chatbot', 420, 205, 0), ('api', 'Spring Boot', 'Spring Boot', 280, 300, 0), ('screen', 'HTML / CSS / JS', 'HTML / CSS / JS', 80, 225, 0), ('mysql', 'MySQL', 'MySQL', 80, 405, 0), ('swing', 'Java Swing', 'Java Swing', 525, 130, 0), ('rules', '계산 로직', 'Rules', 330, 35, 0), ('kafka', 'Kafka', 'Kafka', 70, 40, 0), ('eval', 'AI 평가', 'Evaluation', 210, 205, 0), ('data', '검색 / 데이터', 'Search / Data', 490, 385, 0)]
 # Fruition's answers and Pilltip's chatbot both run on RAG, so RAG sits between the two projects.
-GRAPH_EDGES = [('fruition', 'wiki'), ('wiki', 'pdf'), ('pdf', 'anydoc'), ('fruition', 'skill'), ('skill', 'langgraph'), ('skill', 'postgres'),
-               ('skill', 'rollback'), ('fruition', 'kafka'), ('kafka', 'worker'), ('fruition', 'msa'), ('msa', 'eks'), ('fruition', 'rag'),
-               ('rag', 'bge'), ('rag', 'bm25'), ('rag', 'jev'), ('rag', 'chatbot'), ('chatbot', 'springai'), ('chatbot', 'weaviate'),
-               ('pilltip', 'chatbot'), ('pilltip', 'data'), ('data', 'batch'), ('data', 'pyspark')]
+GRAPH_EDGES = [('fruition', 'rag'), ('rag', 'chatbot'), ('chatbot', 'pilltip'), ('fruition', 'kafka'), ('fruition', 'eval'), ('shopping', 'screen'), ('shopping', 'api'), ('shopping', 'mysql'), ('pilltip', 'api'), ('pilltip', 'data'), ('attendance', 'swing'), ('attendance', 'rules')]
 
 # Where each node leads: the portfolio case where that tool or feature does its work.
-NODE_LINKS = {'fruition': 'project-fruition', 'pilltip': 'project-pilltip',
-              'wiki': 'fruition-ingest', 'kafka': 'fruition-ingest', 'worker': 'fruition-ingest',
-              'pdf': 'fruition-document', 'anydoc': 'fruition-document',
-              'rag': 'fruition-jev-evidence', 'bge': 'fruition-jev-evidence', 'bm25': 'fruition-jev-evidence', 'jev': 'fruition-jev-evidence',
-              'skill': 'fruition-agent', 'langgraph': 'fruition-agent', 'postgres': 'fruition-agent', 'rollback': 'fruition-rollback',
-              'msa': 'fruition-agent-loop', 'eks': 'fruition-agent-loop',
-              'chatbot': 'pilltip-personalization', 'springai': 'pilltip-personalization', 'weaviate': 'pilltip-personalization',
-              'data': 'pilltip-data', 'batch': 'pilltip-data', 'pyspark': 'pilltip-data'}
+NODE_LINKS = {
+    'fruition': 'project-fruition', 'pilltip': 'project-pilltip',
+    'shopping': 'project-shopping', 'attendance': 'project-attendance',
+    'rag': 'fruition-jev-evidence', 'eval': 'fruition-jev-evidence',
+    'chatbot': 'pilltip-personalization', 'kafka': 'fruition-ingest', 'data': 'pilltip-data',
+    'screen': 'project-shopping', 'mysql': 'project-shopping', 'api': 'project-pilltip',
+    'swing': 'project-attendance', 'rules': 'project-attendance',
+}
 
+
+def project_title(name):
+    return next(p.get('displayName', name) for p in DATA['projects'] if p['name'] == name)
 
 def graph_svg():
     pos = {n[0]: n for n in GRAPH_NODES}
@@ -221,7 +212,7 @@ def case_html(c, i, fold_steps=True):
     links = ''.join(f'<a class="text-link" href="{escape(link["url"])}">{escape(link["label"])} ↗</a>' for link in c.get('links', []))
     source = f'<p class="source">근거: {escape(c["source"])}</p>' if c.get('source') else ''
     return f'''<article class="case" id="{escape(c['id'])}" aria-labelledby="{escape(c['id'])}-title">
-<header class="case-header"><div class="case-kicker"><span>CASE {i:02d}</span><span>{escape(c['project'])} / {escape(c['category'])}</span></div><h2 id="{escape(c['id'])}-title">{escape(c['title'])}</h2><p class="case-summary">{escape(c['summary'])}</p>{f'<div class="case-glance">{glance}</div>' if glance else ''}<p class="case-meta">{escape(c['period'])}</p>{tags(c['tags'])}</header>
+<header class="case-header"><div class="case-kicker"><span>CASE {i:02d}</span><span>{escape(project_title(c['project']))} / {escape(c['category'])}</span></div><h2 id="{escape(c['id'])}-title">{escape(c['title'])}</h2><p class="case-summary">{escape(c['summary'])}</p>{f'<div class="case-glance">{glance}</div>' if glance else ''}<p class="case-meta">{escape(c['period'])}</p>{tags(c['tags'])}</header>
 <section class="case-part" id="{escape(c['id'])}-background"><h3><span>01</span> 배경</h3><p>{escape(c['problem'])}</p>{f'<div class="case-expected"><strong>해결하면 얻는 것</strong><p>{escape(c["expected"])}</p></div>' if c.get('expected') else ''}</section>
 <section class="case-part" id="{escape(c['id'])}-process"><h3><span>02</span> {section_title}</h3>{fold(process)}</section>
 <section class="case-part" id="{escape(c['id'])}-structure"><h3><span>03</span> {'개선한 처리 흐름' if iterative else '구현과 구조'}</h3>{implementation}{picture(c['image']) if 'image' in c else ''}<figure class="diagram">{figure({**c['diagram'], 'title': c['short'] + ' 구조도'})}<figcaption class="diagram-caption">{escape(c['diagramCaption'])}</figcaption></figure></section>
@@ -259,11 +250,13 @@ def case_page(c, i, prev, nxt):
 
 
 def portfolio():
+    case_ids = {c['id'] for c in DATA['cases']}
+    assert all(DATA['overview'][f'experience{i}Href'].removeprefix('#') in case_ids for i in range(1, 4)), 'Unknown overview case link'
     contents = ''
     for i, c in enumerate(DATA['cases'], 1):
         if i == 1 or DATA['cases'][i - 2]['project'] != c['project']:
-            contents += f'<p class="toc-group">{escape(c["project"])}</p>'
-        contents += f'<a href="@@CASE:{c["id"]}@@"><span>{i:02d}</span><span><small>{escape(c["project"])}</small>{escape(c["short"])}</span><span class="toc-arrow">↗</span></a>'
+            contents += f'<p class="toc-group">{escape(project_title(c["project"]))}</p>'
+        contents += f'<a href="@@CASE:{c["id"]}@@"><span>{i:02d}</span><span><small>{escape(project_title(c["project"]))}</small>{escape(c["short"])}</span><span class="toc-arrow">↗</span></a>'
     project_sections, index_sections = [], []
     seen = set()
     for i, c in enumerate(DATA['cases'], 1):
@@ -276,7 +269,7 @@ def portfolio():
             team = ''.join(f'<div class="me"><dt><span class="me-badge">MY ROLE</span>{escape(role.replace(" (본인)", "").replace(" (me)", ""))}</dt><dd><p class="me-summary">{escape(work)}</p>{my_work}</dd></div>' if is_me(role) else f'<div><dt>{escape(role)}</dt><dd>{escape(work)}</dd></div>' for role, work in project['team'])
             links = ''.join(f'<a class="text-link" href="{escape(link["url"])}">{escape(link["label"])} ↗</a>' for link in project.get('links', []))
             gallery = ''.join(picture(item) for item in project['gallery'])
-            project_section = (f'<section class="project-context" id="project-{project["name"].lower()}" aria-label="{escape(project["name"]) } 프로젝트 소개"><header class="project-head"><p class="eyebrow">PROJECT OVERVIEW</p><h2>{escape(project["name"]) }</h2><p>{escape(project["description"]) }</p></header><h3>시작 계기</h3><p class="project-origin">{escape(project["origin"])} {escape(project["goal"])}</p><h3>팀 구성과 내 역할</h3><dl class="contribution-list team-list">{team}</dl>{links}<h3>담당 기능과 서비스 화면</h3><p class="gallery-note">팀 발표 자료의 서비스 화면과 구조입니다. 각 설명에 제 담당 범위를 표시했습니다. 이미지를 누르면 원본 크기로 볼 수 있습니다.</p><div class="project-gallery">{gallery}</div></section>')
+            project_section = (f'<section class="project-context" id="project-{project["name"].lower()}" aria-label="{escape(project.get("displayName", project["name"])) } 프로젝트 소개"><header class="project-head"><p class="eyebrow">PROJECT OVERVIEW</p><h2>{escape(project.get("displayName", project["name"])) }</h2><p>{escape(project["description"]) }</p></header><h3>시작 계기</h3><p class="project-origin">{escape(project["origin"])} {escape(project["goal"])}</p><h3>팀 구성과 내 역할</h3><dl class="contribution-list team-list">{team}</dl>{links}<h3>담당 기능과 서비스 화면</h3><p class="gallery-note">프로젝트 화면과 구조입니다. 각 설명에 제 담당 범위와 화면 출처를 표시했습니다. 이미지를 누르면 원본 크기로 볼 수 있습니다.</p><div class="project-gallery">{gallery}</div></section>')
             project_sections.append(project_section)
             index_sections.append(project_section)
             seen.add(c['project'])
@@ -286,16 +279,16 @@ def portfolio():
 <div class="overview-main"><p class="eyebrow">{escape(DATA['overview']['eyebrow'])}</p><h1 id="portfolio-title">{escape(DATA['overview']['title']).replace(chr(10), '<br>')}</h1>
 <p class="overview-description">{escape(DATA['overview']['description'])}</p>
 <h2 class="overview-label">주요 경험</h2><ul class="experience-index">
-<li><a href="@@CASE:fruition-jev-evidence@@"><strong>{escape(DATA['overview']['experience1Title'])}</strong><span>{escape(DATA['overview']['experience1Description'])}</span></a></li>
-<li><a href="@@CASE:fruition-rollback@@"><strong>{escape(DATA['overview']['experience2Title'])}</strong><span>{escape(DATA['overview']['experience2Description'])}</span></a></li>
-<li><a href="@@CASE:pilltip-data@@"><strong>{escape(DATA['overview']['experience3Title'])}</strong><span>{escape(DATA['overview']['experience3Description'])}</span></a></li>
+<li><a href="@@CASE:{DATA["overview"]["experience1Href"].removeprefix("#")}@@"><strong>{escape(DATA['overview']['experience1Title'])}</strong><span>{escape(DATA['overview']['experience1Description'])}</span></a></li>
+<li><a href="@@CASE:{DATA["overview"]["experience2Href"].removeprefix("#")}@@"><strong>{escape(DATA['overview']['experience2Title'])}</strong><span>{escape(DATA['overview']['experience2Description'])}</span></a></li>
+<li><a href="@@CASE:{DATA["overview"]["experience3Href"].removeprefix("#")}@@"><strong>{escape(DATA['overview']['experience3Title'])}</strong><span>{escape(DATA['overview']['experience3Description'])}</span></a></li>
 </ul></div>
 <aside class="engineering-profile" aria-label="개발자 프로필"><p class="eyebrow">ENGINEERING PROFILE</p><h2>김재형</h2><p class="profile-role">{escape(DATA['overview']['profileRole'])}</p><a class="profile-email" href="mailto:kkuldangi2@gmail.com">kkuldangi2@gmail.com</a>
-<p class="profile-summary">{escape(DATA['overview']['profileLine1'])}<br>{escape(DATA['overview']['profileLine2'])}</p><div class="pdf-buttons"><a class="button pdf-button" href="resume.pdf" target="_blank" rel="noopener"><img src="assets/icons/file-text.svg" alt="" width="18" height="18">이력서 PDF</a><a class="button pdf-button" href="portfolio.pdf" target="_blank" rel="noopener"><img src="assets/icons/briefcase.svg" alt="" width="18" height="18">포트폴리오 요약 (14쪽)</a><a class="button pdf-button" href="portfolio-detailed.pdf" target="_blank" rel="noopener"><img src="assets/icons/briefcase.svg" alt="" width="18" height="18">포트폴리오 상세 (82쪽)</a></div></aside></section>{HILLS}</div>
+<p class="profile-summary">{escape(DATA['overview']['profileLine1'])}<br>{escape(DATA['overview']['profileLine2'])}</p><div class="pdf-buttons"><a class="button pdf-button" href="resume.pdf" target="_blank" rel="noopener"><img src="assets/icons/file-text.svg" alt="" width="18" height="18">이력서 PDF</a><a class="button pdf-button" href="portfolio.pdf" target="_blank" rel="noopener"><img src="assets/icons/briefcase.svg" alt="" width="18" height="18">포트폴리오 요약</a><a class="button pdf-button" href="portfolio-detailed.pdf" target="_blank" rel="noopener"><img src="assets/icons/briefcase.svg" alt="" width="18" height="18">포트폴리오 상세</a></div></aside></section>{HILLS}</div>
 <div id="work" class="work-anchor"></div>
 <div class="work-layout"><aside class="toc"><div class="toc-inner"><p class="eyebrow">목차 <span>{len(DATA['cases']):02d}</span></p><p class="toc-guide">{escape(DATA['overview']['readingOrder'])}</p><nav aria-label="프로젝트 목차">{contents}</nav><div class="toc-foot pdf-buttons"><a class="button pdf-button" href="resume.pdf" target="_blank" rel="noopener"><img src="assets/icons/file-text.svg" alt="" width="18" height="18">이력서 PDF</a><a class="button pdf-button" href="portfolio.pdf" target="_blank" rel="noopener"><img src="assets/icons/briefcase.svg" alt="" width="18" height="18">포트폴리오 PDF</a></div></div></aside><div class="cases">@@SECTIONS@@</div></div>
 '''
-    description = '김재형의 AI 엔지니어링 포트폴리오. Fruition과 Pilltip의 문제, 기술 선택, 구조도, 평가 결과를 소개합니다.'
+    description = '김재형의 서비스 개발 포트폴리오. Fruition, Pilltip, 쇼핑몰, 근태 관리의 구현과 문제 해결 경험을 소개합니다.'
     fill = lambda sections, href: re.sub(r'@@CASE:([a-z0-9-]+)@@', lambda m: href(m[1]), body.replace('@@SECTIONS@@', ''.join(sections)))
     # Every case on one page feeds the PDF deck; visitors get an index and one page per case.
     (SITE / 'portfolio-print.html').write_text(page('포트폴리오', description, fill(project_sections, lambda cid: '#' + cid), path='portfolio-print.html'))
@@ -305,11 +298,11 @@ def portfolio():
     for project in DATA['projects']:
         own = [(n, c) for n, c in enumerate(cases, 1) if c['project'] == project['name']]
         slug = project['name'].lower()
-        intro = (f'<article class="case-item project-card"><p class="case-item-kicker"><span>PROJECT</span> {escape(project["name"])}</p>'
-                 f'<h3><a href="portfolio/{slug}.html">{escape(project["name"])} 프로젝트 소개</a></h3><p>{escape(project["description"])}</p>'
+        intro = (f'<article class="case-item project-card"><p class="case-item-kicker"><span>PROJECT</span> {escape(project.get("displayName", project["name"]))}</p>'
+                 f'<h3><a href="portfolio/{slug}.html">{escape(project.get("displayName", project["name"]))} 프로젝트 소개</a></h3><p>{escape(project["description"])}</p>'
                  f'<a class="read-more" href="portfolio/{slug}.html">시작 계기, 팀, 서비스 화면 보기 →</a></article>')
         cards = ''.join(case_item(c, n, f'portfolio/{c["id"]}.html') for n, c in own)
-        groups += f'<section class="case-group" id="project-{slug}"><div class="group-head"><h2>{escape(project["name"])}</h2><span>{f"{len(own)} cases" if LANG == "en" else f"사례 {len(own)}개"}</span></div><div class="case-grid">{intro}{cards}</div></section>'
+        groups += f'<section class="case-group" id="project-{slug}"><div class="group-head"><h2>{escape(project.get("displayName", project["name"]))}</h2><span>{f"{len(own)} cases" if LANG == "en" else f"사례 {len(own)}개"}</span></div><div class="case-grid">{intro}{cards}</div></section>'
     overview = body[:body.index('<div id="work"')]
     index_body = re.sub(r'@@CASE:([a-z0-9-]+)@@', lambda m: f'portfolio/{m[1]}.html', overview + f'<div class="case-groups">{groups}</div>')
     (SITE / 'portfolio.html').write_text(page('포트폴리오', description, index_body, body_class='portfolio-index'))
@@ -322,7 +315,7 @@ def portfolio():
         cards = ''.join(case_item(c, n, f'portfolio/{c["id"]}.html') for n, c in enumerate(cases, 1) if c['project'] == project['name'])
         project_body = (f'<div class="sky"><header class="case-hero project-hero">{title}</header>{HILLS}</div>'
                         f'<div class="project-page">{rest}<section class="case-group"><div class="group-head"><h2>{"Cases" if LANG == "en" else "사례"}</h2></div><div class="case-grid">{cards}</div></section></div>')
-        (SITE / 'portfolio' / f'{slug}.html').write_text(page(project['name'], project['description'], project_body, path=f'portfolio/{slug}.html', body_class='project-page-body'))
+        (SITE / 'portfolio' / f'{slug}.html').write_text(page(project.get('displayName', project['name']), project['description'], project_body, path=f'portfolio/{slug}.html', body_class='project-page-body'))
     for i, c in enumerate(cases, 1):
         (SITE / 'portfolio' / f'{c["id"]}.html').write_text(page(c['short'], c['summary'], case_page(c, i, cases[i - 2] if i > 1 else None, cases[i] if i < len(cases) else None), path=f'portfolio/{c["id"]}.html', body_class='case-page'))
 
@@ -380,7 +373,7 @@ def resume_parts(extras=None):
 def resume():
     p = resume_parts()
     body = f'<div class="resume-shell cv">{p["header"]}{p["projects"]}{p["extras"]}{p["skills"]}{p["awards"]}{p["background"]}</div>'
-    (SITE / 'resume.html').write_text(page('이력서', '김재형 | AI Engineer / Backend Engineer. 프로젝트, 기술, 오픈소스 기여, 수상과 학력.', body, True))
+    (SITE / 'resume.html').write_text(page('이력서', '김재형 | Software Developer. 프로젝트, 기술, 오픈소스 기여, 수상과 학력.', body, True))
 
 
 def home():
@@ -401,7 +394,7 @@ def home():
         role = escape(next(g['role'] for g in R['groups'] if g['id'] == project['name'].lower()).split(' | ')[-1])
         details = f'<a class="read-more" href="{target}">{home_text("projectLabels", "detailsLabel")}</a>'
         cover = project['cover']
-        projects += f'<article class="home-project"><h3><a href="{escape(target)}">{escape(project["name"])}</a></h3><dl class="project-meta"><div><dt>{home_text("projectLabels", "affiliationLabel")}</dt><dd>{affiliation}</dd></div><div><dt>{home_text("projectLabels", "roleLabel")}</dt><dd>{role}</dd></div></dl><p>{escape(project["description"])}</p><a class="project-cover" href="{escape(target)}"><img src="{escape(cover["src"])}" alt="{escape(cover["alt"])}" width="{cover["width"]}" height="{cover["height"]}" loading="lazy"></a><div class="project-links">{links}</div>{details}</article>'
+        projects += f'<article class="home-project" id="project-{project["name"].lower()}"><h3><a href="{escape(target)}">{escape(project.get("displayName", project["name"]))}</a></h3><dl class="project-meta"><div><dt>{home_text("projectLabels", "affiliationLabel")}</dt><dd>{affiliation}</dd></div><div><dt>{home_text("projectLabels", "roleLabel")}</dt><dd>{role}</dd></div></dl><p>{escape(project["description"])}</p><a class="project-cover" href="{escape(target)}"><img src="{escape(cover["src"])}" alt="{escape(cover["alt"])}" width="{cover["width"]}" height="{cover["height"]}" loading="lazy"></a><div class="project-links">{links}</div>{details}</article>'
     resume_body = parts['projects']
     dialogs = ''
     for match in re.finditer(r'<article class="resume-project[^"]*" id="([^"]+)">.*?</article>', resume_body, re.S):
@@ -411,8 +404,8 @@ def home():
     # Skills become tag pills in the sidebar, one group per resume row.
     skill_groups = ''.join(f'<div class="skill-group"><p>{escape(x["category"])}</p><div class="tags">' + ''.join(f'<span>{escape(v.strip())}</span>' for v in re.split(r',(?![^()]*\))', x['items']) if v.strip()) + '</div></div>' for x in R['skills'])
     skills = f'<section class="side-section" id="skills"><p class="eyebrow">{home_text("sections", "skillsEyebrow")}</p><h2 class="visually-hidden">{escape(R["skillsTitle"])}</h2>{skill_groups}</section>'
-    core = [c for c in DATA['cases'] if c['id'] in ('fruition-jev-evidence', 'fruition-agent', 'fruition-document', 'pilltip-data', 'pilltip-personalization')]
-    core_list = '<section class="side-section"><p class="eyebrow">핵심 사례</p><ul class="arrow-list">' + ''.join(f'<li><a href="portfolio/{c["id"]}.html">{escape(c["short"])}</a></li>' for c in core) + '</ul></section>'
+    core = DATA['home']['coreCases']
+    core_list = '<section class="side-section"><p class="eyebrow">' + escape(core['title']) + '</p><ul class="arrow-list">' + ''.join(f'<li><a href="{escape(c["href"])}">{escape(c["label"])}</a></li>' for c in core['items']) + '</ul></section>'
     background = '<div class="cv">' + (parts['extras'] + parts['background'] + parts['awards']).replace('class="resume-section"', 'class="home-section home-background-section"') + '</div>'
     writings = ''.join(f'<a href="{escape(w["url"])}"><span>{escape(w["label"])} ↗</span><h3>{escape(w["title"])}</h3><p>{escape(w["description"])}</p></a>' for w in DATA['writings'])
     writings = f'''<section class="more-work writings"><span class="eyebrow">{home_text("sections", "writingsEyebrow")}</span><div class="writings-heading"><h2>{home_text("sections", "writingsTitle")}</h2><a class="button" href="{home_text("sections", "writingsUrl")}">{home_text("sections", "writingsLinkLabel")} ↗</a></div><div class="more-grid">{writings}</div></section>'''

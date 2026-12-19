@@ -80,5 +80,9 @@
   "사례 목차": "Case contents",
   "다른 사례": "Other cases",
   "김재형 홈": "Jaehyeong Kim, home",
-  "시작 계기, 팀, 서비스 화면 보기 →": "Story, team and screens →"
+  "시작 계기, 팀, 서비스 화면 보기 →": "Story, team and screens →",
+  "프로젝트 화면과 구조입니다. 각 설명에 제 담당 범위와 화면 출처를 표시했습니다.": "Project screens and architecture, with my scope and image sources in each caption.",
+  "포트폴리오 요약": "Portfolio summary",
+  "포트폴리오 상세": "Detailed portfolio",
+  "김재형의 서비스 개발 포트폴리오. Fruition, Pilltip, 쇼핑몰, 근태 관리의 구현과 문제 해결 경험을 소개합니다.": "Service development portfolio: implementation and problem solving across Fruition, Pilltip, Shopping, and Attendance."
 }

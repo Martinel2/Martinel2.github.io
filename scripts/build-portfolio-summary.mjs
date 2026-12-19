@@ -5,10 +5,12 @@ import {pathToFileURL} from 'node:url';
 // 소개 페이지에서 내려받는 제출용 포트폴리오. 배치와 문구는 제출본(지마켓, 카카오뱅크, SK증권)을 따른다.
 // 본문은 1280x720 좌표에 직접 배치하고, 겹침과 넘침은 빌드할 때 검사한다.
 export async function buildPortfolioSummary(browser, lang) {
-  const PAGES=14;
+  const PAGES=18;
   const en=lang==='en', t=(ko,enText)=>en?enText:ko;
   const dir=en?'site/en':'site';
   const base=`https://martinel2.github.io/${en?'en/':''}`;
+  const content=JSON.parse(await readFile(en?'content.en.json':'content.json','utf8'));
+  const R=content.resume;
   const projects=JSON.parse(await readFile('portfolio-projects.json','utf8'));
   const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
   const br=s=>esc(s).replaceAll('\n','<br>');
@@ -20,7 +22,7 @@ export async function buildPortfolioSummary(browser, lang) {
   const list=(x,y,w,...items)=>at(x,y,w,items.map(s=>`<p>- ${br(s)}</p>`).join(''),'list');
   const note=(x,y,w,s)=>at(x,y,w,br(s),'note');
   const result=(x,y,w,before,after)=>at(x,y,w,`${before?`<i>${esc(before)} →</i> `:''}${esc(after)}`,'result');
-  const shot=(x,y,w,h,file,alt)=>`<img src="${pathToFileURL(resolve('site/assets/projects',file))}" alt="${esc(alt)}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">`;
+  const shot=(x,y,w,h,file,alt)=>`<img src="${pathToFileURL(resolve('site/assets/projects',file))}" alt="${esc(alt)}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;object-fit:contain">`;
 
   const text=(x,y,s,size=16,{fill=INK,bold=false,anchor='start'}={})=>`<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" text-anchor="${anchor}"${bold?' font-weight="700"':''}>${esc(s)}</text>`;
   const line=(points,{color=INK,arrow=false,dash=false,width=1.6}={})=>`<polyline points="${points}" fill="none" stroke="${color}" stroke-width="${width}"${dash?' stroke-dasharray="5 4"':''}${arrow?` marker-end="url(#${color===BLUE?'blue':'ink'})"`:''}/>`;
@@ -55,7 +57,7 @@ export async function buildPortfolioSummary(browser, lang) {
 
   const links=[[base,'briefcase',t('소개 페이지','Website')],['https://github.com/Martinel2','github','GitHub'],['https://www.linkedin.com/in/%EC%9E%AC%ED%98%95-%EA%B9%80-b75920345/','linkedin','LinkedIn'],['https://velog.io/@kkuldangi3/posts','file-text','Velog']]
     .map(([url,icon,label])=>`<a class="button" href="${url}"><img src="${pathToFileURL(resolve('site/assets/icons',`${icon}.svg`))}" alt="">${label}</a>`).join('');
-  slides.push(`<section class="cover"><aside><b>${t('김재형','Jaehyeong Kim')}</b><p>${t('AI / 백엔드 엔지니어','AI / Backend Engineer')}</p></aside><div style="left:90px;bottom:70px"><p class="lead">${t('AI를 통제하며 함께 구현하고','Building with AI under control,')}</p><h1>${t('검증하는 엔지니어','and verifying it')}</h1><p class="links">${br(t('Java와 Spring Boot로 백엔드를 개발했습니다.\nFruition에서는 AI가 생성한 코드를 검토하고,\n성능 비교와 운영 오류 추적 후 해결까지 해봤습니다!','I built backends with Java and Spring Boot.\nOn Fruition, I reviewed AI-generated code,\ncompared performance, and traced production errors to a fix.'))}</p><nav>${links}</nav></div></section>`);
+  slides.push(`<section class="cover"><aside><b>${esc(R.name)}</b><p>${esc(R.role)}</p></aside><div style="left:90px;bottom:70px"><p class="lead">${esc(R.tagline[0])}</p><h1 style="font-size:56px">${esc(R.tagline[1])}</h1><p class="links" style="max-width:1000px">${br(R.about[0])}</p><nav>${links}</nav></div></section>`);
 
   slide(t('Fruition / AI SW마에스트로 17기','Fruition / AI SW Maestro, 17th cohort'),t('LLM Wiki 기반 지식 관리 워크스페이스 - Fruition','Fruition, an AI knowledge workspace built on an LLM Wiki'),
     t('여러 문서의 내용을 Wiki로 정리해 필요한 정보를 검색하고 문서 작성에 활용','Turns documents into a Wiki to cut the effort of finding and organizing information, then uses it for search and editing'),'fruition-agent',
@@ -191,9 +193,30 @@ export async function buildPortfolioSummary(browser, lang) {
     step(892,412,3,t('결과','Result'),340),note(892,460,340,t('예상 비용과 실제 지출','Estimate and actual spend')),result(892,480,345,t('약 $200','about $200'),'$11.18'),note(892,536,345,t('같은 입력을 두 방식으로 비교한 결과는 아님','Not a same-input comparison')),
     at(892,574,345,`<b>${t('2026년 PySpark로 다시 구현','Rebuilt with PySpark in 2026')}</b>`),note(892,602,345,t('42,714개 품목 744MB → 44.1MB\n주의 문구가 빠지지 않도록 MinHash 기준 0.1로 결정','42,714 products, 744 MB → 44.1 MB\nMinHash threshold 0.1 to keep warnings')),
     note(46,674,1000,t('위 그림은 개념도 / 2026년 구현은 AI 도구 사용, 본인은 실험 설계와 기준 결정','Blocks are conceptual / 2026 code written with AI tools; I designed the experiment and set the threshold')));
+  // These project pages share the admin-editable source with the web and detailed PDF.
+  for(const name of ['Shopping','Attendance']){
+    const p=content.projects.find(p=>p.name===name), c=content.cases.find(c=>c.project===name);
+    const screen=p.cover, projectName=p.displayName;
+    slide(p.affiliation,projectName,p.description,c.id,
+      shot(46,166,730,430,screen.src.split('/').at(-1),screen.alt),
+      note(46,610,730,p.gallery.find(g=>g.src===screen.src).caption),
+      head(820,166,t('개발 배경','Why I built it')),at(820,204,410,br(p.origin)),
+      head(820,302,t('담당 범위','My scope'),'blue'),at(820,340,410,br(p.myRole.split(' | ').at(-1))),
+      head(820,440,t('전체 기술','Technology')),at(820,478,410,br(p.team[0][1])),
+      ...(c.metrics.length?[note(820,520,410,c.metrics[0][0]),result(820,548,410,...c.metrics[0][1].split('→').map(s=>s.trim()))]:[]),
+      note(820,610,410,t('개인 프로젝트 / 프론트엔드와 로직 직접 구현','Personal project / UI and logic by me')));
+    const source=await readFile(resolve(dir,'portfolio',c.id+'.html'),'utf8');
+    const diagram=source.match(/<figure class="diagram">[\s\S]*?(<svg[\s\S]*?<\/svg>)/)[1];
+    slide(projectName,c.short,t('본인: '+p.myRole.split(' | ').at(-1),'Me: '+p.myRole.split(' | ').at(-1)),c.id,
+      at(46,150,1188,diagram,'shared-diagram'),
+      ...c.designSteps.slice(0,2).flatMap((st,i)=>[
+        step(46+i*610,384,i+1,st.title,580),
+        list(46+i*610,428,570,st.problem,st.judgment,st.implementation,st.verification)
+      ]),note(46,664,1188,c.tradeoff));
+  }
   if(slides.length!==PAGES)throw Error(`Submission deck must contain ${PAGES} slides`);
 
-  const css=await readFile('templates/portfolio-summary.css','utf8');
+  const css=await readFile('templates/portfolio-summary.css','utf8')+'\n.shared-diagram svg{position:static;width:100%;height:210px}.shared-diagram{height:210px}';
   const page=await browser.newPage();
   await page.setViewport({width:1280,height:720});
   const file=`/tmp/portfolio-summary-${lang}.html`;
@@ -213,6 +236,9 @@ export async function buildPortfolioSummary(browser, lang) {
   }));
   if(errors.length)throw Error(`${lang} submission slides: ${errors.join(', ')}`);
   await page.pdf({path:`${dir}/portfolio.pdf`,width:'1280px',height:'720px',printBackground:true,tagged:true,preferCSSPageSize:true});
+  const index=resolve(dir,'portfolio.html'),label=en?'Portfolio summary':'포트폴리오 요약';
+  await writeFile(index,(await readFile(index,'utf8')).replaceAll(label+'</a>',label+(en?` (${PAGES} pages)`:` (${PAGES}쪽)`)+'</a>'));
+  await writeFile(`artifacts/portfolio-summary-${lang}.html`,await page.content());
   await page.close();
   console.log(`Built ${PAGES}-slide ${dir}/portfolio.pdf`);
 }

@@ -566,3 +566,6 @@ summary{cursor:pointer}
 @keyframes whisper{0%{opacity:0;transform:translateY(12px)}18%,70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-10px)}}
 @media(prefers-reduced-motion:reduce){.egg-whisper.on{animation:none;opacity:1;transform:none;transition:opacity .2s}}
 
+
+/* Keep complete project screenshots visible at their original aspect ratio. */
+.home-project .project-cover img{object-fit:contain;aspect-ratio:auto}.home-project .project-cover:hover img{transform:none}

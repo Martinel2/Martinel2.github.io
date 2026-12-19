@@ -11,9 +11,10 @@ export function validate(next, previous, key = '') {
     if (Array.isArray(next) || Object.keys(next).sort().join('|') !== Object.keys(previous).sort().join('|')) throw Error('필수 항목이 누락되거나 추가됐습니다.');
     Object.entries(previous).forEach(([k, value]) => validate(next[k], value, k));
   } else if (typeof previous === 'string') {
+    if (key.endsWith('Href') && !/^#[a-z0-9-]+$/.test(next)) throw Error('주요 경험 링크는 #사례-id 형식으로 입력해 주세요.');
     if (next.length > 30000 || next.includes('\u0000')) throw Error('입력 내용이 너무 길거나 올바르지 않습니다.');
-    if (next !== previous && (key === 'url' || key === 'href' || key.endsWith('Url'))) {
-      if (!/^(https:\/\/[^\s]+|#[a-z0-9-]+)$/.test(next)) throw Error('링크는 https:// 주소 또는 페이지 내 연결이어야 합니다.');
+    if (next !== previous && (key === 'url' || key === 'href' || key.endsWith('Url') || key.endsWith('Href'))) {
+      if (!/^(https:\/\/[^\s]+|#[a-z0-9-]+|portfolio\/[a-z0-9-]+\.html(?:#[a-z0-9-]+)?)$/.test(next)) throw Error('링크는 https:// 주소, 사례 페이지 또는 페이지 내 연결이어야 합니다.');
       if (next.startsWith('https://')) { const u = new URL(next); if (u.username || u.password) throw Error('로그인 정보가 포함된 URL은 사용할 수 없습니다.'); }
     }
   } else if (next !== previous) throw Error('문자 내용만 수정할 수 있습니다.');

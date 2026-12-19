@@ -47,6 +47,8 @@ def pairs(*marks):
 
 
 LAYOUTS = {
+    'shopping-service': ('web@100,0 server@380,0 db@660,0* receipt@380,1', '0>1 1=2 1>3'),
+    'attendance-tool': ('doc@95,0 web@285,0 server@475,0 check@665,0*', '0>1 1>2 2=3'),
     'choose-selector': ('ask@70,1 pause@260,0r- x@260,1r- check@260,2r*', '0.1 0.2 0=3'),
     'choose-cancel': ('ask@70,1 x@260,0r- x@260,1r- check@260,2r*', '0.1 0.2 0=3'),
     'choose-profile': ('ask@70,1 x@260,0r- pause@260,1r- check@260,2r*', '0.1 0.2 0=3'),

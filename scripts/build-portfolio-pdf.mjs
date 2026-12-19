@@ -1,5 +1,5 @@
 import {buildPortfolioSummary} from './build-portfolio-summary.mjs';
-import {rm} from 'node:fs/promises';
+import {rm,writeFile} from 'node:fs/promises';
 import puppeteer from 'puppeteer';
 import {readFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
@@ -169,8 +169,10 @@ export async function buildPortfolioPdf(browser, lang='ko') {
   await page.pdf({path:dir+'/portfolio-detailed.pdf',width:'1280px',height:'720px',printBackground:true,tagged:true,preferCSSPageSize:true});
   if(overflow.length)throw Error('Portfolio slides overflow: '+overflow.join(', '));
   const count=await page.$$eval('.slide',s=>s.length);
-  // 다운로드 버튼에 적힌 쪽수가 실제와 달라지면 알린다.
-  if(!(await readFile(resolve(dir,'portfolio.html'),'utf8')).includes(en?`(${count} pages)`:`(${count}쪽)`))throw Error(`Download button must say ${count} pages`);
+  const index=resolve(dir,'portfolio.html');
+  const label=en?'Detailed portfolio':'포트폴리오 상세';
+  await writeFile(index,(await readFile(index,'utf8')).replaceAll(label+'</a>',label+(en?` (${count} pages)`:` (${count}쪽)`)+'</a>'));
+  await writeFile(`artifacts/portfolio-detailed-${lang}.html`,await page.content());
   await page.close();
   // The combined page only feeds this deck; it never ships with the site.
   await rm(resolve(dir,'portfolio-print.html'),{force:true});
