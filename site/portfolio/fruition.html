@@ -27,7 +27,7 @@
 - 근거를 붙여 답하고 문서를 편집하는 AI Agent 
 그외 AI 기능 전체의 설계와 평가 담당
 </span></li><li><b>MSA 설계 초안 제시</b><span>초안에서 기능별로 서비스를 나눴을 때 DB 부하는 그대로이고 서비스 간 호출만 증가하는 문제점 발견
-=&gt; 피드백을 반영해 데이터 소유권을 기준으로 나누자고 제안해 팀원, 멘토와 서비스 경계와 통신 방식을 논의해 최종 구조 완성</span></li><li><b>MCP 연동 구현</b><span>토큰 종량제가 부담된다는 알파 테스트 의견 반영 
+→ 피드백을 반영해 데이터 소유권을 기준으로 나누자고 제안해 팀원, 멘토와 서비스 경계와 통신 방식을 논의해 최종 구조 완성</span></li><li><b>MCP 연동 구현</b><span>토큰 종량제가 부담된다는 알파 테스트 의견 반영 
 (설문 16명 중 8명은 이미 AI에 월 3만 원 이상 사용)
 
 구독 중인 Codex와 Claude Code로 
@@ -48,7 +48,7 @@ Fruition의 문서와 Wiki를 검색하고 편집안을 제안하는 MCP 설계
 취소한 작업의 변경만 제거하고 다른 작업의 변경은 유지</p><div class="case-glance"><div><strong>LLM 모델 호출 X
 </strong><span>
 </span></div><div><strong>보상 트랜잭션 개념 응용</strong><span>
-</span></div></div><a class="read-more" href="../portfolio/fruition-rollback.html">사례 읽기 →</a></article><article class="case-item" id="fruition-document"><p class="case-item-kicker"><span>CASE 05</span> PDF 문서 변환, 데이터 파이프라인</p><h3><a href="../portfolio/fruition-document.html">PDF -&gt; Markdown 변환 파이프라인 설계 및 구축</a></h3><p>PDF 변환 중 누락되는 표와 수식 확인
+</span></div></div><a class="read-more" href="../portfolio/fruition-rollback.html">사례 읽기 →</a></article><article class="case-item" id="fruition-document"><p class="case-item-kicker"><span>CASE 05</span> PDF 문서 변환, 데이터 파이프라인</p><h3><a href="../portfolio/fruition-document.html">PDF → Markdown 변환 파이프라인 설계 및 구축</a></h3><p>PDF 변환 중 누락되는 표와 수식 확인
 본문은 도구로 추출하고 표와 수식은 원본 영역을 잘라 AI로 복원</p><div class="case-glance"><div><strong>96.1%</strong><span>본문 복원 (PDF 15개 × 3회)</span></div><div><strong>99.3%</strong><span>표 셀 복원 (PDF 15개 × 3회)</span></div></div><a class="read-more" href="../portfolio/fruition-document.html">사례 읽기 →</a></article><article class="case-item" id="fruition-ingest"><p class="case-item-kicker"><span>CASE 06</span> Kafka 비동기 병렬 처리, AI 파이프라인</p><h3><a href="../portfolio/fruition-ingest.html">AWS에서 AI 파이프라인 구축 - 처리시간 개선</a></h3><p>Worker 수에 따른 처리 시간과 메모리 측정
 문서 분석과 벡터 생성의 병목이 달라 단계별로 확장 기준 결정</p><div class="case-glance"><div><strong>282.11초</strong><span>Worker 1개</span></div><div><strong>73.89초</strong><span>Worker 4개</span></div></div><a class="read-more" href="../portfolio/fruition-ingest.html">사례 읽기 →</a></article><article class="case-item" id="fruition-agent-loop"><p class="case-item-kicker"><span>CASE 07</span> 코딩 Agent 운용, 서비스 간 변경 관리</p><h3><a href="../portfolio/fruition-agent-loop.html">코딩 Agent 운용
 2일간 PR 78개 생성 후 모두 운영 서버에 반영</a></h3><p>AI Agent 가 탐색, 구현, 검토 수행
