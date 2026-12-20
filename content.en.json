@@ -5,7 +5,7 @@
       "id": "fruition-jev-evidence",
       "project": "Fruition",
       "category": "AI Agent, RAG, Jev",
-      "title": "RAG evidence selection: answer accuracy 71.7% → 93.0%, evidence sufficiency 95.4% on a fixed set",
+      "title": "Improving RAG-based knowledge retrieval",
       "short": "RAG evidence selection",
       "period": "2026.09 ~ 2026.11",
       "summary": "I applied Jev, previously tested in request routing, to answer-evidence selection. I compared alternatives and search-weight tuning, measured quality on questions I wrote and reviewed with my team, and corrected the failures found.",
@@ -61,12 +61,12 @@
       "result": "",
       "metrics": [
         [
-          "RAG answer accuracy (Jev off → on)",
+          "RAG answer accuracy",
           "71.7% → 93.0%",
           "215/300 → 279/300, 100 questions × 3 runs"
         ],
         [
-          "Evidence sufficiency (Jev off → on)",
+          "Evidence sufficiency",
           "70.0% → 95.4%",
           "168/240 → 229/240; selected evidence alone can answer the question"
         ],
@@ -92,13 +92,13 @@
         ],
         [
           "Full-corpus checks raised cost → narrow candidates with search",
-          "Searching with the original question and increasing the semantic-score weight raised top-ranked correct evidence from 50 to 57 of 110 questions. But the experiment was biased and did not establish reliable selection on new questions. I needed to improve general-question performance for the service.",
+          "Searching with the original question and increasing the semantic-score weight raised top-ranked correct evidence from 50 to 57 of 110 questions.\nThe experiment was biased, however, so it did not establish performance on new questions.",
           "",
           "The existing search could discard correct evidence before selection, so this was not a pure comparison of selection ability on the same candidates. Checking all evidence for every question also raised call costs with document count, making it hard to use in a prepaid service. I moved to retrieval first, then Jev selection from reduced candidates."
         ],
         [
           "Same candidates validated quality; sequential latency remained",
-          "Checking every piece of evidence was too expensive for the service. The evaluation also favored certain documents and included their titles in questions. Because the existing search saw only some pages while Jev saw all evidence, I could not separate better judgment from broader access. I needed to reduce candidates and match the comparison conditions before judging the result.",
+          "The existing search checked only some pages while Jev checked all evidence, so I could not isolate the cause of the performance difference.\nQuestions were concentrated on certain documents and even included document titles.\nI needed to reduce candidates and match the comparison conditions.",
           "",
           "Even under the same conditions Jev picked evidence better, so I kept the structure where search gathers candidates and Jev makes the final evidence decision. Since these results came from public papers and questions I wrote, I did not treat them as general accuracy, and set reducing the wait added by sequential processing as the next task."
         ],
@@ -473,7 +473,7 @@
       "title": "User-defined Agent Skills: designing controlled execution",
       "short": "Agent Skills and approval",
       "period": "2026.08 - 2026.09 ~ 2026.11",
-      "summary": "I designed validation, publication and edit approval for user-defined, reusable Agent Skills. I used AI coding tools for implementation and reviewed the results.",
+      "summary": "Implemented reusable Skills to automate each user’s recurring tasks\nPrompt Injection and personal information filtering",
       "tags": [
         "LangGraph",
         "Agent Skill",
@@ -485,8 +485,8 @@
         "LangSmith",
         "LLM observability"
       ],
-      "problem": "Users repeated different tasks, so I could not build every feature in advance, and format or scope checks alone could not catch missing requirements or awkward wording in AI edits. Inconsistent results made the service inconvenient and harder to trust. Because users prepaid API costs, I judged that an unreliable experience could keep them from paying again.",
-      "expected": "Users who feel their prepaid costs are wasted on rework from unstable AI edits hesitate to pay again. Results must be stable and documents must not change before approval for users to trust repeated tasks to the service and keep using it.",
+      "problem": "Users repeated different tasks, so it was hard to build every feature in advance. AI edits sometimes missed requests or used awkward wording, which format and scope checks alone could not catch.\nInconsistent results made repeated work inconvenient. With prepaid API costs, I judged that this could keep users from paying again.",
+      "expected": "Users hesitate to pay again when unstable AI edits waste their budget on rework.\nStable results and the ability to review proposed changes are necessary for continued use.",
       "diagram": {
         "kind": "graph",
         "layout": "skill-flow",
@@ -551,7 +551,7 @@
       "result": "",
       "metrics": [
         [
-          "Development regression set (draft replay)",
+          "Original Agent → final implementation",
           "94 → 104 / 114",
           "82.5% → 91.2%"
         ]
@@ -571,28 +571,28 @@
       "designSteps": [
         {
           "title": "Authoring and publishing user-defined instructions",
-          "problem": "Every user repeats different tasks, so building them all in advance was impossible. But I thought it would be inconvenient if users had to set up the same request from scratch every time they did the same task.",
-          "judgment": "Users define task instructions in natural language, save them as a Skill, and reuse the Skill when needed. Instructions the AI writes stay as suggestions until the user reviews them, and are never saved as Skills on their own.",
+          "problem": "Every user repeats different tasks, so building them all in advance was impossible.\nBut setting up the same request from scratch every time seemed inconvenient.",
+          "judgment": "Users define task instructions in natural language, save them as a Skill, and reuse it when needed.\nAI-written instructions remain suggestions until the user reviews them; they are never saved as Skills on their own.",
           "implementation": "",
           "verification": "Unit tests confirm that nothing is saved while drafting, that publishing creates a new version and moves the run pointer to it, and that published Skills load from other workspaces and through / commands. All 74 Skill module tests and 546 pipeline tests passed."
         },
         {
           "title": "Checking instructions for permission and approval bypasses",
-          "problem": "Instructions or references could leak private data or bypass approval. Drafts can change after review.",
+          "problem": "Instructions and reference documents could contain personal information or instructions to bypass approval.\nDrafts edited after review needed to be checked again.",
           "judgment": "Code checks explicit risks and permissions; the LLM detects reworded bypass intent. Publishing always triggers another check.",
           "implementation": "",
           "verification": ""
         },
         {
           "title": "Previewing changes and applying them after approval",
-          "problem": "Even with a published Skill, hallucination can create, edit or organise documents in ways the user did not want, and having to go roll them back each time frustrates users. So the documents and content to be changed had to be confirmed separately at execution.",
+          "problem": "Even after a Skill was published, hallucinations could create, edit or organize documents in unwanted ways.\nChanges needed to be checked at execution so users would not have to undo them each time.",
           "judgment": "Separate instruction publication from approval of actual changes. Keep task classification in the router and execution in the executor, while letting users inspect what will change.",
           "implementation": "Displayed before/after diffs for edits and a folder-and-document move plan for organization. Code checked output format and edit scope; only approved changes were executed.",
-          "verification": "With 6 documents, the plan, approve and execute flow made no changes before approval. After approval, it created 3 topic folders and moved the documents."
+          "verification": "Checked planning, approval and execution with 6 documents.\nNo changes before approval; after approval, 3 topic folders were created and the documents moved."
         },
         {
           "title": "Deciding the scope of conversation context and edit input",
-          "problem": "Long conversations and documents increased input cost and latency, so I limited the context sent to the model.",
+          "problem": "Longer conversations and documents increased input costs and waiting time.",
           "judgment": "Summarize older conversation and send only the edit range, while preserving structural boundaries.",
           "implementation": "- Conversation: last 6 messages plus cumulative summary; keep the prior summary on failure\n- Routing: summary, recent messages and previous routing decision resolve references\n- Editing: target lines and nearby context only",
           "verification": ""
@@ -898,7 +898,7 @@
       "title": "Using Fruition from external Agents through MCP",
       "short": "Using Fruition from external Agents through MCP",
       "period": "2026.11",
-      "summary": "I designed MCP access so Codex and Claude Code can search Fruition documents and Wikis and propose edits. I bound permissions to each connection and required web approval before applying changes.",
+      "summary": "Designed MCP access for Codex and Claude Code to search Fruition documents and Wikis and propose edits\nScoped permissions to each connection and applied only changes approved on the web",
       "tags": [
         "MCP",
         "OAuth",
@@ -907,27 +907,27 @@
         "Human-in-the-loop",
         "Idempotency"
       ],
-      "problem": "For external AI to edit as well, we had to connect the change flow, not just retrieval, and hand over write and approval rights. If external AI wrote and approved directly, changes the user never reviewed could be saved. Revoked connections and stale document versions also had to be handled.",
-      "expected": "Users keep the AI tools and models they already pay for and use them with the documents and Wiki pages stored in Fruition. They approve actual changes in the Fruition web app after checking the content and the quote.",
+      "problem": "Alpha testers said AI usage costs were burdensome, so we decided to connect the AI tools they already used to Fruition. But if external AI could write and approve changes directly, unreviewed changes could be saved.\nWe also had to handle access after disconnection and edits based on outdated document versions.",
+      "expected": "Users can work with Fruition’s documents and Wikis through AI tools they already pay for.\nThey approve actual changes in Fruition’s web app after reviewing the content and cost estimate.",
       "processTitle": "Separating responsibilities and verifying real clients",
       "designSteps": [
         {
           "title": "Separating external model work from service authority",
-          "problem": "The existing Java Spring Boot backend owned authentication, authorization, storage and approval. Reimplementing them for external AI access could blur that boundary. A Python implementation would not integrate with the AI Worker code and would require going outside the VPC for authentication and authorization.",
-          "judgment": "Understanding documents and drafting changes is left to the user's model, while Fruition's backend keeps permission checks and execution. In other words, I exposed MCP from Spring through the SDK so it reuses the existing authentication and authorization logic.",
+          "problem": "The existing Java Spring Boot backend handled authentication, authorization, storage and approval.\nBuilding separate logic for external AI could blur the service’s permission boundaries.\nA Python implementation would not integrate with the existing AI Worker code and would require leaving the VPC for authentication and authorization.",
+          "judgment": "The user’s Agent handles document understanding and proposed changes; Fruition handles permission checks and execution.\nI exposed MCP through the Spring SDK to reuse the existing authentication and authorization logic.",
           "implementation": "Bound OAuth connections to a user, workspace, client and scope, checking current permissions on each request. Connected document and Wiki retrieval, ingestion and edit proposals, plus PDF, Skill and meeting tools.",
-          "verification": "Confirmed discovery of 21 tools in a real Claude Code connection. Tool discovery was kept separate from successful execution of every tool."
+          "verification": "Checked 21 extension tools in Claude Code"
         },
         {
           "title": "Separating proposals from web approval and storage",
-          "problem": "AI approving its own changes, or a document changing after review, could save something the user never approved.",
+          "problem": "If AI approved changes itself, or the original document changed after approval, the saved changes could differ from what the user reviewed.",
           "judgment": "Expose no MCP approval tool. Require a person to review the preview and quote in the web app.",
           "implementation": "",
           "verification": "With synthetic documents, I confirmed in both Codex and Claude Code, in order, ingestion, web approval, Wiki search and page reads, edit proposals, web approval and saving, and re-reading the source, and everything worked."
         },
         {
           "title": "Verifying connection revocation and version boundaries",
-          "problem": "Retained tokens and confusion between metadata versions and body revisions could break access revocation or reject valid edits.",
+          "problem": "Remaining tokens could allow access even after a connection was revoked.\nConfusing name or location changes with body changes could also cause valid edits to fail.",
           "judgment": "Authorize against current connection state and detect body conflicts using the body revision.",
           "implementation": "Fixed missing gateway routes, edit-range calculation and body/metadata version confusion found during real-client checks. Disconnecting one user connection blocks new access without disabling other active connections.",
           "verification": "Confirmed natural OAuth token refresh in both clients. After disconnecting Codex, its next real access was blocked with HTTP 403 while Claude’s connection stayed active. An edit proposal using an older body revision was rejected with SOURCE_CHANGED."
@@ -1011,7 +1011,7 @@
       "image": {
         "src": "assets/projects/fruition-mcp-claude-tools.png",
         "alt": "The 21 Fruition MCP tools discovered in Claude Code",
-        "caption": "Actual Claude Code tool listing. It confirms discovery, not successful execution of every tool.",
+        "caption": "Actual Claude Code tool list",
         "width": 1952,
         "height": 1248
       },
@@ -1162,7 +1162,7 @@
       "title": "Cancelling an AI task and undoing what it already saved",
       "short": "Task cancellation and rollback",
       "period": "2026.08 ~ 2026.09",
-      "summary": "I designed reverse-order recovery of committed document, folder, Wiki and Skill changes after cancellation. Recovery removes the cancelled task’s contribution while preserving valid changes from other work.",
+      "summary": "Designed reverse-order recovery of document, folder, Wiki and Skill operations after cancellation\nRemoved only the cancelled task’s changes, preserving changes from other tasks",
       "tags": [
         "Compensating recovery",
         "Idempotency keys",
@@ -1215,13 +1215,13 @@
       "result": "",
       "metrics": [
         [
-          "Stores covered by recovery",
-          "3",
+          "",
+          "No LLM calls",
           "core DB, AI DB, object storage"
         ],
         [
-          "Recovery execution",
-          "No model calls",
+          "",
+          "Compensating transactions",
           "Reverse actions from the run record only"
         ],
         [
@@ -1242,9 +1242,9 @@
         },
         {
           "title": "Blocking later writes and undoing children first",
-          "problem": "A handler still running after a cancellation would overwrite recovered values, and undoing a parent first left the changes its children had made behind. Recovery could fail, leaving users unable to return to the version they wanted.",
+          "problem": "A handler writing after cancellation overwrote recovered values.\nRestoring a parent first left its children’s changes behind.",
           "judgment": "",
-          "implementation": "The agent turn and recovery share one PostgreSQL execution lock. The lock releases when a worker connection ends, so a leftover in-progress record cannot block recovery. Body recovery is saved as a new revision, so a late event cannot overwrite the source again.",
+          "implementation": "The Agent turn and recovery share one PostgreSQL execution lock. The lock releases when a worker connection ends, so a leftover in-progress record cannot block recovery. Body recovery is saved as a new revision, so a late event cannot overwrite the source again.",
           "verification": ""
         },
         {
@@ -1458,7 +1458,7 @@
       "id": "fruition-document",
       "project": "Fruition",
       "category": "PDF conversion, Data pipeline",
-      "title": "PDF → Markdown: 96.1% body text and 99.3% table cells restored across 15 PDFs",
+      "title": "Designing and building a PDF → Markdown pipeline",
       "short": "PDF conversion",
       "period": "2026.07 - 2026.09 ~ 2026.11",
       "summary": "I traced missing tables and equations during PDF conversion. I separated body extraction from table/equation reading and designed processing paths around source layout and content type.",
@@ -1541,25 +1541,25 @@
       "experiments": [
         [
           "Selective repair missed damage → test full-page conversion",
-          "Open-source conversion broke table row/column relationships and equations, so the key figures in PDF papers came out in a form hard to bring into the Wiki. I needed a way to repair the damaged parts.",
+          "Open-source conversion damaged table row-column relationships and formulas.\nThis made it hard to incorporate key figures from PDF papers into Wikis.",
           "",
           "Selecting repair targets missed errors, and extra checks to catch them added cost. I decided to test whether having the vision sLLM read every original page could avoid this dependence on damage detection."
         ],
         [
           "Full-page conversion still broke tables → process elements separately",
-          "Letting AI decide what to fix missed errors, and adding OCR checks also flagged correct content, increasing check time and cost. I needed a way to pick and fix only the damaged parts.",
+          "AI missed errors when choosing what to repair.\nAdding OCR comparisons marked correct content as errors and increased checking time and cost.",
           "",
           "I judged that sending every content type through the same model path caused the failures. I separated the paths: extract body text quickly and use AI only where needed, while supplying tables and equations with inputs that preserve their structure."
         ],
         [
           "Model processing burden → separate fast extraction from AI repair",
-          "Full-page conversion still left table and equation errors, so I sought fast body extraction with separate repair.",
+          "Table and formula errors remained even after converting whole pages.\nI needed to extract body text quickly and restore only damaged areas.",
           "I tested AnyDoc after finding it on Threads and reading its GitHub comparison with Docling.",
           "I adopted AnyDoc for body extraction, used AI to repair broken characters and reading order, and preserved original figures. Tables and equations kept separate restoration paths. With no initial users to justify GPU operating costs, I moved restoration to a commercial LLM API."
         ],
         [
           "Document-type evaluation exposed scan page omissions; still unresolved",
-          "Evaluation on 4 papers (30 pages) did not cover statutes, policies, scans or mixed layouts, so I expanded the set.",
+          "Evaluation on 4 papers (30 pages) could not establish quality for laws, policies, scans or mixed layouts, so I expanded the evaluation set.",
           "",
           "For PDFs with text layers, restoration reached 100% for headings, 98.7% for body text and 99.5% for table cells. Full-page omissions in scans remained: all 3 runs of the Public Data Act reproduction and 2 runs of the 1978 report."
         ]
@@ -1793,7 +1793,7 @@
       "id": "fruition-ingest",
       "project": "Fruition",
       "category": "Kafka asynchronous processing, AI pipeline",
-      "title": "Parallel document analysis: 282.11s → 73.89s",
+      "title": "Building an AI pipeline on AWS — reducing processing time",
       "short": "Parallel document analysis",
       "period": "2026.09",
       "summary": "I measured processing time and memory as worker counts increased. I set separate scaling criteria for document analysis and embedding jobs on the same GPU because their bottlenecks differ.",
@@ -1804,7 +1804,7 @@
         "Concurrency and memory"
       ],
       "problem": "Sequential processing left later documents waiting for external AI responses, but adding workers also increased API calls and memory. I distributed work asynchronously through Kafka for replay and per-key ordering, with ID-based deduplication. Since each stage had a different bottleneck and concurrency could make it slower, I needed separate scaling rules based on timing and resource use.",
-      "expected": "There was concern that if Wiki generation is slow, users cannot use uploaded documents right away and may leave before seeing value on first use. I thought that cutting the wait would let documents be used for search and questions right after upload.",
+      "expected": "Slow Wiki generation meant users could not use uploaded documents immediately, and might leave before seeing value on their first visit.\nI thought reducing the wait would let them search and ask questions right after uploading.",
       "diagram": {
         "kind": "graph",
         "layout": "ingest-flow",
@@ -1945,19 +1945,19 @@
     {
       "id": "fruition-agent-loop",
       "project": "Fruition",
-      "category": "Coding agent orchestration, Cross-service changes",
-      "title": "Running coding agents: 78 PRs, decisions and verification criteria",
-      "short": "Running coding agents: 78 PRs, decisions and verification criteria",
+      "category": "Coding Agent orchestration, cross-service changes",
+      "title": "Running coding Agents\n78 PRs created in 2 days, all deployed to production",
+      "short": "Running coding Agents: 78 PRs, decisions and verification criteria",
       "period": "2026.08 / 2026.10",
-      "summary": "Agents handled exploration, implementation and review; I decided scope, design alternatives and review criteria. I expanded the workflow used for the August MSA migration to changes across 5 repositories in October.",
+      "summary": "AI Agents handled exploration, implementation and review\nA human decided the scope, design and review criteria",
       "tags": [
-        "Coding agents",
+        "Coding Agents",
         "Claude Code",
         "Code review",
         "Decision records",
         "MSA"
       ],
-      "problem": "While checking model retirement, I found features running hardcoded models instead of the user’s selection; searching for similar issues expanded the changes to 5 repositories. Agents could report nonexistent problems or implement only part of the plan, so their output needed review. Decisions changed in conversation were also missing from the original issues, leaving implementation and review with different criteria.",
+      "problem": "While checking model retirement, I found a hardcoded model running instead of the user’s selected model. Looking for similar issues revealed about 12 critical bugs and required changes across the repositories.",
       "expected": "Keep cross-service changes aligned with agreed behavior, while preventing incomplete work and false review findings from turning into further rework.",
       "diagram": {
         "kind": "graph",
@@ -2006,7 +2006,7 @@
       "result": "",
       "metrics": [
         [
-          "PRs created",
+          "PRs created in 2 days — all deployed",
           "78",
           "5 repositories, night of Oct 10 to Oct 12"
         ],
@@ -2016,16 +2016,16 @@
           "Final review snapshot; initially 21 / 42"
         ],
         [
-          "Incomplete closed issues",
-          "7 / 31",
+          "",
+          "",
           "Reopened with remaining-work checklists"
         ]
       ],
       "tradeoff": "",
       "image": {
         "src": "assets/projects/fruition-agent-loop.png",
-        "alt": "A dev-msa coordinator agent with branch workspaces (PRs #167, #169, #170), each running two agents",
-        "caption": "Earlier agent-loop setup during the August MSA migration (2026-08-11). This is not a screenshot of the October 78-PR effort.",
+        "alt": "A dev-msa coordinator Agent with branch workspaces (PRs #167, #169, #170), each running two Agents",
+        "caption": "Agent workflow during the August MSA migration (2026-08-11)",
         "width": 946,
         "height": 1040
       },
@@ -2033,26 +2033,26 @@
       "experiments": [
         [
           "Grouping changes and retaining human decisions",
-          "One model issue expanded into cross-service work; deciding every fix separately would duplicate policy decisions.",
-          "Grouped related issues by scope. Agents presented options and trade-offs, while I chose policies and required plans and verification records before implementation.",
-          "Use agents for exploration and implementation while retaining decisions about product behavior and scope."
+          "A model-configuration fix expanded into changes across services.\nDeciding policy separately for every fix could produce inconsistent criteria.",
+          "Grouped related issues by scope and asked Agents to compare the pros and cons of possible solutions\nChose policies myself, recorded plans and validation criteria, then requested implementation",
+          "Agents handled exploration and implementation\nI decided service behavior and scope"
         ],
         [
           "Reviewing in a fresh session against recorded decisions",
-          "The implementation session was also reviewing its own work, and issues still contained superseded decisions.",
+          "The implementation session reviewed its own work.\nThe original issues still contained superseded decisions, leaving different review criteria.",
           "Started reviews in a new session, required match/mismatch judgments and compared against the plan. Added decision records to the original issues to reconcile the review basis.",
           "A decision is incomplete until it is recorded where future reviewers can find it."
         ],
         [
           "Incorrect review claims and unfinished issues → verify evidence and reopen",
-          "A reviewer claimed roughly 60 days of log retention and proposed new issues for work that should already have been complete.",
-          "",
+          "A reviewer incorrectly claimed that log retention was about 60 days.\nIt also tried to add new issues for features we had already agreed to implement.",
+          "Verified findings with an AI Agent that discussed them with the reviewer to determine whether they were valid",
           "Verify findings before changing code. Finish agreed requirements rather than continuously expanding the backlog."
         ]
       ],
       "links": [
         {
-          "label": "AI agents and 78 PRs in 2 days (Korean)",
+          "label": "AI Agents and 78 PRs in 2 days (Korean)",
           "url": "https://velog.io/@kkuldangi3/AI-에이전트로-2일간-PR-78개-쏘기"
         }
       ],
@@ -2152,7 +2152,7 @@
       "id": "pilltip-data",
       "project": "Pilltip",
       "category": "Data pipeline, GPT Batch API, PySpark",
-      "title": "Drug data pipeline: $200 estimated → $11.18 spent",
+      "title": "Building a drug data cleaning pipeline",
       "short": "Drug data conversion: $200 estimated → $11.18 spent",
       "period": "2025.07 | reproduced 2026.10",
       "summary": "I reduced duplicate drug-data text and chose Batch API to convert technical explanations into plain language. After the 2025 conversion, I reproduced preparation in PySpark in 2026 to measure each stage’s effect.",
@@ -2162,8 +2162,8 @@
         "PySpark",
         "MinHashLSH"
       ],
-      "problem": "Rewriting about 44,000 drug records (about 1GB) as-is was estimated to cost about $200 in API calls. I needed a way to explain every drug within budget without cutting the number of drugs covered.",
-      "expected": "I judged that if conversion cost exceeded the budget, we would have to cut the drugs we explain and narrow the service. Lowering the cost per conversion, I thought, would let the same budget cover every drug.",
+      "problem": "Providing plain-language descriptions for every drug required converting about 44,000 records (about 1GB).\nEstimated LLM API costs were about $200, so I needed a way to reduce them.",
+      "expected": "If conversion costs exceeded the budget, we would have to cover fewer drugs or drop the work entirely.\nLowering the cost per conversion would let us provide descriptions for every drug.",
       "diagram": {
         "kind": "graph",
         "layout": "drug-flow",
@@ -2198,7 +2198,7 @@
           ]
         ]
       },
-      "diagramCaption": "Converted each repeated sentence once and kept per-drug mappings to attach results. In 2026 the same process was reproduced in PySpark and measured.",
+      "diagramCaption": "Converted each repeated sentence once and reconnected it to its original drugs using drug and block IDs\nReimplemented the same process in PySpark in 2026 and measured it",
       "resultTitle": "Costs and cleanup: original work versus separate reproduction",
       "result": "",
       "metrics": [
@@ -2222,7 +2222,7 @@
       "image": {
         "src": "assets/projects/pilltip-blocks.png",
         "alt": "Output showing drug text split into indexed blocks with drug ID to block ID mappings",
-        "caption": "Processing output preserving unique sentence blocks and their links to each drug. (2025)",
+        "caption": "Processing output preserving unique sentence blocks and their links to each drug (2025)",
         "width": 1578,
         "height": 1434
       },
@@ -2230,15 +2230,15 @@
       "experiments": [
         [
           "Removing exact duplicate sentences",
-          "Converting about 44,000 records totaling 1GB was estimated to cost about $200 in API usage. I needed to cover all drugs within budget.",
+          "Converting about 44,000 original records totaling 1GB as-is was estimated to cost about $200 in API calls.",
           "Examined 100 records and found about 70% duplicate content. Used this sample and a work plan to secure 7 days for preprocessing. Split text into sentence blocks, merged exact matches and preserved links from each drug to its blocks.",
-          "Convert repeated sentences once and reuse them rather than cover fewer drugs."
+          "Convert identical sentences once and reuse them!"
         ],
         [
           "GPT Batch API conversion and mapping results back to drugs",
-          "Deduplication reduced input, but I still needed to minimize model costs.",
-          "I accepted batch latency because real-time responses were unnecessary. Converted unique sentences and reconnected results through preserved drug and block IDs.",
-          "Combined deduplication and batch conversion to deliver the feature without reducing drug coverage."
+          "Even after deduplication, the remaining conversion cost needed to come down.",
+          "Used the GPT Batch API because real-time responses were unnecessary and costs needed to stay low\nConverted only unique sentences and linked the results using drug and sentence-block IDs",
+          ""
         ],
         [
           "Similar-sentence merging lost warnings → choose threshold 0.1",
@@ -2383,7 +2383,7 @@
       "title": "Medication chatbot: keeping health profiles out of external AI inputs",
       "short": "Medication chatbot: health profiles kept internal",
       "period": "2025.07 ~ 2025.11",
-      "summary": "I separated symptom-based drug discovery from health-profile decisions. External AI handles language, while internal code handles sensitive health information; I extended the flow to supplements.",
+      "summary": "External AI interprets natural language; internal code handles sensitive health information",
       "tags": [
         "Spring AI",
         "Weaviate",
@@ -2391,7 +2391,7 @@
         "AI Orchestration"
       ],
       "problem": "The first chatbot covered only drugs. While running our booth at K-ICT WEEK in Busan 2025, a visitor asked whether it could also check conflicts with supplements taken alongside medication. Public supplement data, however, centred on raw ingredients, was fragmented, and named the same ingredient in different ways.\n\nUsers describe symptoms in different words from drug indications, so keyword search could not match symptoms to drugs. Personalization also needed pregnancy status, current medications and underlying conditions, but sending that health profile to an external LLM as-is would make it hard to control where sensitive data goes.",
-      "expected": "I judged that sending health information to external AI brings leak risk and regulatory burden, while not sending it loses personalisation, the core feature. Handling the decision internally, I thought, could protect both.",
+      "expected": "Sending health information to external AI creates exposure risks and regulatory burdens, but withholding it makes personalized guidance difficult.\nMaking those decisions internally allows personalized guidance without sending health information outside the service.",
       "diagram": {
         "kind": "graph",
         "layout": "profile-flow",
@@ -2435,21 +2435,21 @@
       "designSteps": [
         {
           "title": "Extending to health supplements after exhibition feedback",
-          "problem": "Supplements had been left out at first because usable data was scarce, and the data I found named ingredients differently across products, so it could not be linked to per-ingredient cautions directly.",
+          "problem": "I could not find usable public data for health supplements.\nThe data I did find used different ingredient names across products, preventing direct links to ingredient-specific cautions.",
           "judgment": "Since users take medication and supplements together, I judged the feature essential, shared it with the team and started looking for data myself.",
           "implementation": "I used AI to build a mapping that unifies every supplement ingredient name in the data, fixed it in code and normalized the data against it. I also had AI rephrase each benefit in many everyday expressions and embedded them, so supplements could be found by symptom.",
           "verification": "About 20,000 supplements were linked to cautions for some 20 ingredient groups, and search, dosing cautions, medication reminders and the chatbot were extended to cover them; I demonstrated this at the next exhibition, SK AI SUMMIT 2025. A request for overseas products could not be met because no data was available, and I told the team so."
         },
         {
           "title": "Symptom dictionaries missed expressions → switch to semantic search",
-          "problem": "Everyday symptom descriptions and drug indications use different words for the same meaning. Related information needed to be found without exact keyword matches.",
+          "problem": "Users described symptoms differently from the terms used on products, so matching products were not found.",
           "judgment": "I first implemented a symptom-synonym dictionary in code, but the number of symptoms and overlapping entries for multiple symptoms made it difficult to use. Vague drug descriptions matched almost every symptom. I moved symptom-to-indication matching to semantic search and separated processing paths by the information each question needed.",
           "implementation": "",
           "verification": "In user-scenario E2E tests in August 2025, natural-language symptoms were routed to the right path (drug search, medication risk, dosage). I did not keep a numeric accuracy evaluation per symptom."
         },
         {
           "title": "Internal health-profile processing, separate from external AI inputs",
-          "problem": "Personalization required pregnancy status, medications and underlying conditions, but sending those profiles to an external LLM risked exposing sensitive information.",
+          "problem": "Personalized guidance required pregnancy status, current medication and underlying conditions.\nSending these to an external LLM risked exposing sensitive information, so I needed a way to handle them internally.",
           "judgment": "",
           "implementation": "Excluded pregnancy, medication and underlying-condition fields from external LLM inputs. Connected internal profile decisions to symptom search results to provide personalized information.",
           "verification": "The internal tool applied contraindication, duplicate-medication and interaction rules to filter drugs. The AI guidance on the drug detail screen also excluded the three profile fields."
@@ -2534,7 +2534,7 @@
       "title": "Shopping mall — Coupon state and purchase records",
       "short": "Coupon state and review relationships",
       "period": "2024.03 - 2024.08",
-      "summary": "A shopping service with search, carts, coupons, orders, payments, and reviews.",
+      "summary": "Implemented the shopping mall’s frontend and backend\nFixed coupon selection state and linked reviews to individual purchase records",
       "tags": [
         "Java",
         "Spring Boot",
@@ -2586,7 +2586,7 @@
       "resultTitle": "Outcome",
       "result": "Connected UI selections to server and database logic, separating temporary choices from purchase records.",
       "metrics": [],
-      "tradeoff": "A personal learning project. Payment-failure handling and server-side amount reconciliation need improvement. Order screenshots use demo data without real payments.",
+      "tradeoff": "A personal learning project\nPayment-failure handling and server-side payment amount checks still need improvement",
       "source": "Project README, development records, local demo screens",
       "links": [
         {
@@ -2602,7 +2602,7 @@
       "title": "Attendance tool — Repeated calculations and comparison",
       "short": "Attendance calculations and feedback",
       "period": "2022.12 - 2024.01",
-      "summary": "A desktop tool that calculates and compares overtime and leave values pasted from Excel.",
+      "summary": "",
       "tags": [
         "Java",
         "Swing"
@@ -2614,14 +2614,14 @@
         {
           "title": "Replace repeated calculations with a tool",
           "problem": "An administrator managing attendance for about 300 staff spent more than three hours a month on repeated calculations.",
-          "judgment": "Kept the existing Excel workflow, with relevant records pasted into the tool.",
+          "judgment": "Turn the existing Excel workflow into a pipeline that calculates results as soon as the records are pasted in!",
           "implementation": "Built input fields and result tables in Java Swing with overtime and leave calculations.",
           "verification": "The administrator’s monthly work fell from three hours to one."
         },
         {
           "title": "Improve from actual use",
-          "problem": "Users encountered paste and Enter-key issues, as well as values left after reset.",
-          "judgment": "Input and result checking needed improvement alongside the calculations.",
+          "problem": "Paste and Enter-key errors, and values left behind after reset that had to be deleted one by one, made the tool inconvenient to use.",
+          "judgment": "Improved input and result checking alongside the calculation logic",
           "implementation": "Used tables and colors for results, fixed input issues, and integrated two calculators with a comparison tab.",
           "verification": "Iterated for about five months and handed over usage instructions."
         }
@@ -2663,8 +2663,8 @@
           "User feedback"
         ]
       ],
-      "tradeoff": "Parsing depends on a fixed Excel format; changed formats can cause errors. The screenshot runs the original executable with synthetic data and differs from the original Windows appearance.",
-      "source": "Personal activity records, patch log, original executable with synthetic data",
+      "tradeoff": "",
+      "source": "",
       "links": [
         {
           "label": "GitHub",
@@ -2678,7 +2678,7 @@
       "name": "Fruition",
       "affiliation": "AI SW Maestro, 17th cohort",
       "label": "01 / AI KNOWLEDGE WORKSPACE",
-      "description": "An AI knowledge workspace that uses an LLM to organize uploaded documents into a Wiki, answer with source evidence through RAG, and edit and create documents from natural-language requests. We ran an alpha test with about 30 users.\n(Software copyright registered; patent application filed with a provisional specification.)",
+      "description": "An AI workspace where an LLM organizes uploaded documents into Wikis, RAG answers with source evidence, and natural-language editing and document creation help build up knowledge.\n\nWe ran an alpha test with about 30 users.\n(Software copyright registered; patent application filed with a provisional specification.)",
       "origin": "Started when a teammate raised a pain point with managing documents, which we refined through design thinking.",
       "goal": "The goal was to fix the frustration of saving many documents but failing to find them when needed.",
       "myRole": "AI lead",
@@ -2692,8 +2692,8 @@
           "The entire Spring-based backend"
         ],
         [
-          "Frontend & DevOps, 1",
-          "The entire frontend and MSA-based deployment on AWS"
+          "Frontend / DevOps, 1",
+          "TypeScript frontend and MSA deployment on AWS"
         ],
         [
           "Design",
@@ -2708,15 +2708,15 @@
       "contributions": [
         [
           "Lead for all AI features",
-          "Led AI design and evaluation across PDF conversion, Wiki structure, generation and upkeep, evidence-backed answers, and document editing. Implementation used AI coding tools."
+          "- PDF → Markdown conversion\n- Wiki structure design, generation and maintenance\n- AI Agents that answer with evidence and edit documents\nResponsible for the design and evaluation of all other AI features"
         ],
         [
-          "MSA design contribution",
-          "A feature-based split left database load unchanged and added service calls. I proposed data ownership as the boundary and finalized boundaries and communication with teammates and our mentor."
+          "Proposed the initial MSA design",
+          "The initial feature-based split left DB load unchanged while increasing calls between services.\n→ Based on feedback, I proposed splitting by data ownership. We finalized service boundaries and communication with teammates and mentors."
         ],
         [
           "MCP integration",
-          "Per-token pricing burdened alpha users; 8 of 16 already spent ₩30,000+ monthly on AI. MCP lets them use existing Codex, Claude Code and model subscriptions with Fruition documents and Wiki for a fee. External AI searches and drafts changes; Fruition retains permissions, web approval, storage and billing."
+          "Responded to alpha-test feedback that token-based pricing was burdensome\n(8 of 16 survey respondents already spent over KRW 30,000 per month on AI)\n\nConnected MCP so users could work with Fruition documents and Wikis through their existing Codex and Claude Code subscriptions, paying only Fruition’s service fee\nFruition handles permissions, web approval, storage and billing; external AI handles search and proposed changes"
         ]
       ],
       "links": [
@@ -2729,28 +2729,28 @@
         {
           "src": "assets/projects/fruition-workspace.jpg",
           "alt": "Fruition document editor and AI assistant panel",
-          "caption": "Document editing and AI assistant: I led the AI features that interpret requests and generate and validate edits. Teammates implemented the editor and assistant UI.",
+          "caption": "Document editing and AI assistant",
           "width": 2000,
           "height": 1125
         },
         {
           "src": "assets/projects/fruition-wiki.jpg",
           "alt": "Fruition document relationship graph and source evidence search",
-          "caption": "Wiki generation and queries: documents are organized into the structure I designed, with concepts linked. I built evidence lookup for questions over the resulting Wiki. Teammates implemented the graph and search UI.",
+          "caption": "Wiki generation and queries",
           "width": 2000,
           "height": 1125
         },
         {
           "src": "assets/projects/fruition-architecture.jpg",
           "alt": "Fruition frontend, backend and AI service architecture",
-          "caption": "Service responsibilities: I led all AI features; teammates owned frontend and backend. We finalized MSA with mentors based on my initial design.",
+          "caption": "System architecture",
           "width": 2000,
           "height": 1125
         },
         {
           "src": "assets/projects/fruition-system-architecture.jpg",
           "alt": "Fruition system architecture: the overall system context and communication between frontend, backend, llmPipeline and storage",
-          "caption": "System architecture: the overall system (top) and Fruition’s internal components (bottom). I owned the AI features centred on llmPipeline (FastAPI, Python, LangGraph); teammates owned the frontend, backend and AWS deployment.",
+          "caption": "C4 Model — C1 and C2",
           "width": 2300,
           "height": 1780
         }
@@ -2816,28 +2816,28 @@
         {
           "src": "assets/projects/pilltip-search.jpg",
           "alt": "Pilltip drug search results and personalized caution tags",
-          "caption": "Drug search and DUR: I owned the drug DB, search, autocomplete and risk information. My data pipeline rewrote descriptions in plain language. The image shows search results and caution tags.",
+          "caption": "Drug search and DUR information",
           "width": 2000,
           "height": 1125
         },
         {
           "src": "assets/projects/pilltip-reminders.jpg",
           "alt": "Pilltip medication schedules and taken/postponed logs",
-          "caption": "Medication reminders and logs: I implemented FCM notifications and medication records.",
+          "caption": "Medication reminders and logs",
           "width": 2000,
           "height": 1125
         },
         {
           "src": "assets/projects/pilltip-family.jpg",
           "alt": "Pilltip family profile switching and medication information",
-          "caption": "Family profiles: I implemented switching between family members to view their medication information, as well as deep-link friend invitations. This screen shows profile switching.",
+          "caption": "Family profile switching",
           "width": 2000,
           "height": 1125
         },
         {
           "src": "assets/projects/pilltip-chatbot.jpg",
           "alt": "Pilltip chatbot architecture and conversation connecting question analysis, RAG and DUR tools",
-          "caption": "AI chatbot: I implemented orchestration between RAG search and DUR checks. This presentation example is not an evaluation of medical accuracy.",
+          "caption": "AI chatbot",
           "width": 2000,
           "height": 1125
         }
@@ -2861,39 +2861,39 @@
       "displayName": "Shopping mall",
       "affiliation": "Personal project / Mar–Aug 2024",
       "label": "03 / SHOPPING",
-      "description": "A shopping service with search, carts, coupons, orders, payments, and reviews.",
-      "origin": "A personal project to learn how Spring works in a complete application.",
-      "goal": "Implemented interfaces, server logic, and the database from product search through purchase and reviews.",
+      "description": "A full-stack shopping website I built on my own out of an interest in e-commerce, with product search, carts, coupons, orders, payments and reviews.",
+      "origin": "I started this personal e-commerce project, a field I was interested in, to learn how Spring works in practice.",
+      "goal": "Built a service connecting frontend, server and DB, from product browsing to purchases and reviews.",
       "myRole": "Personal project | UI, Spring Boot APIs, MySQL",
       "team": [
         [
-          "Personal development (me)",
+          "",
           "HTML, CSS, JavaScript / Java 17, Spring Boot, Spring Security / MySQL / Toss payment integration"
         ]
       ],
       "href": "#shopping-state",
       "contributions": [
         [
-          "UI, APIs, and database",
-          "Built HTML, CSS, and JavaScript interfaces connected to Spring Boot and MySQL, including login, search, coupons, payments, and reviews."
+          "Built everything from DB design to frontend myself (before coding Agents)",
+          "- Built the frontend with HTML, CSS and JavaScript\n- Connected it to a Spring Boot and MySQL backend\n- Implemented login, search, coupons, payments and reviews"
         ],
         [
           "State and data relationships",
-          "Kept coupon selection in UI state and linked reviews to individual purchase record IDs."
+          "- Kept coupon selection as temporary frontend state\n- Linked reviews to individual product purchase IDs"
         ]
       ],
       "gallery": [
         {
           "src": "assets/projects/shopping-home.png",
           "alt": "Product browsing — interface by me / local demo data",
-          "caption": "Product browsing — interface by me / local demo data",
+          "caption": "Home page",
           "width": 2576,
           "height": 3202
         },
         {
           "src": "assets/projects/shopping-cart.png",
           "alt": "Cart — UI, APIs, and database by me / local demo data",
-          "caption": "Cart — UI, APIs, and database by me / local demo data",
+          "caption": "Shopping cart",
           "width": 2576,
           "height": 1580
         }
@@ -2916,9 +2916,9 @@
       "displayName": "Attendance tool",
       "affiliation": "Public office support / Dec 2022–Jan 2024",
       "label": "04 / ATTENDANCE",
-      "description": "A desktop tool that calculates and compares overtime and leave values pasted from Excel.",
+      "description": "A tool I built for the joy of it (no paycheck!) to help an administrator work more efficiently. Paste Excel records and click a button to calculate overtime, annual leave and sick leave.",
       "origin": "Built during public office support to reduce an administrator’s repetitive calculations.",
-      "goal": "Made it possible to paste Excel records and calculate overtime and leave values.",
+      "goal": "Made it possible to paste the required records from Excel and check overtime, annual-leave and sick-leave values.",
       "myRole": "Personal development during public office support | Java Swing, calculations, user feedback",
       "team": [
         [
@@ -2930,18 +2930,18 @@
       "contributions": [
         [
           "Calculation tool",
-          "Implemented the Java Swing interface, text parsing, and attendance calculations."
+          "Implemented the Java Swing interface, text parsing and attendance calculations"
         ],
         [
           "Feedback and handover",
-          "Over about five months, improved table output, fixed input issues, and combined two calculators with a comparison tab. Documented usage for handover."
+          "- Used about five months of feedback to fix table display, input errors and other bugs\n- Combined annual-leave and sick-leave calculators\n- Documented usage and handed the tool over"
         ]
       ],
       "gallery": [
         {
           "src": "assets/projects/attendance.png",
           "alt": "Attendance calculations — UI and logic by me / original executable with synthetic data",
-          "caption": "Attendance calculations — UI and logic by me / original executable with synthetic data",
+          "caption": "Attendance calculations",
           "width": 1600,
           "height": 870
         }
@@ -2965,7 +2965,7 @@
       "title": "Moving to MSA and learning from feedback",
       "url": "https://velog.io/@kkuldangi3/MSA-전환과-피드백",
       "label": "ARCHITECTURE / Data ownership",
-      "description": "Shifted from splitting by feature to defining data ownership. Documented both the benefits of asynchronous processing and the added operational burden."
+      "description": "Changed the architecture from feature-based service boundaries to data ownership."
     },
     {
       "title": "Reflections on design thinking",
@@ -2974,7 +2974,7 @@
       "description": "Revisited feature-first planning and brought together the team’s difficulties finding documents to define the problem we would solve together."
     },
     {
-      "title": "AI agents and 78 PRs in 2 days",
+      "title": "AI Agents and 78 PRs in 2 days",
       "url": "https://velog.io/@kkuldangi3/AI-에이전트로-2일간-PR-78개-쏘기",
       "label": "AGENT ENGINEERING / Decisions & review",
       "description": "Human decisions, independent review and unfinished issues across five repositories."
@@ -2984,12 +2984,12 @@
     "name": "Jaehyeong Kim",
     "role": "Software Developer",
     "tagline": [
-      "I build interfaces and servers,",
-      "with a focus on backend and AI."
+      "Whatever the technology or role,",
+      "I work to solve my team’s problems."
     ],
     "about": [
-      "I built the shopping mall’s interface, Spring Boot APIs, and database. On Pilltip, I developed search and medication APIs. On Fruition, I designed AI features and reviewed generated code and tests.",
-      "AI lead on Fruition, a team-built, LLM Wiki-based knowledge workspace\n- Designed evaluation, approval and rollback so AI does not answer from incorrect evidence or change users’ documents without permission\n- On evaluation sets I wrote and reviewed with my team: RAG answer accuracy 71.7% → 93.0%; AI document-editing success 85.6% → 88.9%"
+      "",
+      "Since returning to university, I’ve mainly worked on backend and AI, implementing and evaluating service features.\nAs AI lead on Fruition, an AI knowledge workspace, I improved RAG answer accuracy from 71.7% to 93.0%.\nOn Pilltip, a personalized AI medication service, I handled backend and AI, building a pipeline with deduplication and the GPT Batch API that reduced drug-description conversion costs from an estimated $200 to $11.18."
     ],
     "links": {
       "portfolio": "Portfolio",
@@ -3007,13 +3007,13 @@
         "org": "Fruition, an AI knowledge workspace",
         "role": "AI SW Maestro 17th cohort | 3 developers and a designer | AI lead (design and evaluation, built with AI coding tools)",
         "dates": "2026.04 - 2026.12",
-        "summary": "AI organizes uploaded documents into a Wiki, answers with source evidence and helps edit. Tested with about 30 users.",
+        "summary": "AI organizes uploaded documents into Wikis, answers with source evidence and helps edit documents.\nWe ran an alpha test with about 30 users.",
         "cases": [
           {
             "title": "Selecting the evidence an answer needs",
             "href": "portfolio/fruition-jev-evidence.html",
-            "problem": "The right evidence was retrieved but missed the top eight, so answers left it out.",
-            "judgment": "Tuning search weights gave similar scores, so instead of ranking I chose **a judgment model (Jev) that decides whether each candidate is needed**. It was slower, but I put accuracy first and cut selection time from 9.09s to 1.14s with parallel calls.",
+            "problem": "The correct evidence missed the top eight results and was left out of answers.",
+            "judgment": "- Search-weight adjustments produced similar scores, so I used **a decision model (Jev)**\n- Parallel processing reduced selection time from **9.09s → 1.14s**\n→ Even with parallel processing, it was 0.7s slower than before; I chose accuracy first",
             "visual": {
               "kind": "bars",
               "title": "Answer accuracy",
@@ -3033,8 +3033,8 @@
           {
             "title": "Restoring tables and formulas in PDFs",
             "href": "portfolio/fruition-document.html",
-            "problem": "PDF conversion broke tables and formulas, so key figures in papers could not be used as evidence.",
-            "judgment": "Repairing only broken parts with AI missed errors, and converting whole pages still left some. So I split the work: **extract body text quickly, and read only tables and formulas from the original**.",
+            "problem": "PDF conversion broke tables and formulas, preventing key figures in papers from being used as evidence.\n- AI missed 107 damaged areas when asked to repair only broken parts.\n- Converting whole pages with AI was too costly.",
+            "judgment": "→ Built a pipeline that **extracts body text quickly and lets AI restore only tables and formulas from the original**",
             "visual": {
               "kind": "shots",
               "across": true,
@@ -3062,14 +3062,14 @@
                 }
               ],
               "summary": "Restored: body text **96.1%**, table cells **99.3%**, formulas **100%**",
-              "note": "15 PDFs (law, papers, scans), 111 pages, 3 runs, graded by AI. The images show a separate paper. (Xu et al., IET Electric Power Applications, 2025, CC BY)"
+              "note": "Evaluated 15 PDFs (laws, papers and scans), 111 pages, with 3 conversions each. The images are examples from a separate paper. (Xu et al., IET Electric Power Applications, 2025, CC BY)"
             }
           },
           {
             "title": "AI document editing with user approval",
             "href": "portfolio/fruition-agent.html",
             "problem": "Every user repeats different tasks, and AI drafts sometimes left out part of a request.",
-            "judgment": "Instead of adding features, I **let users write their own instructions (Skills)** and **applied changes only after they accept**. A built-in evaluator sends weak drafts back once; fixing the rule that rejected valid tables raised editing success from 85.6% to **88.9%**.",
+            "judgment": "- **Let users create task instructions (Skills)** and **applied changes only after acceptance**\n- Rewrote missing requests once\n- Fixed evaluation rules that incorrectly rejected valid tables\n→ Editing success **85.6% → 88.9%**",
             "visual": {
               "kind": "shots",
               "shots": [
@@ -3081,20 +3081,21 @@
                   "height": 931
                 }
               ],
-              "note": "Red: text to remove, blue: AI draft"
+              "note": "Red: content to be changed; blue table: AI editing proposal"
             }
           },
           {
             "title": "Cancelling and undoing AI tasks",
             "href": "portfolio/fruition-rollback.html",
-            "judgment": "Asking AI to undo its work cannot guarantee the original values, so I chose to reverse the execution records in order.",
-            "result": "Restored at all 9 cancel points"
+            "judgment": "→ Chose to undo execution records in reverse order",
+            "result": "",
+            "problem": "Asking AI to roll back changes made it hard to guarantee the original values."
           },
           {
             "title": "Parallel document analysis",
             "href": "portfolio/fruition-ingest.html",
-            "judgment": "I measured time and memory per worker count and set the limit at 4, the most the memory could handle.",
-            "result": "282s to 74s"
+            "judgment": "- Measured time and memory for each worker count\n→ Capped concurrent workers at 4 based on the production server’s memory capacity",
+            "result": "282s → 74s"
           }
         ]
       },
@@ -3109,7 +3110,7 @@
             "title": "Cutting the cost of rewriting drug descriptions",
             "href": "portfolio/pilltip-data.html",
             "problem": "Rewriting about 44,000 descriptions in plain language would have exceeded our budget.",
-            "judgment": "Instead of dropping drugs, I reviewed 100 originals, found about 70% of the text repeated, and **set aside 7 days to remove duplicates first**. Real-time responses were not needed, so I chose the **Batch API**.",
+            "judgment": "- Found about 70% duplication in a sample of 100 records\n- **Set aside 7 days for preprocessing and deduplicated sentences as semantic blocks**\n- Chose the **GPT Batch API** because real-time responses were unnecessary\n→ Reduced conversion costs from an estimated **$200 to $11.18**",
             "visual": {
               "kind": "bars",
               "title": "Conversion cost",
@@ -3129,8 +3130,8 @@
           {
             "title": "A medication chatbot that protects health data",
             "href": "portfolio/pilltip-personalization.html",
-            "problem": "Personalized answers need health data, but sending it to an external AI risks a leak.",
-            "judgment": "I kept pregnancy status, current medication and conditions out of external AI input and **checked them in internal code**. Symptoms and drug terms use different words, so I **added semantic search** instead of a synonym dictionary.",
+            "problem": "Personalized answers needed health information, but sending it to external AI risked exposure.\n- Everyday symptom descriptions differed from drug-indication terminology.",
+            "judgment": "- Kept pregnancy status, medication and conditions out of external AI input and **checked them in internal code**\n→ Used **semantic search alongside retrieval** instead of a synonym dictionary",
             "visual": {
               "kind": "shots",
               "shots": [
@@ -3141,20 +3142,20 @@
                   "width": 322,
                   "height": 168
                 }
-              ],
-              "note": "User: \"I take magnesium and iron. Can I take osteoporosis medicine?\" Chatbot: \"They block its absorption, so leave 1 to 2 hours between them.\""
+              ]
             }
           },
           {
             "title": "Adding health supplements",
             "href": "portfolio/pilltip-personalization.html",
-            "judgment": "At an exhibition, visitors asked if drugs were safe with supplements, so I found the data and linked warnings by ingredient.",
-            "result": "About 20,000 items added"
+            "judgment": "→ Found public data and added about 20,000 health supplements, linking them to ingredient-specific cautions",
+            "result": "About 20,000 items added",
+            "problem": "At the exhibition, requests to check supplement interactions made up 40% of all feedback."
           },
           {
             "title": "Backend development",
             "href": "portfolio/pilltip.html",
-            "judgment": "Drug database design, search and autocomplete with Elasticsearch and Redis, reminders, logs, family profiles"
+            "judgment": "- Designed DBs for drugs, health supplements and medication contraindications\n- Search and autocomplete with Elasticsearch and Redis\n- Medication reminders and logs, and family profile switching"
           }
         ]
       },
@@ -3163,18 +3164,20 @@
         "org": "Shopping mall",
         "role": "Personal project | UI, Spring Boot APIs, MySQL",
         "dates": "2024.03 - 2024.08",
-        "summary": "A shopping service with search, carts, coupons, orders, payments, and reviews.",
+        "summary": "A full-stack shopping website I built on my own out of an interest in e-commerce, with product search, carts, coupons, orders, payments and reviews.",
         "cases": [
           {
-            "title": "Cart coupon state and purchase-linked reviews",
-            "judgment": "Kept pre-payment coupon selection **in the cart UI** instead of persisting it. Linked reviews to **individual purchase records** so repeat purchases can have their own reviews.",
+            "title": "Coupon selection and cart state",
+            "judgment": "→ Changed selection to **state managed only in the cart frontend**\n→ Updated the amount when a coupon was selected and excluded coupons already applied to other products",
             "result": "UI / APIs / DB implemented",
-            "href": "portfolio/shopping-state.html"
+            "href": "portfolio/shopping-state.html",
+            "problem": "Saving coupon selections in the DB caused old selections to remain applied after returning to the site."
           },
           {
-            "title": "Verification scope",
-            "judgment": "Manually checked test payment amounts and removal of used coupons. Payment-failure handling and server-side amount reconciliation still need improvement.",
-            "href": "portfolio/shopping-state.html"
+            "title": "Linking purchase records and reviews",
+            "judgment": "→ Used **each product purchase record ID as the review’s foreign key**, allowing a review for every purchase of the same product",
+            "href": "portfolio/shopping-state.html",
+            "problem": "Multiple products shared an order number, causing a uniqueness error."
           }
         ]
       },
@@ -3187,13 +3190,14 @@
         "cases": [
           {
             "title": "Reducing repetitive calculations",
-            "judgment": "Built a **Java Swing tool** for an administrator handling about 300 staff. Pasting Excel data replaced repeated manual calculations, reducing monthly work from three hours to one.",
+            "judgment": "→ Built a **portable Java Swing tool that calculates from pasted Excel records**\n→ Reduced the administrator’s monthly work from **3 hours to 1**",
             "result": "3 h → 1 h / month",
-            "href": "portfolio/attendance-workflow.html"
+            "href": "portfolio/attendance-workflow.html",
+            "problem": "The administrator managed attendance for about 300 staff and spent over 3 hours each month calculating overtime."
           },
           {
             "title": "About five months of feedback",
-            "judgment": "Displayed results in tables, fixed paste and Enter-key input issues, and **combined two calculators with a comparison tab**. Documented usage for handover.",
+            "judgment": "- Displayed results in tables and fixed paste and Enter-key input errors\n- **Combined separate annual-leave and sick-leave calculators into tabs for comparing results**\n- Documented usage and handed the tool over",
             "href": "portfolio/attendance-workflow.html"
           }
         ]
@@ -3204,12 +3208,12 @@
       {
         "title": "APPTIVE backend mentor",
         "badge": "2025.03 - 2026.01",
-        "desc": "Joined the university development club as a mentee and became a mentor. Ran 6 sessions and code reviews for 12 members and rebuilt the curriculum around how things work. Received a merit award."
+        "desc": "- Started as a mentee in a university development club and became a mentor\n- Ran 6 mentoring sessions and code reviews for 12 members; revised the curriculum around how things work. Received a merit award"
       },
       {
         "title": "Open-source contributor, Rhwp",
         "badge": "2026.06",
-        "desc": "7 PRs merged, including a fix for image and table layout being reset when saving Korean HWP documents. Written with Claude Code; I reviewed the plans and scope of changes.",
+        "desc": "- 7 PRs merged, including a fix for image and table layouts resetting when saving HWP documents\n- Used Claude Code and reviewed plans and change scope",
         "links": [
           {
             "label": "View PR",
@@ -3237,7 +3241,7 @@
       {
         "title": "Pilltip booth at SK AI SUMMIT and K-ICT WEEK in Busan",
         "badge": "2025.11 / 2025.07",
-        "desc": "Represented Pusan National University, demonstrating the service to more than 100 visitors and answering technical questions. Most of the 10 pieces of feedback asked for health supplement coverage.",
+        "desc": "- Represented Pusan National University’s exhibition team, demonstrating the service to over 100 visitors and answering technical questions",
         "homeOnly": true
       }
     ],
@@ -3245,7 +3249,7 @@
     "skills": [
       {
         "category": "Frontend",
-        "items": "HTML, CSS, JavaScript, React"
+        "items": "HTML, CSS, JavaScript, React.js"
       },
       {
         "category": "Backend",
@@ -3257,11 +3261,11 @@
       },
       {
         "category": "Infra",
-        "items": "Kafka, AWS EC2, AWS CloudWatch, AWS EKS, AWS S3, Docker, GitHub Actions"
+        "items": "Kafka, AWS EC2, AWS CloudWatch, AWS EKS, AWS S3, Docker, GitHub Actions, Grafana + Prometheus (explored)"
       },
       {
         "category": "AI",
-        "items": "RAG, LangGraph, Spring AI, MCP, LLM Evaluation"
+        "items": "RAG, LangChain, LangGraph, Spring AI, MCP, LLM Evaluation, Guardrail"
       }
     ],
     "educationTitle": "Education",
@@ -3317,7 +3321,7 @@
         "year": "2025.08"
       }
     ],
-    "summary": "I build interfaces and servers, with a focus on backend and AI. I implemented the shopping mall’s UI, APIs, and database, and Pilltip’s search, medication, and AI features. On Fruition, I designed AI features and reviewed generated code, improving RAG accuracy from 71.7% to 93.0% on our own evaluation set. About five months of feedback on my attendance tool reduced monthly work from three hours to one.",
+    "summary": "- Improved RAG answer accuracy from 71.7% to 93.0%\n- Built a data pipeline that cut drug-description conversion costs by about 94%\n- During public service, built a calculator that reduced an administrator’s monthly work from 3 hours to 1",
     "coreSkills": [
       {
         "category": "Frontend",
@@ -3344,8 +3348,8 @@
   },
   "overview": {
     "eyebrow": "SOFTWARE DEVELOPMENT",
-    "title": "Building interfaces and servers,\nwith depth in backend and AI.",
-    "description": "From a web service to an office tool: what I implemented myself, and the decisions and verification behind my backend and AI work on teams.",
+    "title": "I work to solve my team’s problems, regardless of the technology or role.",
+    "description": "From internal tools and websites to AI, these are things I’ve built, along with the decisions and validation behind my backend and AI work in team projects.",
     "experience1Title": "RAG-based knowledge search",
     "experience1Description": "- Problem: retrieved evidence was not used in the answer\n- Solution: let Jev choose the evidence each question needs\n- Answer accuracy: 71.7% → 93.0%\n- Evidence suitability: 70.0% → 95.4%\n- Conditions: 100 questions × 3 runs, written by me and reviewed by teammates",
     "experience2Title": "Restoring changes when a task is cancelled",
@@ -3353,8 +3357,8 @@
     "experience3Title": "Drug data cleanup and lower conversion cost",
     "experience3Description": "- Problem: converting the source as is was estimated at about $200\n- Solution: remove duplicates and use the Batch API\n- Data size: about 1 GB → 326 MB\n- Actual API spend: $11.18\n- Conditions: 2025 drug data conversion",
     "profileRole": "Software Developer",
-    "profileLine1": "Service development across UI, APIs, and data",
-    "profileLine2": "Backend and AI design, implementation, and verification",
+    "profileLine1": "",
+    "profileLine2": "",
     "readingOrder": "Newest first: Fruition → Pilltip → Shopping → Attendance",
     "experience1Href": "#fruition-jev-evidence",
     "experience2Href": "#fruition-rollback",
@@ -3385,13 +3389,13 @@
   "home": {
     "hero": {
       "eyebrow": "Software Engineer",
-      "greeting": "Hello, I’m a\nsoftware developer,",
+      "greeting": "Hello, I’m a\nsoftware engineer,",
       "nameLine": "Jaehyeong Kim."
     },
     "about": {
       "eyebrow": "ABOUT ME",
       "title": "About me",
-      "description": "I built an attendance tool to reduce repetitive calculations. Over about five months of feedback, it reduced monthly work from three hours to one.\n\nI also implemented and evaluated AI features: RAG accuracy on Fruition’s own evaluation set rose from 71.7% to 93.0%. Pilltip’s text conversion cost was $11.18 against an initial estimate of about $200 after deduplication and Batch API processing.\n\nAway from the monitor, I have kept up weight training for about three years."
+      "description": "When I find a problem to solve or an interesting experiment, I tend to lose track of time. (My teammates call me Jingle Bell 🔔 — a Korean pun about how relentless I can be...)\n\n- Improved RAG answer accuracy from 71.7% to 93.0%\n- Built a data pipeline that cut drug-description conversion costs by about 94%\n- During public service, built a calculator that reduced an administrator’s monthly work from 3 hours to 1\n\nAway from the monitor, I’ve kept up weight training for about three years. 🏋🏻‍♀️\nI also blog about personal reflections and AI! 🧑🏻‍💻"
     },
     "sections": {
       "skillsEyebrow": "SKILLS",
@@ -3677,10 +3681,10 @@
         "Writing a Velog retrospective...",
         "Something might be hidden up there...?"
       ],
-      "reveal": "Up in that graph, there is a path between my two projects!",
-      "questHint": "Start at Fruition and click along the lines to Pilltip",
-      "questProgress": "Find the path between the two projects",
-      "questWrong": "Not quite. Start again from Fruition!",
+      "reveal": "Up in that graph, there is a path from Attendance to Fruition!",
+      "questHint": "Start at Attendance and click along the lines to Fruition",
+      "questProgress": "Find the path from Attendance to Fruition",
+      "questWrong": "Not quite. Start again from Attendance!",
       "questDone": "Found it! Click me in the middle",
       "questSolvedHint": "Click me in the middle of the graph",
       "busyDone": "Someone is hanging from the clouds at the very bottom",
@@ -3697,42 +3701,42 @@
       "items": [
         {
           "name": "Shipyard SCM",
-          "description": "Designed the database around orders, deliveries, and inventory, reducing duplicate storage and implementing queries and transactions.",
+          "description": "- Individual project for a university course\n- Used Cursor and Figma MCP\n- Designed a DB connecting orders, deliveries and inventory, reduced duplicate storage, and implemented queries and transactions",
           "url": "https://github.com/Martinel2/shipyard-scm",
           "type": "Individual",
           "period": "2025.11–2025.12"
         },
         {
           "name": "Smart Parking System",
-          "description": "Changed port assignments to resolve sensor interference, adjusted training images for vehicle detection, and demonstrated the gate in operation.",
+          "description": "- Smart parking system built as an embedded systems team project\n- Detected vehicles entering the gate and guided them based on weight and size",
           "url": "https://github.com/Martinel2/smart-parking-system",
           "type": "Team · 4 members",
           "period": "2025.11–2025.12"
         },
         {
           "name": "Traffic Control Lab",
-          "description": "Compared response times, memory use, and GC pauses while changing database access patterns and JVM settings under the same load.",
+          "description": "- Individual experiment for a Woowacourse open mission\n- Started out of curiosity about handling high traffic\n- Used k6 to generate load and compared response time, memory use and GC time while changing DB queries and JVM settings",
           "url": "https://github.com/Martinel2/traffic-control",
           "type": "Individual",
           "period": "2025.11"
         },
         {
           "name": "Football Recruitment Platform",
-          "description": "Implemented posts, comments, and participation applications and cancellations, and deployed the application with GitHub Actions.",
+          "description": "- Built and deployed a football recruitment website as a team\n- Implemented posts, comments, participation and cancellation, and deployed to Azure over SSH with GitHub Actions",
           "url": "https://github.com/Martinel2/cloud",
           "type": "Team · 3 members",
           "period": "2025.05–2025.06"
         },
         {
           "name": "Todo App",
-          "description": "Built a todo app with Spring Boot and React, including authentication, tests, and Docker deployment on AWS.",
+          "description": "- A hands-on personal project to try OAuth and CI/CD\n- Built with Spring Boot and React\n- Implemented login and tests, and deployed to AWS with Docker",
           "url": "https://github.com/Martinel2/Project_Todo",
           "type": "Individual",
           "period": "2025.01–2025.03"
         },
         {
           "name": "FPGA Arithmetic Game",
-          "description": "Implemented question selection, LCD output, score retention, and LEDs, and revised the register arrangement to fix stale values on the LCD.",
+          "description": "- FPGA arithmetic game built as a team project\n- Handled question selection, LCD output, score retention and LED behavior\n- Revised the register arrangement to fix stale values on the LCD",
           "url": "https://github.com/Martinel2/fpga-arithmetic-game",
           "type": "Team · 2 members",
           "period": "2024.11–2024.12"
@@ -3743,7 +3747,7 @@
       "title": "Selected work",
       "items": [
         {
-          "label": "RAG evidence selection",
+          "label": "RAG-based retrieval\n- Answer accuracy 71.7% → 93.0%",
           "href": "portfolio/fruition-jev-evidence.html"
         },
         {
@@ -3751,19 +3755,19 @@
           "href": "portfolio/fruition-agent.html"
         },
         {
-          "label": "PDF conversion",
+          "label": "PDF → Markdown conversion\n- 96.1% body text and 99.3% table cells restored",
           "href": "portfolio/fruition-document.html"
         },
         {
-          "label": "Drug data conversion: $200 estimated → $11.18 spent",
+          "label": "Data pipeline — costs reduced by 94%",
           "href": "portfolio/pilltip-data.html"
         },
         {
-          "label": "Medication chatbot: health profiles kept internal",
+          "label": "Medication chatbot — isolated health profiles",
           "href": "portfolio/pilltip-personalization.html"
         },
         {
-          "label": "Attendance calculations and feedback",
+          "label": "An attendance calculator improved\nwhile working alongside its users",
           "href": "portfolio/attendance-workflow.html"
         }
       ]

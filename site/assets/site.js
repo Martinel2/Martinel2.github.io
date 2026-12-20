@@ -246,7 +246,7 @@ if (meNode && cooking && buddy && quest && trigger) {
     document.body.classList.add('egg-awake');
     window.gtag?.('event', 'easter_egg_wake');
   });
-  const path = ['fruition', 'rag', 'chatbot', 'pilltip'];
+  const path = ['attendance', 'java', 'api', 'pilltip', 'chatbot', 'rag', 'fruition'];
   let step = 0;
   const node = id => wiki.querySelector(`.node[data-id="${id}"]`);
   const edge = (a, b) => wiki.querySelector(`line[data-a="${a}"][data-b="${b}"], line[data-a="${b}"][data-b="${a}"]`);
