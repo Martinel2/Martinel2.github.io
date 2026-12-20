@@ -32,7 +32,7 @@ export async function buildPortfolioPdf(browser, lang='ko') {
         items.push({type:'project',eyebrow:text(el,'.eyebrow'),name:text(el,'h2'),description:el.querySelector('h2+p').textContent.trim(),
           originTitle:h3[0]?.textContent.trim(),origin:text(el,'.project-origin'),
           teamTitle:h3[1]?.textContent.trim(),roleLabel:text(el,'.project-role strong'),myRole:el.querySelector('.project-role')?.lastChild.textContent.trim()??'',
-          team:[...el.querySelectorAll('.team-list>div')].map(d=>[d.querySelector('dt').lastChild.textContent.trim(),d.classList.contains('me')?text(d,'.me-summary'):text(d,'dd'),d.classList.contains('me')]),
+          team:[...el.querySelectorAll('.team-list>div')].map(d=>[d.querySelector('dt').lastChild?.textContent.trim()??'',d.classList.contains('me')?text(d,'.me-summary'):text(d,'dd'),d.classList.contains('me')]),
           contributions:[...el.querySelectorAll('.me-work>li')].map(li=>[text(li,'b'),text(li,'span')]),
           links:[...el.querySelectorAll(':scope>.text-link')].map(link),galleryTitle:h3[2]?.textContent.trim(),
           gallery:[...el.querySelectorAll('.project-figure')].map(f=>{const img=f.querySelector('img');return {src:img.src,caption:text(f,'figcaption'),ratio:img.width/img.height||(+img.getAttribute('width'))/(+img.getAttribute('height'))};})});
@@ -131,7 +131,7 @@ export async function buildPortfolioPdf(browser, lang='ko') {
   const baseHref=pathToFileURL(resolve(dir)+'/').href;
   await page.setContent(`<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><base href="${baseHref}"><style>${en?css.replaceAll("url('assets/","url('../assets/"):css}</style></head><body>${slides.join('')}</body></html>`,{waitUntil:'load'});
   await page.evaluate(()=>document.fonts.ready);
-  await page.$$eval('img',imgs=>Promise.all(imgs.map(img=>img.decode().catch(()=>{}))));
+  await page.$$eval('img',imgs=>Promise.all(imgs.map(img=>{img.loading='eager';return img.decode().catch(()=>{});})));
 
   // Split process slides that overflow: at most two step cards side by side per slide,
   // then tighten the type only when a single card still does not fit.

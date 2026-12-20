@@ -320,7 +320,7 @@ html[lang="en"] .cv-bar{--track:130px}html[lang="en"] .cv-bar span{min-width:62p
 .project-figure img{display:block;width:100%;height:auto;transition:transform .5s var(--spring)}
 .project-figure>a:hover img{transform:scale(1.015)}
 .image-expand{position:absolute;bottom:10px;right:10px;padding:3px 10px;border-radius:4px;background:rgb(10 12 16 / 80%);color:#fff;font-size:13px;line-height:1.6}
-.project-figure figcaption{font-size:15px;line-height:1.6;color:var(--muted);margin-top:10px}
+.project-figure figcaption{text-align:center;font-size:15px;line-height:1.6;color:var(--muted);margin-top:10px}
 
 .case{margin-bottom:56px;scroll-margin-top:24px}
 /* Two levels. A project opens a chapter on a sky that ends in hills, like the home page;
@@ -367,7 +367,7 @@ td{padding:14px 12px;border-top:1px solid var(--line);vertical-align:top;width:2
 td:first-child{font-weight:600;color:var(--text);width:23%}
 td:last-child{width:25%;color:var(--primary)}
 .diagram{margin:26px 0 0}
-.diagram-caption{font-size:15px;color:var(--muted);line-height:1.6;padding:12px 4px 0}
+.diagram-caption{text-align:center;font-size:15px;color:var(--muted);line-height:1.6;padding:12px 4px 0}
 summary{cursor:pointer}
 .result-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin:28px 0}
 .result-metrics>div{padding:0}

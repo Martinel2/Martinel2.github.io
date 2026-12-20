@@ -71,6 +71,10 @@ try{
  assert.equal(await frame().$eval('.home-actions a:last-child',e=>e.href),'https://velog.io/@kkuldangi3/posts');
  await open('resume.html');assert.equal(await frame().$eval('.cv-case h4',e=>e.firstElementChild.dataset.editPath),JSON.stringify(['resume','groups','0','cases','0','title']));await edit(['resume','summary'],'직접 수정한 이력서 요약');
  await open('portfolio.html');await edit(['overview','description'],'직접 수정한 포트폴리오 소개');
+ await open('portfolio/pilltip-data.html');
+ const drugIndex=String(content.cases.findIndex(c=>c.id==='pilltip-data'));
+ assert.ok(await frame().$('#pilltip-data-step-1 .project-figure figcaption'));
+ await edit(['cases',drugIndex,'image','caption'],'2025년 처리 산출물');
  await open('portfolio/attendance.html');await edit(['projects','3','origin'],'직접 수정한 시작 계기');
  const attendance=String(content.cases.findIndex(c=>c.project==='Attendance'));
  await open('portfolio/attendance-workflow.html');await edit(['cases',attendance,'designSteps','0','judgment'],'서버의 메모리를 고려해 최대 4개로 제한했습니다.');
@@ -90,7 +94,7 @@ try{
  await frame().click(greeting);await frame().$eval(greeting,node=>{const range=document.createRange();range.selectNodeContents(node);const selection=getSelection();selection.removeAllRanges();selection.addRange(range);});await page.keyboard.type('Keyboard edit');
  assert.equal(await frame().$eval(greeting,e=>e.innerText),'Keyboard edit');await edit(['home','hero','greeting'],content.home.hero.greeting);
  await page.click('#review');await page.click('#save');await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('저장됐습니다'));
- assert.equal(stored.resume.summary,'직접 수정한 이력서 요약');assert.equal(stored.overview.description,'직접 수정한 포트폴리오 소개');assert.equal(stored.projects[3].origin,'직접 수정한 시작 계기');assert.equal(stored.cases[Number(attendance)].designSteps[0].judgment,'서버의 메모리를 고려해 최대 4개로 제한했습니다.');assert.equal(stored.home.actions.blog.label,'블로그 바로가기');assert.equal(writes,1);
+ assert.equal(stored.resume.summary,'직접 수정한 이력서 요약');assert.equal(stored.overview.description,'직접 수정한 포트폴리오 소개');assert.equal(stored.projects[3].origin,'직접 수정한 시작 계기');assert.equal(stored.cases[Number(attendance)].designSteps[0].judgment,'서버의 메모리를 고려해 최대 4개로 제한했습니다.');assert.equal(stored.cases[Number(drugIndex)].image.caption,'2025년 처리 산출물');assert.equal(stored.home.actions.blog.label,'블로그 바로가기');assert.equal(writes,1);
  await page.click('#reload');await page.waitForFunction(()=>document.querySelector('#dirty').textContent==='저장된 내용과 같습니다.'&&document.querySelector('#reload').disabled===false);
 
  await page.click('#editor-mode');

@@ -21,6 +21,7 @@ export async function buildPortfolioSummary(browser, lang) {
   const step=(x,y,n,s,w=400)=>at(x,y,w,`<b>0${n}</b>${esc(s)}`,'step');
   const list=(x,y,w,...items)=>at(x,y,w,items.map(s=>`<p>- ${br(s)}</p>`).join(''),'list');
   const note=(x,y,w,s)=>at(x,y,w,br(s),'note');
+  const caption=(x,y,w,s)=>at(x,y,w,br(s),'note caption');
   const result=(x,y,w,before,after)=>at(x,y,w,`${before?`<i>${esc(before)} →</i> `:''}${esc(after)}`,'result');
   const shot=(x,y,w,h,file,alt)=>`<img src="${pathToFileURL(resolve('site/assets/projects',file))}" alt="${esc(alt)}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;object-fit:contain">`;
 
@@ -63,7 +64,7 @@ export async function buildPortfolioSummary(browser, lang) {
     t('여러 문서의 내용을 Wiki로 정리해 필요한 정보를 검색하고 문서 작성에 활용','Turns documents into a Wiki to cut the effort of finding and organizing information, then uses it for search and editing'),'fruition-agent',
     head(46,156,t('Wiki로 연결한 개념과 원문','Concepts linked to their sources')),shot(46,192,482,338,'deck-fruition-wiki.png','Wiki graph'),
     head(664,156,t('답변의 인용에서 원문으로 이동','Click a citation to open its source')),shot(664,192,517,338,'deck-fruition-query.png','Citation'),draw(arrow(544,648,360)),
-    note(46,540,900,t('화면 구현: 팀원 / Wiki 생성과 검색, 답변: 본인','Frontend: teammate / Wiki generation, search, and answers: me')),
+    caption(46,540,900,t('화면 구현: 팀원 / Wiki 생성과 검색, 답변: 본인','Frontend: teammate / Wiki generation, search, and answers: me')),
     head(46,584,t('담당 범위 / AI 파트 리드','My scope / AI lead'),'blue'),at(46,616,580,esc(t('PDF → Markdown 변환, Wiki로 지식 구조화, RAG 기반 질의 및 문서 편집 Agent, MCP, 평가셋을 통한 AI 품질 평가','PDF conversion, Wiki upkeep, AI agents, AI evaluation, MCP'))),
     note(46,en?644:668,590,t('팀원: Spring 백엔드, 프론트엔드, DevOps / 외주 디자이너 협업','Teammates: Spring backend, frontend, DevOps / external designer')),
     head(664,584,t('개발 환경','Environment')),at(664,616,560,br(t('본인: Python, FastAPI, LangGraph, PostgreSQL, Kafka\n팀: Spring Boot, Next.js, Redis, Docker, AWS EKS','Me: Python, FastAPI, LangGraph, PostgreSQL, Kafka\nTeam: Spring Boot, Next.js, Redis, Docker, AWS EKS'))),
@@ -115,7 +116,7 @@ export async function buildPortfolioSummary(browser, lang) {
 
   slide(t('Fruition / Skill과 문서 편집','Fruition / Skills and editing'),t('문서 편집 자동화와 품질 검증','Repeated work as Skills, changes only after approval'),t('본인: Skill 작성과 검사 흐름 설계, 평가셋 작성, AI가 작성한 코드 검토','Me: designed the Skill and inspection flow, wrote the evaluation set, reviewed AI-written code'),'fruition-agent',
     head(46,150,t('AI 편집안을 수락하면 문서에 반영','Nothing is saved until you accept the AI draft')),shot(46,188,600,398.9,'deck-fruition-edit.png',t('AI 편집안과 거절, 수락 버튼','AI draft with reject and accept buttons')),
-    note(46,604,600,t('요청: "핵심용어정리를 표로 정리하고 정의 설명을 한줄로 짧게 요약해줘"\n빨간 줄은 지울 내용, 파란 표는 AI 편집안 / 화면 구현: 팀원','Request: "Turn the key terms into a table with one-line definitions"\nRed: text to remove, blue: AI draft / Frontend: teammate')),
+    caption(46,604,600,t('요청: "핵심용어정리를 표로 정리하고 정의 설명을 한줄로 짧게 요약해줘"\n빨간 줄은 지울 내용, 파란 표는 AI 편집안 / 화면 구현: 팀원','Request: "Turn the key terms into a table with one-line definitions"\nRed: text to remove, blue: AI draft / Frontend: teammate')),
     step(700,150,1,t('문제','Problem'),500),list(700,196,534,t('사용자마다 반복하는 작업과 문서 양식이 다름','Each user has different repeated tasks and formats'),t('평가에서 정상적인 표도 실패로 처리','The evaluation failed valid tables')),
     step(700,276,2,t('해결','Decision and evaluation'),500),list(700,322,534,t('사용자별 작업을 Skill로 저장해 문서 편집\n게시 전 권한과 위험 문구 검사, 실행 버전 고정','Skills are checked before publishing and run on a fixed version'),t('승인 범위를 벗어난 변경이 있는지 저장 전에 검사','Changes outside the approved scope are rechecked'),t('표 평가 기준 수정, 팀원이 검수한 요청 30개 × 3회로 평가','Fixed the criteria, then ran 30 reviewed requests 3 times'),t('코드 검사와 Claude 블라인드 채점을 모두 통과하면 성공','Must pass both code checks and blind Claude grading')),
     step(700,484,3,t('결과','Result'),500),note(700,532,400,t('편집 요청 성공 횟수','Successful edits')),result(700,550,500,'77/90','80/90'));
@@ -136,7 +137,7 @@ export async function buildPortfolioSummary(browser, lang) {
     head(46,146,t('논문 원본','Original paper')),shot(46,190,356,147,'deck-pdf-original.png',t('논문 원본의 수식','Formula in the paper')),
     head(462,146,t('기존 변환: 수식 누락','Before: formulas lost')),shot(462,190,356,81.6,'deck-pdf-before.png',t('기존 변환을 Fruition 편집기에서 연 화면','Previous output in the Fruition editor')),
     head(878,146,t('변경 후: 수식 복원','After: formulas restored'),'blue'),shot(878,190,356,153,'deck-pdf-after.png',t('바꾼 변환을 Fruition 편집기에서 연 화면','New output in the Fruition editor')),
-    note(462,286,356,t('수식 자리에 변환 실패 표시만 남고 글자 깨짐\n논문 4개, 30쪽의 수식 44개 모두 변환 실패','Only a failure marker and broken characters remain\nSame for all 44 formulas in 4 papers, 30 pages')),note(878,357,356,t('같은 논문 4개에서 수식 43개 출력','43 formulas output from the same 4 papers')),
+    caption(462,286,356,t('수식 자리에 변환 실패 표시만 남고 글자 깨짐\n논문 4개, 30쪽의 수식 44개 모두 변환 실패','Only a failure marker and broken characters remain\nSame for all 44 formulas in 4 papers, 30 pages')),caption(878,357,356,t('같은 논문 4개에서 수식 43개 출력','43 formulas output from the same 4 papers')),
     step(46,452,1,t('문제와 시도한 방법','Attempts to fix broken tables'),380),
     list(46,500,376,t('오류 부분만 AI로 보정: 오류 107개를 찾지 못함','Repair only errors: 107 went undetected'),t('OCR 검사 추가: 정상인 50개를 오류로 판정','Add OCR checks: 50 false alarms'),t('페이지 전체를 AI로 변환: 표, 수식 일치 58.84%','Whole pages: tables, formulas 58.84%')),
     step(462,452,2,t('해결','What I chose'),380),
@@ -153,7 +154,7 @@ export async function buildPortfolioSummary(browser, lang) {
     shot(46,222,560,40,'deck-mcp-question.png',t('Codex에 입력한 질문','Question in Codex')),shot(46,262,560,18.7,'deck-mcp-call.png',t('Fruition MCP 호출','Fruition MCP call')),shot(46,280.6,560,53.3,'deck-mcp-answer.png',t('Wiki 근거로 답변','Answer citing the Wiki')),
     note(46,348,560,t('외부 AI가 보낸 편집안을 Fruition 웹에서 확인','Reviewing an external AI draft on the Fruition web')),
     shot(46,372,560,151,'deck-mcp-diff.png',t('변경 전후 비교','Before and after')),shot(474,523,132,38.2,'deck-mcp-buttons.png',t('거절과 수락 버튼','Reject and accept')),
-    note(46,530,400,t('중간 출력은 생략 / 웹 화면 구현: 팀원','Intermediate output omitted / Frontend: teammate')),
+    caption(46,530,400,t('중간 출력은 생략 / 웹 화면 구현: 팀원','Intermediate output omitted / Frontend: teammate')),
     draw(text(664,250,t('Worker 1개','1 worker'),16,{bold:true}),...['A','B','C','D'].map((s,i)=>job(780+i*62,228,s)),text(1046,251,t('282.11초','282.11 s'),19,{fill:GRAY}),
       text(664,346,t('Worker 4개','4 workers'),16,{bold:true}),...['A','B','C','D'].map((s,i)=>job(780,284+i*30,'',56).replace('height="34"','height="25"')+text(808,302+i*30,s,15,{anchor:'middle'})),text(1046,349,t('73.89초','73.89 s'),28,{bold:true,fill:BLUE})),
     list(46,574,580,t('AI 이용 비용이 부담된다는 알파 테스트 의견을 반영해 MCP 구현','Alpha testers found AI costs a burden'),t('수락한 편집안만 저장, Codex와 Claude Code에서 동작 확인','Saved only on accept, checked in Codex and Claude Code')),
@@ -164,7 +165,7 @@ export async function buildPortfolioSummary(browser, lang) {
   slide(t('Pilltip / 부산대학교 캡스톤디자인','Pilltip / PNU capstone design'),t('개인 맞춤 AI 안심 복약 솔루션 - Pilltip','Pilltip, personalized AI medication safety'),t('"내가 이 약/건강기능식품을 먹어도 될까?"에 대한 해답을 알려주는 애플리케이션','An app that answers "Can I take this medicine or supplement?"'),'pilltip-data',
     head(46,156,t('약품 검색과 복약 위험 안내','Drug search and safety warnings')),shot(46,192,560,324,'deck-pilltip-search.png','Pilltip search'),
     head(650,156,t('건강 정보를 반영한 AI 챗봇','AI chatbot using health information')),shot(650,192,483,324,'deck-pilltip-chatbot.png','Pilltip chatbot'),
-    note(46,526,1100,t('팀 발표자료의 화면 발췌 / Android 화면: 팀원, 검색 데이터와 API, 챗봇: 본인','From the team presentation / Android UI: teammate, search data, APIs, and chatbot: me')),
+    caption(46,526,1100,t('팀 발표자료의 화면 발췌 / Android 화면: 팀원, 검색 데이터와 API, 챗봇: 본인','From the team presentation / Android UI: teammate, search data, APIs, and chatbot: me')),
     head(46,574,t('담당 범위 / 백엔드 및 AI','My scope / backend and AI'),'blue'),at(46,606,580,br(t('의약품/건강기능식품/복약 금기 DB 설계\n검색과 복약 관리 API, AI 챗봇','Drug, supplement, and contraindication DB\nSearch and medication APIs, AI chatbot'))),note(46,662,580,t('팀원: Android, 로그인과 보안, 디자인 / 4인 팀','Teammates: Android, login and security, design / team of 4')),
     head(650,574,t('개발 환경','Environment')),at(650,606,580,br(t('본인: Java, Spring Boot, JPA, MySQL, Redis, Elasticsearch, Weaviate\n팀: Kotlin, Next.js, Docker','Me: Java, Spring Boot, JPA, MySQL, Redis, Elasticsearch, Weaviate\nTeam: Kotlin, Next.js, Docker'))),note(650,662,520,t('2025.03 — 2025.12 / 전시 피드백을 반영해 건강기능식품까지 확장','2025.03 — 2025.12 / added supplements after exhibition feedback')));
   stack('pilltip','Pilltip','pilltip-data',t('Android 화면과 계정, 로그인, 문진표, 암호화는 팀원 담당','Android UI, accounts, login, questionnaire, and encryption by teammates'));
@@ -188,7 +189,7 @@ export async function buildPortfolioSummary(browser, lang) {
     draw(text(46,184,t('원문 약 1GB','Source, about 1 GB'),20,{bold:true}),blocks(46,204,'000100010000010001'),text(46,366,t('약 4만 4천 개 약품','About 44,000 drugs'),15,{fill:GRAY}),arrow(318,452,270,t('같은 내용은 한 번만','Keep one copy')),
       text(470,184,t('중복 제거 후 326MB','326 MB deduplicated'),20,{bold:true}),blocks(470,241,'001110'),text(470,366,t('약품 ID와 블록 ID 보존','Drug and block IDs kept'),15,{fill:GRAY}),arrow(740,874,270,'Batch API'),
       text(892,184,t('쉬운 설명','Plain descriptions'),20,{bold:true}),doc(892,226),doc(970,226),doc(1048,226),text(892,366,t('블록 ID로 원래 약품에 다시 연결','Mapped back by block ID'),15,{fill:GRAY})),
-    step(46,412,1,t('문제','Problem')),shot(46,462,388,138,'deck-pilltip-blocks.png','Drug text blocks'),note(46,606,390,t('약품 100개를 확인해 보니 약 70%가 반복','About 70% repeated in the 100 records I read')),
+    step(46,412,1,t('문제','Problem')),shot(46,462,388,138,'deck-pilltip-blocks.png','Drug text blocks'),caption(46,606,390,t('약품 100개를 확인해 보니 약 70%가 반복','About 70% repeated in the 100 records I read')),
     step(470,412,2,t('해결','Decision')),list(470,460,385,t('전부 변환하면 예상 비용 약 $200','Converting as is: an estimated $200'),t('안내할 약을 빼지 않고 비용을 줄이기 위해\n7일 동안 전처리','Spent 7 days on preprocessing instead of\ndropping drugs to save cost'),t('바로 응답할 필요가 없어 Batch API 사용','No immediate response needed, so Batch API')),
     step(892,412,3,t('결과','Result'),340),note(892,460,340,t('예상 비용과 실제 지출','Estimate and actual spend')),result(892,480,345,t('약 $200','about $200'),'$11.18'),note(892,536,345,t('같은 입력을 두 방식으로 비교한 결과는 아님','Not a same-input comparison')),
     at(892,574,345,`<b>${t('2026년 PySpark로 다시 구현','Rebuilt with PySpark in 2026')}</b>`),note(892,602,345,t('42,714개 품목 744MB → 44.1MB\n주의 문구가 빠지지 않도록 MinHash 기준 0.1로 결정','42,714 products, 744 MB → 44.1 MB\nMinHash threshold 0.1 to keep warnings')),
@@ -199,7 +200,7 @@ export async function buildPortfolioSummary(browser, lang) {
     const screen=p.cover, projectName=p.displayName;
     slide(p.affiliation,projectName,p.description,c.id,
       shot(46,166,730,430,screen.src.split('/').at(-1),screen.alt),
-      note(46,610,730,p.gallery.find(g=>g.src===screen.src).caption),
+      caption(46,610,730,p.gallery.find(g=>g.src===screen.src).caption),
       head(820,166,t('개발 배경','Why I built it')),at(820,204,410,br(p.origin)),
       head(820,302,t('담당 범위','My scope'),'blue'),at(820,340,410,br(p.myRole.split(' | ').at(-1))),
       head(820,440,t('전체 기술','Technology')),at(820,478,410,br(p.team[0][1])),

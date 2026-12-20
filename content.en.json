@@ -2222,7 +2222,7 @@
       "image": {
         "src": "assets/projects/pilltip-blocks.png",
         "alt": "Output showing drug text split into indexed blocks with drug ID to block ID mappings",
-        "caption": "Processing output preserving unique sentence blocks and their links to each drug.",
+        "caption": "Processing output preserving unique sentence blocks and their links to each drug. (2025)",
         "width": 1578,
         "height": 1434
       },
@@ -2373,7 +2373,8 @@
           ],
           "note": "Some original code was missing: re-collected 42,714 MFDS products / 960 MB plain text. AI tools wrote reproduction code; I designed experiments and selected thresholds."
         }
-      ]
+      ],
+      "imageStep": 1
     },
     {
       "id": "pilltip-personalization",

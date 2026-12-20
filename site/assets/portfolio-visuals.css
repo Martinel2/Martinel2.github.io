@@ -31,6 +31,7 @@
 /* 실제 화면 캡처 */
 .shots{display:grid;gap:14px 20px}
 .shots figure{margin:0;min-width:0}
-.shots figcaption{font-size:13px;line-height:1.5;color:#5a6072;margin-bottom:5px}
+.shots figcaption{text-align:center;font-size:13px;line-height:1.5;color:#5a6072;margin-bottom:5px}
 .shots img{display:block;max-width:100%;height:auto;border:1px solid #dfe3ea;border-radius:4px}
 @media print,(min-width:801px){.shots.across{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.step-visual:has(.shots)>.comparison-note{text-align:center}

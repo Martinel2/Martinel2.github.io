@@ -191,7 +191,11 @@ def case_html(c, i, fold_steps=True):
     iterative = 'experiments' in c or 'designSteps' in c
     section_title = escape(c.get('processTitle', '실험과 개선 과정' if iterative else '해결 방안 비교와 선택'))
     visuals = c.get('stepVisuals', {})
-    field = lambda n, key, value, label: step_field(value, label, visuals.get(str(n), {}).get(key, []))
+    def field(n, key, value, label):
+        body = step_field(value, label, visuals.get(str(n), {}).get(key, []))
+        if key == ('verification' if 'designSteps' in c else 'judgment') and c.get('imageStep') == n:
+            body += f'<section class="step-visual wide"><div class="shots">{picture(c["image"])}</div></section>'
+        return body
     if 'designSteps' in c:
         steps = ''.join(f'<li id="{escape(c["id"])}-step-{n}"><h4>' + escape(step['title']) + '</h4>' + ''.join(field(n, key, step[key], label) for key, label in [('problem', '문제 상황'), ('judgment', '판단'), ('implementation', '구현'), ('verification', '확인한 결과')]) + '</li>' for n, step in enumerate(c['designSteps'], 1))
         process = f'<ol class="experiment-timeline">{steps}</ol>'
@@ -215,7 +219,7 @@ def case_html(c, i, fold_steps=True):
 <header class="case-header"><div class="case-kicker"><span>CASE {i:02d}</span><span>{escape(project_title(c['project']))} / {escape(c['category'])}</span></div><h2 id="{escape(c['id'])}-title">{escape(c['title'])}</h2><p class="case-summary">{escape(c['summary'])}</p>{f'<div class="case-glance">{glance}</div>' if glance else ''}<p class="case-meta">{escape(c['period'])}</p>{tags(c['tags'])}</header>
 <section class="case-part" id="{escape(c['id'])}-background"><h3><span>01</span> 배경</h3><p>{escape(c['problem'])}</p>{f'<div class="case-expected"><strong>해결하면 얻는 것</strong><p>{escape(c["expected"])}</p></div>' if c.get('expected') else ''}</section>
 <section class="case-part" id="{escape(c['id'])}-process"><h3><span>02</span> {section_title}</h3>{fold(process)}</section>
-<section class="case-part" id="{escape(c['id'])}-structure"><h3><span>03</span> {'개선한 처리 흐름' if iterative else '구현과 구조'}</h3>{implementation}{picture(c['image']) if 'image' in c else ''}<figure class="diagram">{figure({**c['diagram'], 'title': c['short'] + ' 구조도'})}<figcaption class="diagram-caption">{escape(c['diagramCaption'])}</figcaption></figure></section>
+<section class="case-part" id="{escape(c['id'])}-structure"><h3><span>03</span> {'개선한 처리 흐름' if iterative else '구현과 구조'}</h3>{implementation}{picture(c['image']) if 'image' in c and not c.get('imageStep') else ''}<figure class="diagram">{figure({**c['diagram'], 'title': c['short'] + ' 구조도'})}<figcaption class="diagram-caption">{escape(c['diagramCaption'])}</figcaption></figure></section>
 <section class="case-part" id="{escape(c['id'])}-result"><h3><span>04</span> 결과와 배운 점</h3><h4>{escape(c['resultTitle'])}</h4>{f'<p>{escape(c["result"])}</p>' if c["result"] else ""}{result_visuals}{f'<div class="result-metrics">{metrics}</div>' if metrics and not result_visuals else ''}{f'<div class="limits"><strong>결과의 범위와 트레이드오프</strong><p>{escape(c["tradeoff"])}</p></div>' if c["tradeoff"] else ""}{next_step}{source}{links}</section>
 </article>'''
 

@@ -316,3 +316,11 @@ html[lang="en"] .cover h1{font-size:34px}
 .step.drawn.solo .figures:has(>.step-visual+.step-visual .shots){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
 .step.drawn.solo .figures>.step-visual:only-child .shots:not(.across) :is(img,figcaption){margin-inline:auto;text-align:center}
 .step.drawn.solo .step-visual:has(.shots){margin-top:0}
+
+/* 사진과 도식의 캡션은 같은 정렬을 쓴다. */
+figcaption,.gallery .caption,.diagram .caption{text-align:center}
+.step.drawn .shots .image-expand{display:none}
+.step.drawn .shots .project-figure figcaption{margin-top:10px}
+/* 긴 기여 설명은 좁은 PDF 칸에서 수동 줄바꿈 대신 자연스럽게 흐르게 한다. */
+.project.denser .me-card li>span{white-space:normal}
+.step.drawn .shots img{margin-inline:auto}
