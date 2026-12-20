@@ -3249,7 +3249,7 @@
     "skills": [
       {
         "category": "프론트엔드",
-        "items": "HTML, CSS, JavaScript, React"
+        "items": "HTML, CSS, JavaScript, React.js"
       },
       {
         "category": "백엔드",
@@ -3261,7 +3261,7 @@
       },
       {
         "category": "Infra",
-        "items": "Kafka, AWS EC2, AWS CloudWatch, AWS EKS, AWS S3, Docker, GitHub Actions"
+        "items": "Kafka, AWS EC2, AWS CloudWatch, AWS EKS, AWS S3, Docker, GitHub Actions, Grafana+Prometheus(찍먹)"
       },
       {
         "category": "AI",
