@@ -78,6 +78,18 @@ try{
  await open('portfolio/attendance.html');await edit(['projects','3','origin'],'직접 수정한 시작 계기');
  const attendance=String(content.cases.findIndex(c=>c.project==='Attendance'));
  await open('portfolio/attendance-workflow.html');await edit(['cases',attendance,'designSteps','0','judgment'],'서버의 메모리를 고려해 최대 4개로 제한했습니다.');
+ await open('portfolio/shopping-state.html');
+ const shoppingIndex=String(content.cases.findIndex(c=>c.id==='shopping-state'));
+ for(const empty of ['', ' \n ']){
+  await edit(['cases',shoppingIndex,'tradeoff'],empty);
+  assert.equal(await frame().$eval('.limits strong',n=>getComputedStyle(n).display),'none');
+ }
+ await edit(['cases',shoppingIndex,'tradeoff'],content.cases[Number(shoppingIndex)].tradeoff);
+ assert.notEqual(await frame().$eval('.limits strong',n=>getComputedStyle(n).display),'none');
+ await edit(['cases',shoppingIndex,'designSteps','0','problem'],'');
+ assert.equal(await frame().$eval('#shopping-state-step-1 p[data-field="problem"] strong',n=>getComputedStyle(n).display),'none');
+ assert.equal(await frame().$eval('#shopping-state-step-1 p[data-field="judgment"] [data-edit-path]',n=>n.dataset.editPath),JSON.stringify(['cases',shoppingIndex,'designSteps','0','judgment']));
+ await edit(['cases',shoppingIndex,'designSteps','0','problem'],content.cases[Number(shoppingIndex)].designSteps[0].problem);
  for(const value of await page.$$eval('#visual-page option',options=>options.map(o=>o.value))){await open(value);assert.ok(await frame().$('[data-edit-path]'),value+' must have editable sentences');assert.equal(await frame().$('script'),null);}
  await open('index.html');
  assert.equal(await frame().$eval('.home-lead',e=>e.textContent),'직접 수정한 소개 <안전>'+content.resume.tagline[1]);

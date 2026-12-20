@@ -3,21 +3,22 @@ function mountPageEditor(doc, data, view, onChange, onSelect, navigate){
  const bindings=[];
  const at=path=>path.reduce((value,key)=>value?.[key],data);
  const create=(tag,text)=>{const node=doc.createElement(tag);if(text!==undefined)node.textContent=text;return node;};
- function bind(node,path,{rich=false,tags=false}={}){
+ function bind(node,path,{rich=false,tags=false,heading=null}={}){
   if(!node||typeof at(path)!=='string')return;
   const id=JSON.stringify(path);
   node.dataset.editPath=id;node.tabIndex=0;node.setAttribute('role','textbox');node.setAttribute('aria-multiline','true');
   node.setAttribute('aria-label','문장 편집: '+at(path).slice(0,80));node.title='클릭해서 문장 수정';
+  const visibility=()=>{const empty=!at(path).trim();node.classList.toggle('empty',empty);heading?.toggleAttribute('data-empty-heading',empty);};
   const paint=()=>{
    const value=at(path);node.replaceChildren();
    if(tags){value.split(/,(?![^()]*\))/).forEach(text=>node.append(create('span',text.trim())));}
    else if(rich){value.split(/(\*\*.*?\*\*)/gs).forEach(text=>node.append(text.startsWith('**')&&text.endsWith('**')?create('b',text.slice(2,-2)):doc.createTextNode(text)));}
    else node.textContent=value;
-   node.classList.toggle('empty',!value);
+   visibility();
   };
   paint();node.contentEditable='plaintext-only';
   node.addEventListener('focus',()=>{if(rich||tags)node.textContent=at(path);onSelect(path);});
-  node.addEventListener('input',()=>{const value=node.innerText.replace(/\r\n/g,'\n');if(value.length<=30000)onChange(path,value);else{paint();node.blur();}});
+  node.addEventListener('input',()=>{const value=node.innerText.replace(/\r\n/g,'\n');if(value.length<=30000){onChange(path,value);visibility();}else{paint();node.blur();}});
   node.addEventListener('blur',paint);
   // Drops and paste remain plain text; links never navigate while typing.
   node.addEventListener('drop',event=>event.preventDefault());
@@ -31,7 +32,7 @@ function mountPageEditor(doc, data, view, onChange, onSelect, navigate){
   const texts=[...node.childNodes].filter(child=>child.nodeType===3),first=texts.shift();
   if(first){first.replaceWith(doc.createTextNode(first.textContent.match(/^\s*/)[0]),span,doc.createTextNode(first.textContent.match(/\s*$/)[0]));texts.forEach(child=>child.remove());}
   else node.append(span);
-  bind(span,path,options);
+  bind(span,path,{...options,heading:node.querySelector(':scope > strong')});
  }
  function lines(node,paths){if(!node)return;node.replaceChildren();paths.forEach((path,i)=>{if(i)node.append(create('br'));const span=create('span');node.append(span);bind(span,path);});}
  const nav=['homeLabel','aboutLabel','skillsLabel','projectsLabel','activitiesLabel'];
@@ -108,18 +109,18 @@ function mountPageEditor(doc, data, view, onChange, onSelect, navigate){
   }else if(caseIndex>=0){
    const c=data.cases[caseIndex],p=['cases',String(caseIndex)],part=key=>doc.getElementById(slug+'-'+key);
    one('.case-hero h1',[...p,'title']);one('.case-summary',[...p,'summary']);one('.case-meta',[...p,'period']);many('.case-hero .tags span',(node,i)=>bind(node,[...p,'tags',String(i)]));
-   bind(part('background')?.querySelector(':scope > p'),[...p,'problem']);bind(part('background')?.querySelector('.case-expected p'),[...p,'expected']);
+   bind(part('background')?.querySelector(':scope > p'),[...p,'problem']);bind(part('background')?.querySelector('.case-expected p'),[...p,'expected'],{heading:part('background')?.querySelector('.case-expected strong')});
    if(c.processTitle)textPart(part('process')?.querySelector('h3'),[...p,'processTitle']);
-   many('.experiment-timeline > li',(node,i)=>{const steps=c.designSteps?'designSteps':'experiments',path=[...p,steps,String(i)];bind(node.querySelector('h4'),[...path,steps==='designSteps'?'title':'0']);[...node.querySelectorAll(':scope > p')].forEach((n,j)=>textPart(n,[...path,steps==='designSteps'?['problem','judgment','implementation','verification'][j]:String(j+1)]));});
+   many('.experiment-timeline > li',(node,i)=>{const steps=c.designSteps?'designSteps':'experiments',path=[...p,steps,String(i)];bind(node.querySelector('h4'),[...path,steps==='designSteps'?'title':'0']);[...node.querySelectorAll(':scope > p')].forEach(n=>{const key=n.dataset.field;if(key)textPart(n,[...path,steps==='designSteps'?key:String(['problem','observed','judgment'].indexOf(key)+1)]);});});
    many('.table-scroll tbody tr',(row,i)=>[...row.querySelectorAll('td')].forEach((node,j)=>bind(node,[...p,'options',String(i),String(j)])));one('.decision p',[...p,'decision']);
    [...(part('structure')?.querySelectorAll(':scope > ul > li')||[])].forEach((node,i)=>bind(node,[...p,'implementation',String(i)]));one('.diagram-caption',[...p,'diagramCaption']);one('.case-part .project-figure figcaption',[...p,'image','caption']);
-   bind(part('result')?.querySelector(':scope > h4'),[...p,'resultTitle']);bind(part('result')?.querySelector(':scope > p:not(.next):not(.source)'),[...p,'result']);one('.limits p',[...p,'tradeoff']);textPart(doc.querySelector('.next'),[...p,'next']);textPart(doc.querySelector('.source'),[...p,'source']);
+   bind(part('result')?.querySelector(':scope > h4'),[...p,'resultTitle']);bind(part('result')?.querySelector(':scope > p:not(.next):not(.source)'),[...p,'result']);one('.limits p',[...p,'tradeoff'],{heading:doc.querySelector('.limits strong')});textPart(doc.querySelector('.next'),[...p,'next']);textPart(doc.querySelector('.source'),[...p,'source']);
    many('.case-hero .case-glance > div',(node,i)=>{bind(node.querySelector('strong'),[...p,'metrics',String(i),'1']);bind(node.querySelector('span'),[...p,'metrics',String(i),'0']);});
    many('.result-metrics > div',(node,i)=>['span','strong','small'].forEach((sel,j)=>bind(node.querySelector(sel),[...p,'metrics',String(i),String(j)])));
    [...(part('result')?.querySelectorAll(':scope > .text-link')||[])].forEach((node,i)=>bind(node,[...p,'links',String(i),'label']));
   }
  }
- const style=create('style',`[data-edit-path]{white-space:pre-wrap;cursor:text;border-radius:3px;outline:1px dashed #1684b155;outline-offset:3px;min-width:1em} [data-edit-path]:hover{outline:2px solid #1684b1;background:#e6f4ff55} [data-edit-path]:focus{outline:2px solid #087eae;background:#e6f4ff88} [data-edit-path].empty:before{content:'문장 입력';color:#637786;font-size:14px} .editable-skills{line-height:1.8} .companion,.sky-end,.egg-whisper,.graph-quest,.hero-character,.me-node{display:none!important} html{scroll-behavior:auto!important}`);doc.head.append(style);
+ const style=create('style',`[data-empty-heading]{display:none!important} [data-edit-path]{white-space:pre-wrap;cursor:text;border-radius:3px;outline:1px dashed #1684b155;outline-offset:3px;min-width:1em} [data-edit-path]:hover{outline:2px solid #1684b1;background:#e6f4ff55} [data-edit-path]:focus{outline:2px solid #087eae;background:#e6f4ff88} [data-edit-path].empty:before{content:'문장 입력';color:#637786;font-size:14px} .editable-skills{line-height:1.8} .companion,.sky-end,.egg-whisper,.graph-quest,.hero-character,.me-node{display:none!important} html{scroll-behavior:auto!important}`);doc.head.append(style);
  doc.addEventListener('click',event=>{
   const editable=event.target.closest('[data-edit-path]');if(editable){event.preventDefault();return;}
   const close=event.target.closest('dialog form button');if(close){event.preventDefault();close.closest('dialog').close();return;}
