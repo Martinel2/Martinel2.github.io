@@ -3256,7 +3256,7 @@
       },
       {
         "category": "Infra",
-        "items": "Kafka, AWS, Docker, GitHub Actions"
+        "items": "Kafka, AWS EC2, AWS CloudWatch, AWS EKS, AWS S3, Docker, GitHub Actions"
       },
       {
         "category": "AI",
@@ -3320,7 +3320,7 @@
     "coreSkills": [
       {
         "category": "Frontend",
-        "items": "HTML, CSS, JavaScript, Java Swing"
+        "items": "HTML, CSS, JavaScript, React, Java Swing"
       },
       {
         "category": "Backend",
@@ -3332,7 +3332,7 @@
       },
       {
         "category": "Infra",
-        "items": "Kafka, AWS, Docker, GitHub Actions"
+        "items": "Kafka, AWS EC2, AWS CloudWatch, AWS EKS, AWS S3, Docker, GitHub Actions"
       },
       {
         "category": "AI",
