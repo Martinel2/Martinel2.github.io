@@ -67,7 +67,7 @@ try{
  await edit(['home','hero','greeting'],'페이지에서 직접 수정');
  assert.equal(await page.$eval('#field-home-hero-greeting',e=>e.value),'페이지에서 직접 수정');
  await edit(['resume','tagline','0'],'직접 수정한 소개 <안전>');
- await open('resume.html');await edit(['resume','summary'],'직접 수정한 이력서 요약');
+ await open('resume.html');assert.equal(await frame().$eval('.cv-case h4',e=>e.firstElementChild.dataset.editPath),JSON.stringify(['resume','groups','0','cases','0','title']));await edit(['resume','summary'],'직접 수정한 이력서 요약');
  await open('portfolio.html');await edit(['overview','description'],'직접 수정한 포트폴리오 소개');
  await open('portfolio/attendance.html');await edit(['projects','3','origin'],'직접 수정한 시작 계기');
  const attendance=String(content.cases.findIndex(c=>c.project==='Attendance'));

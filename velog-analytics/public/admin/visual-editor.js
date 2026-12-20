@@ -28,8 +28,10 @@ function mountPageEditor(doc, data, view, onChange, onSelect, navigate){
  function textPart(node,path,options){
   if(!node)return;
   const span=create('span');
-  [...node.childNodes].filter(child=>child.nodeType===3).forEach(child=>child.remove());
-  node.append(span);bind(span,path,options);
+  const texts=[...node.childNodes].filter(child=>child.nodeType===3),first=texts.shift();
+  if(first){first.replaceWith(doc.createTextNode(first.textContent.match(/^\s*/)[0]),span,doc.createTextNode(first.textContent.match(/\s*$/)[0]));texts.forEach(child=>child.remove());}
+  else node.append(span);
+  bind(span,path,options);
  }
  function lines(node,paths){if(!node)return;node.replaceChildren();paths.forEach((path,i)=>{if(i)node.append(create('br'));const span=create('span');node.append(span);bind(span,path);});}
  const nav=['homeLabel','aboutLabel','skillsLabel','projectsLabel','activitiesLabel'];
