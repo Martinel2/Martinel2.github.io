@@ -2382,7 +2382,7 @@
       "title": "복약 챗봇 - 건강 프로필을 외부 AI 입력에서 분리",
       "short": "복약 챗봇 - 건강 프로필의 외부 전송 제외",
       "period": "2025.07 ~ 2025.11",
-      "summary": "증상에 맞는 약품 검색과 건강 프로필 판단 분리\n외부 AI는 자연어를 해석하고 민감한 건강 정보는 내부 코드에서 처리\n건강기능식품까지 확장",
+      "summary": "외부 AI는 자연어를 해석하고 민감한 건강 정보는 내부 코드에서 처리\n",
       "tags": [
         "Spring AI",
         "Weaviate",
@@ -2815,28 +2815,28 @@
         {
           "src": "assets/projects/pilltip-search.jpg",
           "alt": "Pilltip 약품 검색 결과와 개인화된 주의 태그 UI 예시",
-          "caption": "의약품 검색과 DUR 표출: 의약품 DB, 검색과 자동완성, 복약 위험 정보 표출 담당 / 데이터 정제로 약품 설명을 쉬운 말로 변환 / 화면은 검색과 주의 태그",
+          "caption": "                                                                                                                                 의약품 검색과 DUR 표출",
           "width": 2000,
           "height": 1125
         },
         {
           "src": "assets/projects/pilltip-reminders.jpg",
           "alt": "Pilltip의 복약 일정 설정과 먹었어요, 미뤘어요 복약 로그 화면",
-          "caption": "복약 알림과 로그: FCM을 활용한 알림과 복약 기록 기능 담당",
+          "caption": "                                                                                                                                       복약 알림과 로그",
           "width": 2000,
           "height": 1125
         },
         {
           "src": "assets/projects/pilltip-family.jpg",
           "alt": "Pilltip에서 가족 프로필로 전환해 가족의 약품 정보를 확인하는 화면",
-          "caption": "가족 프로필 전환: 관리할 가족을 바꿔 해당 프로필의 복약 정보를 확인하는 기능과 딥링크 기반 친구 초대 담당 / 화면은 가족 전환 기능",
+          "caption": "가족 프로필 전환",
           "width": 2000,
           "height": 1125
         },
         {
           "src": "assets/projects/pilltip-chatbot.jpg",
           "alt": "Pilltip의 질문 분석, RAG, DUR 도구를 연결하는 AI 챗봇 구조와 대화 화면",
-          "caption": "AI 챗봇: 질문에 따라 RAG 검색과 DUR 확인을 연결하는 오케스트레이션 담당 / 발표 자료의 예시 대화이며 의약 판단 정확도의 평가 결과는 아님",
+          "caption": "AI 챗봇",
           "width": 2000,
           "height": 1125
         }
