@@ -3265,7 +3265,7 @@
       },
       {
         "category": "AI",
-        "items": "RAG, LangGraph, Spring AI, MCP, LLM Evaluation"
+        "items": "RAG, Langchain, LangGraph, Spring AI, MCP, LLM Evaluation, Guardrail"
       }
     ],
     "educationTitle": "학력",
