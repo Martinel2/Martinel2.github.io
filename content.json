@@ -61,12 +61,12 @@
       "result": "",
       "metrics": [
         [
-          "RAG 정답률 (Jev 끔 → 켬)",
+          "RAG 정답률",
           "71.7% → 93.0%",
           "215/300 → 279/300, 질문 100개 × 3회"
         ],
         [
-          "근거 적합성 (Jev 끔 → 켬)",
+          "근거 적합성",
           "70.0% → 95.4%",
           "168/240 → 229/240, 선택한 근거만으로 답할 수 있는 비율"
         ],
@@ -473,7 +473,7 @@
       "title": "사용자별 작업을 저장해 실행하는 Agent Skill",
       "short": "Agent Skill - 작성, 검사, 승인 후 실행",
       "period": "2026.08 - 2026.09 ~ 2026.11",
-      "summary": "사용자별 반복 작업을 Skill로 저장해 실행하는 기능의 검사, 게시, 변경 승인 흐름 설계\nAI 코딩 도구로 구현하고 결과 검토",
+      "summary": "사용자별 반복 작업을 Skill로 저장해 자동화할 수 있도록 구현\nPrompt Injection, 개인 정보 필터링",
       "tags": [
         "LangGraph",
         "Agent Skill",
@@ -551,7 +551,7 @@
       "result": "",
       "metrics": [
         [
-          "개발 회귀셋, 기존 Agent → 최종 구현 (초안 재생)",
+          "기존 Agent → 최종 구현",
           "94 → 104 / 114",
           "82.5% → 91.2%"
         ]
@@ -898,7 +898,7 @@
       "title": "MCP를 통해 외부 Agent로 Fruition 사용하기",
       "short": "MCP를 통해 외부 Agent로 Fruition 사용하기",
       "period": "2026.11",
-      "summary": "Codex와 Claude Code에서 Fruition의 문서와 Wiki를 검색하고 편집안을 제안하는 MCP 설계\n연결별로 권한을 제한하고 웹에서 승인한 변경만 반영",
+      "summary": "Codex와 Claude Code에서 \nFruition의 문서와 Wiki를 검색하고 편집안을 제안하는 MCP 설계\n연결별로 권한을 제한하고 웹에서 승인한 변경만 반영하도록 설계",
       "tags": [
         "MCP",
         "OAuth",
@@ -1945,11 +1945,11 @@
     {
       "id": "fruition-agent-loop",
       "project": "Fruition",
-      "category": "코딩 에이전트 운용, 서비스 간 변경 관리",
-      "title": "코딩 에이전트 운용하기 - PR 78개 생성과 결정, 검증 기준 관리",
+      "category": "코딩 Agent 운용, 서비스 간 변경 관리",
+      "title": "코딩 Agent 운용하기 - PR 78개 생성과 결정, 검증 기준 관리",
       "short": "코딩 에이전트 운용하기 - PR 78개 생성과 결정, 검증 기준 관리",
       "period": "2026.08 / 2026.10",
-      "summary": "에이전트가 탐색, 구현, 검토를 수행하고 본인은 작업 범위, 설계, 검토 기준 결정\n8월 MSA 전환에서 사용한 방식을 10월에는 저장소 5개의 변경에 적용",
+      "summary": "AI Agent 가 탐색, 구현, 검토 수행\n사람이 작업 범위, 설계, 검토 기준 결정하는 구조로 진행",
       "tags": [
         "코딩 에이전트",
         "Claude Code",
@@ -2691,8 +2691,8 @@
           "Java Spring Boot 기반 백엔드(문서 서비스, 사용자 서비스)"
         ],
         [
-          "프론트엔드와 DevOps 1명",
-          "TypeScript 기반 프론트엔드, MSA 기반 AWS 배포"
+          "프론트/DevOps 1명",
+          "TypeScript 기반 프론트엔드, MSA 아키텍처 AWS 배포"
         ],
         [
           "디자인",
@@ -2707,15 +2707,15 @@
       "contributions": [
         [
           "AI 파트 리드",
-          "PDF → Markdown 변환, Wiki 구조 설계와 생성, 유지보수, 근거를 붙여 답하고 문서를 편집하는 Agent까지 AI 기능 전체의 설계와 평가 담당\n구현은 AI 코딩 도구로 진행"
+          "- PDF → Markdown 변환, \n- Wiki 구조 설계와 생성 및 유지보수, \n- 근거를 붙여 답하고 문서를 편집하는 AI Agent \n그외 AI 기능 전체의 설계와 평가 담당\n"
         ],
         [
-          "MSA 설계 기여",
-          "기능별로 서비스를 나눴을 때 DB 부하는 그대로이고 서비스 간 호출만 증가\n데이터 소유권을 기준으로 나누자고 제안하고, 팀원, 멘토와 서비스 경계와 통신 방식을 논의해 최종 구조 완성"
+          "MSA 설계 초안 제시",
+          "초안에서 기능별로 서비스를 나눴을 때 DB 부하는 그대로이고 서비스 간 호출만 증가하는 문제점 발견\n=> 피드백을 반영해 데이터 소유권을 기준으로 나누자고 제안해 팀원, 멘토와 서비스 경계와 통신 방식을 논의해 최종 구조 완성"
         ],
         [
           "MCP 연동 구현",
-          "토큰 종량제가 부담된다는 알파 테스트 의견 반영 (설문 16명 중 8명은 이미 AI에 월 3만 원 이상 사용)\n구독 중인 Codex와 Claude Code로 Fruition의 문서와 Wiki를 활용하고 Fruition은 수수료를 받도록 MCP 연결\n외부 AI는 검색과 변경안 생성, Fruition은 권한, 웹 승인, 저장, 정산 담당"
+          "토큰 종량제가 부담된다는 알파 테스트 의견 반영 \n(설문 16명 중 8명은 이미 AI에 월 3만 원 이상 사용)\n\n구독 중인 Codex와 Claude Code로 \n수수료만 내면 Fruition의 문서와 Wiki를 활용할 수 있도록 MCP 연결\nFruition이 권한, 웹 승인, 저장, 정산을 담당, 외부 AI는 검색과 변경안 생성 담당"
         ]
       ],
       "links": [
@@ -2728,28 +2728,28 @@
         {
           "src": "assets/projects/fruition-workspace.jpg",
           "alt": "Fruition 문서 편집기와 우측 AI 어시스턴트 패널",
-          "caption": "문서 편집과 AI 어시스턴트: 요청을 해석해 수정안을 생성하고 검증하는 AI 기능 담당 / 화면 구현: 팀원",
+          "caption": "                                                                                                                             문서 편집과 AI 어시스턴트",
           "width": 2000,
           "height": 1125
         },
         {
           "src": "assets/projects/fruition-wiki.jpg",
           "alt": "Fruition의 문서 관계 그래프와 원문 근거 검색 화면",
-          "caption": "Wiki 생성 및 질의: 문서를 정리해 개념을 연결하고, Wiki에서 질문에 맞는 근거를 찾는 기능 담당 / 화면 구현: 팀원",
+          "caption": "                                                                                                                                 Wiki 생성 및 질의",
           "width": 2000,
           "height": 1125
         },
         {
           "src": "assets/projects/fruition-architecture.jpg",
           "alt": "Fruition 프론트엔드, 백엔드, AI 서비스의 역할을 보여주는 시스템 구성",
-          "caption": "서비스 역할 구분: 본인은 AI 기능 전체, 팀원은 프론트엔드와 백엔드 담당 / MSA는 본인의 초기 설계를 바탕으로 팀원, 멘토와 논의해 완성",
+          "caption": "                                                                                                                                       시스템 아키텍처",
           "width": 2000,
           "height": 1125
         },
         {
           "src": "assets/projects/fruition-system-architecture.jpg",
           "alt": "Fruition 시스템 아키텍처: 전체 시스템 구성도와 프론트엔드, 백엔드, llmPipeline, 저장소 간 통신 구조",
-          "caption": "시스템 아키텍처: 위는 전체 시스템, 아래는 Fruition 내부 구성 / 본인은 llmPipeline(FastAPI, Python, LangGraph) 중심의 AI 기능, 팀원은 프론트엔드와 백엔드 담당",
+          "caption": "                                                                                                                                 C4 Model 중 C1, C2 ",
           "width": 2300,
           "height": 1780
         }
