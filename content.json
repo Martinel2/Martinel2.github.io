@@ -3248,7 +3248,7 @@
     "skills": [
       {
         "category": "프론트엔드",
-        "items": "HTML, CSS, JavaScript, React, Java Swing"
+        "items": "HTML, CSS, JavaScript, React"
       },
       {
         "category": "백엔드",
@@ -3324,7 +3324,7 @@
     "coreSkills": [
       {
         "category": "프론트엔드",
-        "items": "HTML, CSS, JavaScript, React, Java Swing"
+        "items": "HTML, CSS, JavaScript, React"
       },
       {
         "category": "백엔드",
