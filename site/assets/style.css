@@ -126,9 +126,11 @@ main,footer,.header{max-width:var(--max);margin-inline:auto}
 .wiki-graph .hub:active circle{r:10}
 .home-hero h1{font-size:clamp(32px,3.5vw,46px);white-space:nowrap;line-height:1.15;letter-spacing:-.02em;margin:14px 0 22px}
 .home-lead{font-size:20px;line-height:1.6;color:var(--muted)}
-.home-actions{display:flex;flex-wrap:nowrap;gap:8px;margin-top:32px;max-width:100%;overflow-x:auto;padding-block:2px}
-.home-actions>.button{flex:none;padding-inline:10px;gap:6px;font-size:14px}
+.home-actions{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:32px;max-width:400px}
+.home-actions>.button{grid-column:span 2;padding-inline:10px;gap:6px;font-size:14px}
+.home-actions>.button:nth-child(-n+2){grid-column:span 3}
 .home-actions>.button img{flex:none;width:18px;height:18px}
+@media(max-width:480px){.home-actions>.button{padding-inline:4px;gap:4px}}
 
 
 .home-layout{max-width:var(--max);margin:0 auto;padding:48px 0 0;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:96px;align-items:start}
