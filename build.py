@@ -410,7 +410,7 @@ def home():
     writings = ''.join(f'<a href="{escape(w["url"])}"><span>{escape(w["label"])} ↗</span><h3>{escape(w["title"])}</h3><p>{escape(w["description"])}</p></a>' for w in DATA['writings'])
     writings = f'''<section class="more-work writings"><span class="eyebrow">{home_text("sections", "writingsEyebrow")}</span><div class="writings-heading"><h2>{home_text("sections", "writingsTitle")}</h2><a class="button" href="{home_text("sections", "writingsUrl")}">{home_text("sections", "writingsLinkLabel")} ↗</a></div><div class="more-grid">{writings}</div></section>'''
     actions = ''
-    for key, icon in (('resume', 'file-text'), ('portfolio', 'briefcase'), ('github', 'github'), ('linkedin', 'linkedin')):
+    for key, icon in (('resume', 'file-text'), ('portfolio', 'briefcase'), ('github', 'github'), ('linkedin', 'linkedin'), ('blog', 'book-open')):
         action = DATA['home']['actions'][key]
         url = {'resume': 'resume.pdf', 'portfolio': 'portfolio.html'}.get(key, action.get('url'))
         target = '' if key == 'portfolio' else ' target="_blank" rel="noopener"'

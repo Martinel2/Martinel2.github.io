@@ -23,6 +23,6 @@ for lang in ('ko', 'en'):
                 assert block[0] >= -1 and block[1] >= -1 and block[2] <= page.rect.width + 1 and block[3] <= page.rect.height + 1, (lang, name, page.number, block[:4])
         if name != 'resume':
             label = f'({len(doc)} pages)' if lang == 'en' else f'({len(doc)}쪽)'
-            assert label in (base / 'portfolio.html').read_text()
+            assert label not in (base / 'portfolio.html').read_text()
         print(f'{lang} {name}: {len(doc)} pages')
 print('PASS: PDF project content, links, text bounds, download labels, newest-first ordering, Fruition-first core cases')

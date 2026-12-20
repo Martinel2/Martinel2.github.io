@@ -77,7 +77,7 @@ function mountPageEditor(doc, data, view, onChange, onSelect, navigate){
   lines(doc.querySelector('.home-intro h1'),[['home','hero','greeting'],['home','hero','nameLine']]);
   lines(doc.querySelector('.home-lead'),[['resume','tagline','0'],['resume','tagline','1']]);
   one('.home-about > .eyebrow',['home','about','eyebrow']);one('.home-about > h2',['home','about','title']);one('.home-about > p:not(.eyebrow)',['resume','about','0']);one('.home-about > p:last-child',['home','about','description']);
-  many('.home-actions a',(node,i)=>textPart(node,['home','actions',['resume','portfolio','github','linkedin'][i],'label']));
+  many('.home-actions a',(node,i)=>textPart(node,['home','actions',['resume','portfolio','github','linkedin','blog'][i],'label']));
   one('#projects > .eyebrow',['home','sections','projectsEyebrow']);one('#projects > h2',['home','sections','projectsTitle']);
   data.projects.forEach((p,i)=>{const node=doc.getElementById('project-'+p.name.toLowerCase());if(!node)return;const path=['projects',String(i)];bind(node.querySelector('h3 a'),[...path,'displayName']);bind(node.querySelector('.project-meta dd'),[...path,'affiliation']);bind(node.querySelector(':scope > p'),[...path,'description']);[...node.querySelectorAll('.project-links a')].forEach((a,n)=>bind(a,[...path,'links',String(n),'label']));bind(node.querySelector('.read-more'),['home','projectLabels','detailsLabel']);});
   one('#skills > .eyebrow',['home','sections','skillsEyebrow']);

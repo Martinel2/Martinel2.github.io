@@ -236,8 +236,6 @@ export async function buildPortfolioSummary(browser, lang) {
   }));
   if(errors.length)throw Error(`${lang} submission slides: ${errors.join(', ')}`);
   await page.pdf({path:`${dir}/portfolio.pdf`,width:'1280px',height:'720px',printBackground:true,tagged:true,preferCSSPageSize:true});
-  const index=resolve(dir,'portfolio.html'),label=en?'Portfolio summary':'포트폴리오 요약';
-  await writeFile(index,(await readFile(index,'utf8')).replaceAll(label+'</a>',label+(en?` (${PAGES} pages)`:` (${PAGES}쪽)`)+'</a>'));
   await writeFile(`artifacts/portfolio-summary-${lang}.html`,await page.content());
   await page.close();
   console.log(`Built ${PAGES}-slide ${dir}/portfolio.pdf`);

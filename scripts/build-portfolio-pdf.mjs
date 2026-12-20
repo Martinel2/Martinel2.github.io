@@ -169,9 +169,6 @@ export async function buildPortfolioPdf(browser, lang='ko') {
   await page.pdf({path:dir+'/portfolio-detailed.pdf',width:'1280px',height:'720px',printBackground:true,tagged:true,preferCSSPageSize:true});
   if(overflow.length)throw Error('Portfolio slides overflow: '+overflow.join(', '));
   const count=await page.$$eval('.slide',s=>s.length);
-  const index=resolve(dir,'portfolio.html');
-  const label=en?'Detailed portfolio':'포트폴리오 상세';
-  await writeFile(index,(await readFile(index,'utf8')).replaceAll(label+'</a>',label+(en?` (${count} pages)`:` (${count}쪽)`)+'</a>'));
   await writeFile(`artifacts/portfolio-detailed-${lang}.html`,await page.content());
   await page.close();
   // The combined page only feeds this deck; it never ships with the site.

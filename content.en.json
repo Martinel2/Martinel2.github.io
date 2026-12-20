@@ -3425,6 +3425,10 @@
       "github": {
         "label": "GitHub",
         "url": "https://github.com/Martinel2"
+      },
+      "blog": {
+        "label": "Blog",
+        "url": "https://velog.io/@kkuldangi3/posts"
       }
     },
     "projectLabels": {
