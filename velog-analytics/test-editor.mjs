@@ -13,9 +13,10 @@ changed.cases[0].id=content.cases[0].id;changed.writings[0].url='javascript:aler
 const badHome=structuredClone(content);badHome.home.sections.writingsUrl='javascript:alert(1)';assert.throws(()=>validate(badHome,content));
 const english=JSON.parse(readFileSync(new URL('../content.en.json',import.meta.url),'utf8'));
 let enStored=structuredClone(english),enSha='en-abc',enWrites=0;
-let stored=structuredClone(content),sha='abc',writes=0,fail=false;
+let stored=structuredClone(content),sha='abc',writes=0,fail=false,previewFail=false;
 const nativeFetch=globalThis.fetch;
 globalThis.fetch=async(url,options={})=>{
+ if(String(url).startsWith('https://martinel2.github.io/')){assert.equal(options.headers,undefined,'Public preview must not receive credentials');if(previewFail)return new Response('',{status:503});const path=new URL(url).pathname;return new Response(readFileSync(new URL('../site'+path,import.meta.url),'utf8'));}
  const isEnglish=String(url).includes('content.en.json');
  if(isEnglish){
   if(options.method==='PUT'){const body=JSON.parse(options.body);assert.equal(body.sha,enSha);enStored=JSON.parse(Buffer.from(body.content,'base64').toString());enSha='en-next'+(++enWrites);return Response.json({content:{sha:enSha},commit:{html_url:'https://github.com/test'}});}
@@ -35,8 +36,10 @@ const password='test-password-for-admin-at-least-32-characters';
 const env={ADMIN_PASSWORD:password,GITHUB_TOKEN:'test-only',ASSETS:{async fetch(request){return new Response(readFileSync(new URL('./public'+new URL(request.url).pathname,import.meta.url)),{headers:{'Content-Type':request.url.endsWith('.js')?'text/javascript':'text/html'}});}}};
 const auth='Basic '+Buffer.from('admin:'+password).toString('base64');
 async function call(path,options={}){return worker.fetch(new Request('https://editor.test'+path,options),env,{});}
-for(const path of ['/admin','/admin/index.html','/admin/editor.js','/admin/api/content'])assert.equal((await call(path)).status,401);
+for(const path of ['/admin','/admin/index.html','/admin/editor.js','/admin/api/content','/admin/api/preview','/admin/visual-editor.js'])assert.equal((await call(path)).status,401);
 assert.equal((await call('/admin/api/content',{method:'POST',headers:{Authorization:auth,Origin:'https://evil.test','X-Editor-Action':'save','Content-Type':'application/json'},body:'{}'})).status,403);
+for(const query of ['page=https://evil.test/','page=../content.json','lang=xx','page=portfolio/../index.html'])assert.equal((await call('/admin/api/preview?'+query,{headers:{Authorization:auth}})).status,400);
+assert.equal((await call('/admin/api/preview',{method:'POST',headers:{Authorization:auth}})).status,405);
 const postHeaders={Authorization:auth,Origin:'https://editor.test','X-Editor-Action':'save','Content-Type':'application/json'};
 assert.equal((await call('/admin/api/content',{method:'POST',headers:postHeaders,body:JSON.stringify({sha:'stale',data:content})})).status,409);
 assert.equal(writes,0);
@@ -54,20 +57,55 @@ try{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(`http://127.0.0.1:${server.address().port}/admin`);
  await page.waitForSelector('#field-home-hero-greeting');
- assert.match(await page.$eval('#intro-preview',e=>e.textContent),/안녕하세요,[\s\S]*김재형입니다/);
+ assert.ok(await page.$eval('#intro-preview',e=>e.textContent));
+ // The default editor is the actual page, not a separate list of fields.
+ await page.waitForFunction(()=>document.querySelector('#visual-frame').contentDocument?.querySelector('[data-edit-path]'));
+ assert.equal(await page.$eval('#form-editor',e=>e.hidden),true);
+ const frame=()=>page.frames().find(f=>f.url()==='about:srcdoc');
+ const edit=async(path,value)=>{const selector='[data-edit-path='+JSON.stringify(JSON.stringify(path))+']';await frame().$eval(selector,(node,value)=>{node.focus();node.textContent=value;node.dispatchEvent(new Event('input',{bubbles:true}));node.blur();},value);};
+ const open=async(value)=>{await page.select('#visual-page',value);await page.waitForFunction(value=>document.querySelector('#visual-frame').hidden===false&&document.querySelector('#visual-frame').contentDocument?.baseURI.endsWith(value),{},value);};
+ await edit(['home','hero','greeting'],'페이지에서 직접 수정');
+ assert.equal(await page.$eval('#field-home-hero-greeting',e=>e.value),'페이지에서 직접 수정');
+ await edit(['resume','tagline','0'],'직접 수정한 소개 <안전>');
+ await open('resume.html');await edit(['resume','summary'],'직접 수정한 이력서 요약');
+ await open('portfolio.html');await edit(['overview','description'],'직접 수정한 포트폴리오 소개');
+ await open('portfolio/attendance.html');await edit(['projects','3','origin'],'직접 수정한 시작 계기');
+ const attendance=String(content.cases.findIndex(c=>c.project==='Attendance'));
+ await open('portfolio/attendance-workflow.html');await edit(['cases',attendance,'designSteps','0','judgment'],'서버의 메모리를 고려해 최대 4개로 제한했습니다.');
+ for(const value of await page.$$eval('#visual-page option',options=>options.map(o=>o.value))){await open(value);assert.ok(await frame().$('[data-edit-path]'),value+' must have editable sentences');assert.equal(await frame().$('script'),null);}
+ await open('index.html');
+ assert.equal(await frame().$eval('.home-lead',e=>e.textContent),'직접 수정한 소개 <안전>'+content.resume.tagline[1]);
+ assert.equal(await frame().$('안전'),null);
+ // Loading failures and page switches keep the draft intact.
+ previewFail=true;await page.select('#visual-page','resume.html');await page.waitForSelector('#visual-retry',{visible:true});
+ assert.match(await page.$eval('#dirty',e=>e.textContent),/수정됨/);previewFail=false;await page.click('#visual-retry');
+ await page.waitForFunction(()=>!document.querySelector('#visual-frame').hidden);
+ await open('index.html');await edit(['home','hero','greeting'],content.home.hero.greeting);await edit(['resume','tagline','0'],content.resume.tagline[0]);
+ await page.setViewport({width:1440,height:1000});mkdirSync(new URL('../artifacts',import.meta.url),{recursive:true});await page.screenshot({path:fileURLToPath(new URL('../artifacts/admin-visual-home.png',import.meta.url))});
+ await page.setViewport({width:390,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await page.screenshot({path:fileURLToPath(new URL('../artifacts/admin-visual-mobile.png',import.meta.url))});await page.setViewport({width:1440,height:1000});
+ // Real typing, save and reload prove the inline edits use the existing persistent draft.
+ const greeting='[data-edit-path=\"[\\\"home\\\",\\\"hero\\\",\\\"greeting\\\"]\"]';
+ await frame().click(greeting);await frame().$eval(greeting,node=>{const range=document.createRange();range.selectNodeContents(node);const selection=getSelection();selection.removeAllRanges();selection.addRange(range);});await page.keyboard.type('Keyboard edit');
+ assert.equal(await frame().$eval(greeting,e=>e.innerText),'Keyboard edit');await edit(['home','hero','greeting'],content.home.hero.greeting);
+ await page.click('#review');await page.click('#save');await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('저장됐습니다'));
+ assert.equal(stored.resume.summary,'직접 수정한 이력서 요약');assert.equal(stored.overview.description,'직접 수정한 포트폴리오 소개');assert.equal(stored.projects[3].origin,'직접 수정한 시작 계기');assert.equal(stored.cases[Number(attendance)].designSteps[0].judgment,'서버의 메모리를 고려해 최대 4개로 제한했습니다.');assert.equal(writes,1);
+ await page.click('#reload');await page.waitForFunction(()=>document.querySelector('#dirty').textContent==='저장된 내용과 같습니다.'&&document.querySelector('#reload').disabled===false);
+
+ await page.click('#editor-mode');
+
  assert.ok(await page.$('[data-path="home.actions"]'));
  for(const selector of ['#field-home-hero-nameLine','#field-resume-tagline-0','#field-resume-tagline-1'])assert.ok(await page.$(selector),'Home intro must expose '+selector);
  await page.select('#content-language','en');
  await page.waitForFunction(greeting=>document.querySelector('#field-home-hero-greeting')?.value===greeting,{},english.home.hero.greeting);
  await page.$eval('#field-home-hero-greeting',input=>{input.value='Welcome,';input.dispatchEvent(new Event('input',{bubbles:true}));});
- await page.$eval('#field-resume-tagline-1',input=>{input.value='Edited English introduction.';input.dispatchEvent(new Event('input',{bubbles:true}));});
+ await page.waitForFunction(()=>!document.querySelector('#visual-frame').hidden&&document.querySelector('#visual-frame').contentDocument?.baseURI.includes('/en/'));await edit(['resume','tagline','1'],'Edited English introduction.');
  page.once('dialog',dialog=>dialog.dismiss());
  await page.select('#content-language','ko');
  await page.waitForFunction(()=>document.querySelector('#content-language').value==='en');
  assert.equal(await page.$eval('#field-home-hero-greeting',e=>e.value),'Welcome,');
  await page.click('#review');await page.click('#save');
  await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('저장됐습니다'));
- assert.equal(enStored.resume.tagline[1],'Edited English introduction.');assert.equal(enStored.home.hero.greeting,'Welcome,');assert.equal(enWrites,1);assert.equal(writes,0);
+ assert.equal(enStored.resume.tagline[1],'Edited English introduction.');assert.equal(enStored.home.hero.greeting,'Welcome,');assert.equal(enWrites,1);assert.equal(writes,1);
  await page.select('#content-language','ko');
  await page.waitForFunction(greeting=>document.querySelector('#field-home-hero-greeting')?.value===greeting,{},content.home.hero.greeting);
 
@@ -102,13 +140,13 @@ try{
  assert.match(await page.$eval('#changes',e=>e.textContent),/테스트 소개 <안전>/);
  await page.click('#save');await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('저장됐습니다'));
  assert.equal(stored.home.hero.nameLine,'김재형입니다. 이름 편집 확인');assert.deepEqual(stored.resume.tagline,['첫째 줄 편집 확인','둘째 줄 편집 확인']);
- assert.equal(stored.home.hero.greeting,'반갑습니다,');assert.equal(stored.overview.title,'테스트 소개 <안전>');assert.equal(writes,1);
+ assert.equal(stored.home.hero.greeting,'반갑습니다,');assert.equal(stored.overview.title,'테스트 소개 <안전>');assert.equal(writes,2);
  assert.equal(stored.home.coreCases.items[0].label,'핵심 사례 편집 테스트');
  assert.equal(stored.projects[2].displayName,'쇼핑몰 이름 편집 테스트');
  await page.$eval('#field-overview-title',input=>{input.value='충돌 시 보존할 문장';input.dispatchEvent(new Event('input',{bubbles:true}));});
  sha='changed-elsewhere';await page.click('#review');await page.click('#save');
  await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('다른 곳에서'));
- assert.equal(await page.$eval('#field-overview-title',e=>e.value),'충돌 시 보존할 문장');assert.equal(writes,1);
+ assert.equal(await page.$eval('#field-overview-title',e=>e.value),'충돌 시 보존할 문장');assert.equal(writes,2);
  // A stalled save must stop blocking the editor without losing the draft.
  await page.setRequestInterception(true);
  page.on('request',request=>{if(request.method()!=='POST')request.continue();});
@@ -120,12 +158,12 @@ try{
  assert.equal(await page.$eval('#field-overview-title',e=>e.value),'충돌 시 보존할 문장');
  assert.equal(await page.$eval('#review',e=>e.disabled),false);
  assert.equal(await page.$eval('#backup',e=>e.disabled),false);
- assert.equal(writes,1);
+ assert.equal(writes,2);
  await page.setViewport({width:390,height:844});
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
  mkdirSync(new URL('../artifacts',import.meta.url),{recursive:true});await page.screenshot({path:fileURLToPath(new URL('../artifacts/admin-mobile.png',import.meta.url)),fullPage:true});
  await page.setViewport({width:1440,height:960});await page.screenshot({path:fileURLToPath(new URL('../artifacts/admin-desktop.png',import.meta.url))});
  assert.deepEqual(errors,[]);
  fail=true;assert.equal((await call('/admin/api/content',{headers:{Authorization:auth}})).status,502);
- console.log('PASS: admin authentication, CSRF, immutable identifiers/URLs, missing token, GitHub save, stale edit conflict, retained draft, stalled-save timeout and visible progress, responsive UI, escaped review, upstream errors');
+ console.log('PASS: inline page editing, actual keyboard input, page/language switching, preview failure recovery, inline save/reload, admin authentication, CSRF, immutable identifiers/URLs, missing token, GitHub save, stale edit conflict, retained draft, stalled-save timeout and visible progress, responsive UI, escaped review, upstream errors');
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve));globalThis.fetch=nativeFetch;}

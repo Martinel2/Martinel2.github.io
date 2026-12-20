@@ -12,9 +12,9 @@ const fieldLabels=new Map();
 function el(tag,text,className){const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(className)node.className=className;return node;}
 function status(message,error=false){$('#status').textContent=message;$('#status').setAttribute('role',error?'alert':'status');$('#save-status').textContent=message;}
 function changed(a=data,b=original,path=[]){if(!a||!b)return [];if(typeof a==='string')return a===b?[]:[{path,before:b,after:a}];if(typeof a!=='object')return [];return Object.keys(a).flatMap(k=>changed(a[k],b[k],[...path,k]));}
-function refresh(){$('#content-language').disabled=busy;const intro=data&&(sections[active]?.path.join('.')==='home.hero'||sections[active]?.kind==='resume');$('#intro-preview').hidden=!intro;if(intro){const f=data.resume.tagline;$('#intro-preview').textContent=(data.home?.hero.greeting||'안녕하세요,')+'\n'+(data.home?.hero.nameLine||'김재형입니다.')+'\n\n'+f[0]+'\n'+f[1];}const count=changed().length;$('#dirty').textContent=count?`${count}개 항목 수정됨 · 아직 저장하지 않았습니다.`:'저장된 내용과 같습니다.';$('#review').disabled=busy||!canSave||!count;$('#reload').disabled=busy||!data;$('#backup').disabled=busy||!data;$('#save').disabled=busy;$('#save').textContent=busy?'저장 중…':'저장하고 배포';$('#cancel').disabled=busy;document.querySelectorAll('#fields textarea,#menu button').forEach(n=>n.disabled=busy);}
+function refresh(){$('#content-language').disabled=busy;$('#visual-page').disabled=busy;pageEditor?.setBusy(busy);const intro=data&&(sections[active]?.path.join('.')==='home.hero'||sections[active]?.kind==='resume');$('#intro-preview').hidden=!intro;if(intro){const f=data.resume.tagline;$('#intro-preview').textContent=(data.home?.hero.greeting||'안녕하세요,')+'\n'+(data.home?.hero.nameLine||'김재형입니다.')+'\n\n'+f[0]+'\n'+f[1];}const count=changed().length;$('#dirty').textContent=count?`${count}개 항목 수정됨 · 아직 저장하지 않았습니다.`:'저장된 내용과 같습니다.';$('#review').disabled=busy||!canSave||!count;$('#reload').disabled=busy||!data;$('#backup').disabled=busy||!data;$('#save').disabled=busy;$('#save').textContent=busy?'저장 중…':'저장하고 배포';$('#cancel').disabled=busy;document.querySelectorAll('#fields textarea,#menu button').forEach(n=>n.disabled=busy);}
 function valueAt(path){return path.reduce((v,k)=>v[k],data);}
-function setAt(path,value){const parent=valueAt(path.slice(0,-1));parent[path.at(-1)]=value;refresh();}
+function setAt(path,value){const parent=valueAt(path.slice(0,-1));parent[path.at(-1)]=value;const input=document.getElementById('field-'+path.join('-'));if(input&&input.value!==value)input.value=value;pageEditor?.sync(path);refresh();}
 function field(value,path,parent,label){const key=path.at(-1);if(locked.has(key))return;
  if(typeof value==='string'){
   const wrap=el('div',undefined,'field'),id='field-'+path.join('-'),name=label||labels[key]||key;
@@ -48,7 +48,7 @@ function render(){sections=[];
   ['coreCases','홈 핵심 사례','오른쪽 핵심 사례의 문구와 연결을 수정합니다.'],
   ['additionalProjects','홈의 추가 활동','주요 프로젝트 외의 활동 내용을 수정합니다.'],
   ['projectLabels','프로젝트 카드 안내 문구','소속·역할 항목 이름과 팝업을 여는 문구입니다. 실제 소속은 아래 프로젝트 카드·상세 소개의 소속 칸에서, 역할은 프로젝트 팝업에서 수정하세요.']
- ])sections.push({group:'홈 화면',title,path:['home',key],help});
+ ])sections.push({group:'홈페이지',title,path:['home',key],help});
  for(const [path,title,help] of [
   [['resume'],'이력서 머리말과 소개','이름, 직무, 연락처 링크 이름, 다운로드 버튼과 홈 인사말 아래 소개 문구입니다. 아래 프로젝트와 활동은 각 항목에서 수정하세요.'],
   ...data.resume.groups.map((g,i)=>[['resume','groups',String(i)],'이력서 프로젝트: '+g.org,'홈의 프로젝트 팝업과 이력서 PDF·Word에 함께 반영됩니다. 역할의 마지막 부분은 홈 카드에도 표시됩니다.']),
@@ -58,7 +58,7 @@ function render(){sections=[];
   [['resume','education'],'학력','홈과 이력서에 함께 반영됩니다.'],
   [['resume','certifications'],'자격증','홈과 이력서에 함께 반영됩니다.'],
   [['resume','awards'],'수상','홈과 이력서에 함께 반영됩니다.'],
- ])sections.push({group:'홈·이력서',title,path,kind:'resume',help});
+ ])sections.push({group:'이력서·공통 정보',title,path,kind:'resume',help});
  data.projects.forEach((p,i)=>sections.push({group:'프로젝트 카드·상세 소개',title:p.displayName||p.name,path:['projects',String(i)],help:'소속, 표지와 서비스 소개, 저장소 링크는 홈 카드에 표시됩니다. 담당 범위와 서비스 사진은 상세 포트폴리오에 표시됩니다.'}));
  data.writings.forEach((w,i)=>sections.push({group:'팀의 의사결정과 회고',title:w.title,path:['writings',String(i)]}));
  sections.push({group:'포트폴리오',title:'상세 포트폴리오 소개',path:['overview'],help:'상세 포트폴리오의 첫 화면입니다. 홈 인사말은 홈 인사말 메뉴에서 수정하세요.'});
@@ -68,7 +68,7 @@ function render(){sections=[];
 async function load(nextLanguage=language){if(data&&changed().length&&!confirm('저장하지 않은 변경을 버리고 다시 불러올까요?')){$('#content-language').value=language;return;}busy=true;refresh();status('최신 내용을 불러오는 중입니다.');try{
  const res=await fetch('/admin/api/content?lang='+nextLanguage,{cache:'no-store',signal:AbortSignal.timeout(35000)});if(res.status===401)throw Error('로그인이 만료됐습니다. 새로고침해 다시 로그인해 주세요.');const body=await res.json();if(!res.ok)throw Error(body.error);
  if(!body.data.overview||!body.data.resume)throw Error('관리자 편집용 사이트 업데이트를 기다리고 있습니다. 잠시 후 다시 불러와 주세요.');
- language=nextLanguage;$('#content-language').value=language;data=body.data;original=structuredClone(data);sha=body.sha;canSave=body.canSave;render();status(canSave?(language==='en'?'영문 내용을 불러왔습니다. 한국어 수정은 자동 번역되지 않습니다.':'한국어 내용을 불러왔습니다. 영문은 편집할 언어에서 별도로 수정하세요.'):'내용 편집과 백업은 가능합니다. 저장 기능은 아직 연결되지 않았습니다.');
+ language=nextLanguage;$('#content-language').value=language;data=body.data;original=structuredClone(data);sha=body.sha;canSave=body.canSave;render();visualPages();status(canSave?(language==='en'?'영문 내용을 불러왔습니다. 한국어 수정은 자동 번역되지 않습니다.':'한국어 내용을 불러왔습니다. 영문은 편집할 언어에서 별도로 수정하세요.'):'내용 편집과 백업은 가능합니다. 저장 기능은 아직 연결되지 않았습니다.');
  }catch(e){status(e.name==='TimeoutError'?'불러오기가 지연되고 있습니다. 잠시 후 다시 시도해 주세요.':e.message,true);}finally{$('#content-language').value=language;busy=false;refresh();$('#reload').disabled=false;}}
 $('#reload').addEventListener('click',()=>load());
 $('#content-language').addEventListener('change',event=>load(event.target.value));
@@ -80,5 +80,49 @@ $('#save').addEventListener('click',async()=>{busy=true;refresh();status('저장
  const res=await fetch('/admin/api/content?lang='+language,{method:'POST',signal:AbortSignal.timeout(35000),headers:{'Content-Type':'application/json','X-Editor-Action':'save'},body:JSON.stringify({sha,data})});const result=await res.json();if(!res.ok)throw Error(result.error||'저장하지 못했습니다.');sha=result.sha;original=structuredClone(data);$('#review-dialog').close();status(result.unchanged?'변경된 내용이 없습니다.':'저장됐습니다. 사이트 배포가 시작됩니다. 반영 완료 여부는 배포 상태에서 확인하세요.');
  if(result.deployment){const a=el('a',' 배포 상태 확인 ↗');a.href=result.deployment;a.target='_blank';a.rel='noopener';$('#status').append(a);}
  }catch(e){$('#review-dialog').close();status((e.name==='TimeoutError'?'저장 응답이 지연되어 대기를 중단했습니다. 저장이 완료됐을 수도 있으므로 배포 상태를 확인해 주세요.':e.message)+' 입력 내용은 유지됩니다.',true);}finally{busy=false;refresh();$('#status').scrollIntoView({block:'center'});}});
+let pageEditor=null,previewRequest=0;
+function visualSelected(path){
+ const label=labels[path.at(-1)]||labels[path.at(-2)]||'문장';
+ $('#visual-selection').textContent=label+' 편집 중 · 변경 확인·저장을 눌러 반영하세요.';
+ fieldLabels.set(path.join('.'),$('#visual-page').selectedOptions[0].textContent+' / '+label);
+}
+function visualPages(){
+ const chosen=$('#visual-page').value||'index.html';$('#visual-page').replaceChildren();
+ for(const [value,title] of [['index.html','홈페이지'],['resume.html','이력서'],['portfolio.html','포트폴리오 소개'],...data.projects.map(p=>['portfolio/'+p.name.toLowerCase()+'.html',p.displayName+' · 프로젝트 소개']),...data.cases.map(c=>['portfolio/'+c.id+'.html',c.short+' · 상세 사례'])]){const option=el('option',title);option.value=value;$('#visual-page').append(option);}
+ $('#visual-page').value=chosen;openVisual();
+}
+async function openVisual(hash=''){
+ const serial=++previewRequest,view=$('#visual-page').value,lang=language;
+ pageEditor=null;$('#visual-frame').hidden=true;$('#visual-state').textContent='페이지를 불러오는 중입니다…';$('#visual-retry').hidden=true;
+ try{
+  const response=await fetch('/admin/api/preview?lang='+lang+'&page='+encodeURIComponent(view),{signal:AbortSignal.timeout(20000),cache:'no-store'});
+  const body=await response.json();if(!response.ok)throw Error(body.error||'페이지를 불러오지 못했습니다.');if(serial!==previewRequest)return;
+  const parsed=new DOMParser().parseFromString(body.html,'text/html');
+  parsed.querySelectorAll('script,base,iframe,object,embed,meta[http-equiv],form[action]').forEach(node=>node.remove());
+  parsed.querySelectorAll('*').forEach(node=>{for(const attr of [...node.attributes])if(attr.name.startsWith('on')||attr.name==='srcdoc')node.removeAttribute(attr.name);});
+  const base=parsed.createElement('base');base.href='https://martinel2.github.io/'+(lang==='en'?'en/':'')+view;parsed.head.prepend(base);
+  const frame=$('#visual-frame');
+  frame.onload=()=>{
+   if(serial!==previewRequest)return;
+   const doc=frame.contentDocument;
+   pageEditor=mountPageEditor(doc,data,view,setAt,visualSelected,(target,anchor)=>{
+    if([...$('#visual-page').options].some(o=>o.value===target)){$('#visual-page').value=target;openVisual(anchor);}
+   });
+   pageEditor.setBusy(busy);frame.hidden=false;$('#visual-state').textContent='문장을 클릭하면 그 자리에서 수정할 수 있습니다.';
+   $('#visual-selection').textContent='점선이 있는 문장을 클릭하세요. 저장하기 전까지는 나에게만 보입니다.';
+   if(hash)doc.getElementById(hash.slice(1))?.scrollIntoView();
+  };
+  frame.srcdoc='<!doctype html>'+parsed.documentElement.outerHTML;
+ }catch(error){if(serial!==previewRequest)return;$('#visual-state').textContent='페이지를 불러오지 못했습니다. 수정한 내용은 유지됩니다. 다시 시도하거나 항목 편집을 이용해 주세요.';$('#visual-retry').hidden=false;}
+}
+$('#visual-page').addEventListener('change',()=>openVisual());
+$('#visual-retry').addEventListener('click',()=>openVisual());
+$('#editor-mode').addEventListener('click',()=>{
+ const form=$('#form-editor').hidden;$('#form-editor').hidden=!form;$('#visual-editor').hidden=form;
+ $('#editor-mode').textContent=form?'페이지에서 편집':'항목 편집';$('#editor-mode').setAttribute('aria-pressed',String(form));
+ if(!form&&data)openVisual();
+});
+$('#visual-width').addEventListener('change',()=>{$('#visual-frame').style.width=$('#visual-width').value==='mobile'?'390px':'100%';});
+
 window.addEventListener('beforeunload',e=>{if(changed().length||busy){e.preventDefault();e.returnValue='';}});
 load();

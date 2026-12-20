@@ -39,14 +39,25 @@ async function github(env, method = 'GET', data, lang = 'ko') {
 }
 export async function editor(request, env) {
   const url = new URL(request.url);
+  if (url.pathname === '/admin/api/preview') {
+    if (request.method !== 'GET') return json({ error: '허용하지 않는 요청입니다.' }, 405);
+    const lang = url.searchParams.get('lang') || 'ko', page = url.searchParams.get('page') || 'index.html';
+    if (!['ko', 'en'].includes(lang) || !/^(index|resume|portfolio|portfolio\/[a-z0-9-]+)\.html$/.test(page)) return json({ error: '지원하지 않는 페이지입니다.' }, 400);
+    try {
+      // Only public HTML from our site; never forward administrator credentials.
+      const source = await fetch('https://martinel2.github.io/' + (lang === 'en' ? 'en/' : '') + page, { redirect: 'error', signal: AbortSignal.timeout(15000) });
+      if (!source.ok) return json({ error: '페이지를 불러오지 못했습니다.' }, 502);
+      return json({ html: await source.text() });
+    } catch { return json({ error: '페이지 연결이 지연되고 있습니다.' }, 502); }
+  }
   if (url.pathname !== '/admin/api/content') {
     if (!['GET', 'HEAD'].includes(request.method)) return json({ error: '허용하지 않는 요청입니다.' }, 405);
-    if (!['/admin', '/admin/', '/admin/index.html', '/admin/editor.js'].includes(url.pathname)) return json({ error: '페이지를 찾을 수 없습니다.' }, 404);
+    if (!['/admin', '/admin/', '/admin/index.html', '/admin/editor.js', '/admin/visual-editor.js'].includes(url.pathname)) return json({ error: '페이지를 찾을 수 없습니다.' }, 404);
     const path = url.pathname === '/admin' || url.pathname === '/admin/' ? '/admin/index.html' : url.pathname;
     const asset = await env.ASSETS.fetch(new Request(new URL(path, url), request));
     const result = new Response(asset.body, asset);
     result.headers.set('Cache-Control', 'no-store');
-    result.headers.set('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; img-src https://martinel2.github.io; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+    result.headers.set('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'unsafe-inline' https://martinel2.github.io; font-src https://hangeul.pstatic.net; connect-src 'self'; img-src https://martinel2.github.io data:; frame-src 'self'; frame-ancestors 'none'; base-uri https://martinel2.github.io; form-action 'self'");
     result.headers.set('X-Content-Type-Options', 'nosniff');
     result.headers.set('Referrer-Policy', 'no-referrer');
     return result;
