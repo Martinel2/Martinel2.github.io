@@ -37,9 +37,9 @@ HILLS = ('<svg class="hills" viewBox="0 0 1440 200" preserveAspectRatio="none" a
 
 # The hero's live part: a small Wiki graph of my projects and the tools behind them.
 # Hovering a node lights it and the nodes it connects to.
-GRAPH_NODES = [('fruition', 'Fruition', 'Fruition', 160, 100, 1), ('pilltip', 'Pilltip', 'Pilltip', 415, 290, 1), ('shopping', '쇼핑몰', 'Shopping', 130, 330, 1), ('attendance', '근태 관리', 'Attendance', 430, 70, 1), ('rag', 'RAG', 'RAG', 285, 135, 0), ('chatbot', '복약 챗봇', 'Chatbot', 420, 205, 0), ('api', 'Spring Boot', 'Spring Boot', 280, 300, 0), ('screen', 'HTML / CSS / JS', 'HTML / CSS / JS', 80, 225, 0), ('mysql', 'MySQL', 'MySQL', 80, 405, 0), ('swing', 'Java Swing', 'Java Swing', 525, 130, 0), ('rules', '계산 로직', 'Rules', 330, 35, 0), ('kafka', 'Kafka', 'Kafka', 70, 40, 0), ('eval', 'AI 평가', 'Evaluation', 210, 205, 0), ('data', '검색 / 데이터', 'Search / Data', 490, 385, 0)]
+GRAPH_NODES = [('fruition', 'Fruition', 'Fruition', 340, 65, 1), ('pilltip', 'Pilltip', 'Pilltip', 450, 320, 1), ('shopping', '쇼핑몰', 'Shopping', 155, 335, 1), ('attendance', '근태 관리', 'Attendance', 65, 130, 1), ('rag', 'RAG', 'RAG', 350, 155, 0), ('chatbot', '복약 챗봇', 'Chatbot', 450, 215, 0), ('api', 'Spring Boot', 'Spring Boot', 305, 300, 0), ('screen', 'HTML / CSS / JS', 'HTML / CSS / JS', 95, 255, 0), ('mysql', 'MySQL', 'MySQL', 70, 410, 0), ('java', 'Java', 'Java', 190, 205, 0), ('rules', '계산 로직', 'Rules', 65, 40, 0), ('kafka', 'Kafka', 'Kafka', 215, 35, 0), ('eval', 'AI 평가', 'Evaluation', 480, 60, 0), ('data', '검색 / 데이터', 'Search / Data', 495, 410, 0)]
 # Fruition's answers and Pilltip's chatbot both run on RAG, so RAG sits between the two projects.
-GRAPH_EDGES = [('fruition', 'rag'), ('rag', 'chatbot'), ('chatbot', 'pilltip'), ('fruition', 'kafka'), ('fruition', 'eval'), ('shopping', 'screen'), ('shopping', 'api'), ('shopping', 'mysql'), ('pilltip', 'api'), ('pilltip', 'data'), ('attendance', 'swing'), ('attendance', 'rules')]
+GRAPH_EDGES = [('fruition', 'rag'), ('rag', 'chatbot'), ('chatbot', 'pilltip'), ('fruition', 'kafka'), ('fruition', 'eval'), ('shopping', 'screen'), ('shopping', 'api'), ('shopping', 'mysql'), ('pilltip', 'api'), ('pilltip', 'data'), ('attendance', 'java'), ('java', 'api'), ('attendance', 'rules')]
 
 # Where each node leads: the portfolio case where that tool or feature does its work.
 NODE_LINKS = {
@@ -48,7 +48,7 @@ NODE_LINKS = {
     'rag': 'fruition-jev-evidence', 'eval': 'fruition-jev-evidence',
     'chatbot': 'pilltip-personalization', 'kafka': 'fruition-ingest', 'data': 'pilltip-data',
     'screen': 'project-shopping', 'mysql': 'project-shopping', 'api': 'project-pilltip',
-    'swing': 'project-attendance', 'rules': 'project-attendance',
+    'java': 'project-attendance', 'rules': 'project-attendance',
 }
 
 
