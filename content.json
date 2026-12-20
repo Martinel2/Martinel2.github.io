@@ -2861,38 +2861,38 @@
       "affiliation": "개인 프로젝트 / 2024.03–2024.08",
       "label": "03 / SHOPPING",
       "description": "이커머스에 관심이 있어 혼자 풀스택으로 개발해본\n상품 검색, 장바구니와 쿠폰, 주문과 결제, 리뷰를 구현한 쇼핑몰 웹사이트입니다.",
-      "origin": "Spring이 실제로 동작하는 과정을 익히기 위해 개인 프로젝트로 시작했습니다.",
-      "goal": "상품 탐색부터 구매와 리뷰까지 화면, 서버, DB를 연결하는 서비스를 직접 구현했습니다.",
+      "origin": "Spring이 실제로 동작하는 과정을 익히기 위해 개인적으로 관심이 있던 이커머스 웹사이트를 만들어보자는 생각에 개인 프로젝트로 시작했습니다.",
+      "goal": "\n상품 탐색부터 구매와 리뷰까지 화면, 서버, DB를 연결하는 서비스를 직접 구현했습니다.",
       "myRole": "개인 프로젝트 | HTML, CSS, JavaScript 프론트엔드, Spring Boot 백엔드, MySQL DB 직접 구현",
       "team": [
         [
-          "개인 개발 (본인)",
+          "",
           "HTML, CSS, JavaScript / Java 17, Spring Boot, Spring Security / MySQL / Toss 결제 연동"
         ]
       ],
       "href": "#shopping-state",
       "contributions": [
         [
-          "프론트엔드·API·DB 구현",
-          "HTML, CSS, JavaScript로 화면을 만들고 Spring Boot와 MySQL에 연결했습니다. 로그인, 검색, 쿠폰과 결제, 리뷰 기능을 구현했습니다."
+          "DB설계부터 화면까지 전부 직접 구현 (코딩 Agent가 없을 시절)",
+          "- HTML, CSS, JavaScript로 화면 구성\n- Spring Boot와 MySQL로 백엔드 구축해 연결 \n- 로그인, 검색, 쿠폰과 결제, 리뷰 기능 구현"
         ],
         [
           "상태와 데이터 관계 수정",
-          "쿠폰 선택은 화면의 임시 상태로 관리하고, 리뷰는 상품별 구매 기록 ID에 연결했습니다."
+          "- 쿠폰 선택은 화면의 임시 상태로 관리\n- 리뷰는 상품별 구매 기록 ID에 연결"
         ]
       ],
       "gallery": [
         {
           "src": "assets/projects/shopping-home.png",
           "alt": "상품 탐색 — 상품과 할인 가격을 표시하는 화면 직접 구현 / 로컬 시연 데이터",
-          "caption": "상품 탐색 — 상품과 할인 가격을 표시하는 화면 직접 구현 / 로컬 시연 데이터",
+          "caption": "홈 화면",
           "width": 2576,
           "height": 3202
         },
         {
           "src": "assets/projects/shopping-cart.png",
           "alt": "장바구니 — 프론트엔드와 API, DB 직접 구현 / 로컬 시연 데이터",
-          "caption": "장바구니 — 프론트엔드와 API, DB 직접 구현 / 로컬 시연 데이터",
+          "caption": "장바구니 화면",
           "width": 2576,
           "height": 1580
         }
