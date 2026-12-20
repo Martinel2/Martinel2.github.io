@@ -16,7 +16,7 @@ let enStored=structuredClone(english),enSha='en-abc',enWrites=0;
 let stored=structuredClone(content),sha='abc',writes=0,fail=false,previewFail=false;
 const nativeFetch=globalThis.fetch;
 globalThis.fetch=async(url,options={})=>{
- if(String(url).startsWith('https://martinel2.github.io/')){assert.equal(options.headers,undefined,'Public preview must not receive credentials');if(previewFail)return new Response('',{status:503});const path=new URL(url).pathname;return new Response(readFileSync(new URL('../site'+path,import.meta.url),'utf8'));}
+ if(String(url).startsWith('https://martinel2.github.io/')){assert.equal(options.headers,undefined,'Public preview must not receive credentials');assert.equal(options.redirect,'manual');if(previewFail)return new Response('',{status:503});const path=new URL(url).pathname;return new Response(readFileSync(new URL('../site'+path,import.meta.url),'utf8'));}
  const isEnglish=String(url).includes('content.en.json');
  if(isEnglish){
   if(options.method==='PUT'){const body=JSON.parse(options.body);assert.equal(body.sha,enSha);enStored=JSON.parse(Buffer.from(body.content,'base64').toString());enSha='en-next'+(++enWrites);return Response.json({content:{sha:enSha},commit:{html_url:'https://github.com/test'}});}

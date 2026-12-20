@@ -45,7 +45,7 @@ export async function editor(request, env) {
     if (!['ko', 'en'].includes(lang) || !/^(index|resume|portfolio|portfolio\/[a-z0-9-]+)\.html$/.test(page)) return json({ error: '지원하지 않는 페이지입니다.' }, 400);
     try {
       // Only public HTML from our site; never forward administrator credentials.
-      const source = await fetch('https://martinel2.github.io/' + (lang === 'en' ? 'en/' : '') + page, { redirect: 'error', signal: AbortSignal.timeout(15000) });
+      const source = await fetch('https://martinel2.github.io/' + (lang === 'en' ? 'en/' : '') + page, { redirect: 'manual', signal: AbortSignal.timeout(15000) });
       if (!source.ok) return json({ error: '페이지를 불러오지 못했습니다.' }, 502);
       return json({ html: await source.text() });
     } catch { return json({ error: '페이지 연결이 지연되고 있습니다.' }, 502); }
