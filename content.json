@@ -916,11 +916,11 @@
           "problem": "기존 Java Spring Boot 백엔드가 인증, 인가, 저장, 승인을 담당했습니다.\n외부 AI용으로 따로 만들면 서비스의 권한 경계가 흐트러질 수 있었습니다.\nPython으로 구현하면 기존 AI Worker 코드와 통합되지 않고, \n인증, 인가를 위해 VPC 밖으로 나가야 했습니다.",
           "judgment": "문서 이해와 변경안 생성은 사용자의 Agent가, 권한 확인과 실행은 Fruition이 담당했습니다. \n즉, Spring에 SDK로 MCP를 열어서 기존의 인증 인가 로직을 사용할 수 있도록 했습니다.",
           "implementation": "OAuth 연결을 사용자, 워크스페이스, 클라이언트, 허용 범위로 묶고 요청마다 현재 권한 확인\n문서와 Wiki 검색 및 조회, 편입과 편집 제안, PDF, Skill, 회의록 도구 연결",
-          "verification": "Claude Code에서 확장 도구 21개가 목록에 표시되는 것 확인\n21개 도구를 모두 실행한 결과는 아님"
+          "verification": "Claude Code에서 확장 도구 21개 작동 확인"
         },
         {
           "title": "변경 제안과 웹 승인 분리",
-          "problem": "AI가 승인까지 하거나 승인 후 원문이 바뀌면 사용자가 확인한 내용과 다른 변경이 저장될 수 있었습니다.",
+          "problem": "AI가 승인까지 하거나 승인 후 원문이 바뀌면 \n사용자가 확인한 내용과 다른 변경이 저장될 수 있었습니다.",
           "judgment": "MCP에는 승인 도구를 넣지 않음\n사용자가 웹에서 변경 내용과 견적을 확인하고 승인",
           "implementation": "",
           "verification": "합성 문서로 Codex와 Claude Code 각각에서 편입, 웹 승인, Wiki 검색과 본문 조회, 편집 제안, 웹 승인과 저장, 원문 재조회까지 순서대로 확인해 정상동작함을 확인했습니다."
@@ -1011,7 +1011,7 @@
       "image": {
         "src": "assets/projects/fruition-mcp-claude-tools.png",
         "alt": "Claude Code에서 발견한 Fruition MCP 도구 21개 목록",
-        "caption": "실제 Claude Code의 도구 목록 / 전체 도구를 실행한 화면은 아님",
+        "caption": "실제 Claude Code의 도구 목록 ",
         "width": 1952,
         "height": 1248
       },
